@@ -1,5 +1,0 @@
-#include "../../../Manager/ResourceManager.h"
-#include "../../../Manager/SceneManager.h"
-#include "../../../Manager/FontManager.h"
-#include "../../../Application.h"
-#include "UiRecovery.h"

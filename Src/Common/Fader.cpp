@@ -26,7 +26,7 @@ void Fader::Init(void){}
 
 void Fader::Update(void)
 {
-	// ƒtƒF[ƒh’†‚Å‚È‚¯‚ê‚ÎXV‚µ‚È‚¢
+	// ãƒ•ã‚§ãƒ¼ãƒ‰ä¸­ã§ãªã‘ã‚Œã°æ›´æ–°ã—ãªã„
 	if (isEnd_)return;
 
 	switch (state_)
@@ -37,11 +37,11 @@ void Fader::Update(void)
 		alpha_ += SPEED_ALPHA;
 		if (alpha_ > MAX_ALPHA)
 		{
-			// ƒtƒF[ƒhI—¹
+			// ãƒ•ã‚§ãƒ¼ãƒ‰çµ‚äº†
 			alpha_ = MAX_ALPHA;
 			if (isPreEnd_)
 			{
-				// 1ƒtƒŒ[ƒ€Œã(DrawŒã)‚ÉI—¹‚Æ‚·‚é
+				// 1ãƒ•ãƒ¬ãƒ¼ãƒ å¾Œ(Drawå¾Œ)ã«çµ‚äº†ã¨ã™ã‚‹
 				isEnd_ = true;
 			}
 			isPreEnd_ = true;
@@ -51,11 +51,11 @@ void Fader::Update(void)
 		alpha_ -= SPEED_ALPHA;
 		if (alpha_ < 0)
 		{
-			// ƒtƒF[ƒhI—¹
+			// ãƒ•ã‚§ãƒ¼ãƒ‰çµ‚äº†
 			alpha_ = 0;
 			if (isPreEnd_)
 			{
-				// 1ƒtƒŒ[ƒ€Œã(DrawŒã)‚ÉI—¹‚Æ‚·‚é
+				// 1ãƒ•ãƒ¬ãƒ¼ãƒ å¾Œ(Drawå¾Œ)ã«çµ‚äº†ã¨ã™ã‚‹
 				isEnd_ = true;
 			}
 			isPreEnd_ = true;
@@ -68,15 +68,15 @@ void Fader::Update(void)
 
 void Fader::Draw(void)
 {
-	// ƒtƒF[ƒh’†‚Å‚È‚¯‚ê‚Î•`‰æ‚µ‚È‚¢
+	// ãƒ•ã‚§ãƒ¼ãƒ‰ä¸­ã§ãªã‘ã‚Œã°æç”»ã—ãªã„
 	if (state_ == STATE::NONE)return;
 
-	// ƒtƒF[ƒh‰æ–ÊˆÃ“]
+	// ãƒ•ã‚§ãƒ¼ãƒ‰ç”»é¢æš—è»¢
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)alpha_);
 	DrawBox(
 		0, 0,
-		Application::ASPECT_RATIO_X,
-		Application::ASPECT_RATIO_Y,
+		Application::ASPECT_RATIO.x,
+		Application::ASPECT_RATIO.y,
 		0x000000, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }

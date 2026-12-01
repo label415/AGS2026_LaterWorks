@@ -1,5 +1,5 @@
-#include <DxLib.h>
-#include "../../Manager/SceneManager.h"
+ï»¿#include <DxLib.h>
+#include "../../Manager/Common/SceneManager.h"
 #include "AnimationController.h"
 
 AnimationController::AnimationController(int modelId)
@@ -27,7 +27,7 @@ AnimationController::~AnimationController(void)
 
 void AnimationController::Add(int type, float speed, const std::wstring path, float blendTime)
 {
-	// ŠO•”FBX‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğ’Ç‰Á‚·‚é
+	// å¤–éƒ¨FBXã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¿½åŠ ã™ã‚‹
 	Animation animation;
 	animation.model = MV1LoadModel(path.c_str());
 	animation.animIndex = -1;
@@ -37,7 +37,7 @@ void AnimationController::Add(int type, float speed, const std::wstring path, fl
 
 void AnimationController::Add(int type, float speed, int handlId, float blendTime)
 {
-	// ƒnƒ“ƒhƒ‹ID‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğ’Ç‰Á‚·‚é
+	// ãƒãƒ³ãƒ‰ãƒ«IDã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¿½åŠ ã™ã‚‹
 	Animation animation;
 	animation.model = handlId;
 	animation.animIndex = -1;
@@ -47,7 +47,7 @@ void AnimationController::Add(int type, float speed, int handlId, float blendTim
 
 void AnimationController::AddInFbx(int type, float speed, int animIndex, float blendTime)
 {
-	// “¯‚¶FBX“à‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğ€”õ
+	// åŒã˜FBXå†…ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æº–å‚™
 	Animation animation;
 	animation.model = -1;
 	animation.animIndex = animIndex;
@@ -57,7 +57,7 @@ void AnimationController::AddInFbx(int type, float speed, int animIndex, float b
 
 void AnimationController::Play(int type, bool isLoop, bool isForce)
 {
-	// w’è‚³‚ê‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã—ãªã„
 	if (animations_.find(type) == animations_.end())
 	{
 		return;
@@ -65,24 +65,24 @@ void AnimationController::Play(int type, bool isLoop, bool isForce)
 
 	if (!isForce && playType_ == type)
 	{
-		// “¯‚¶ƒAƒjƒ[ƒVƒ‡ƒ“‚¾‚Á‚½‚çÄ¶‚ğŒp‘±‚·‚é
+		// åŒã˜ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã ã£ãŸã‚‰å†ç”Ÿã‚’ç¶™ç¶šã™ã‚‹
 		return;
 	}
 
-	// ‚·‚Å‚ÉƒuƒŒƒ“ƒh’†‚È‚çAˆê”ÔŒÃ‚¢ƒAƒjƒ[ƒVƒ‡ƒ“‚ğæ‚ÉŠO‚·
+	// ã™ã§ã«ãƒ–ãƒ¬ãƒ³ãƒ‰ä¸­ãªã‚‰ã€ä¸€ç•ªå¤ã„ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å…ˆã«å¤–ã™
 	if (prevAnim_.attachNo != -1)
 	{
 		MV1DetachAnim(modelId_, prevAnim_.attachNo);
 		prevAnim_.attachNo = -1;
 	}
 
-	// “o˜^Ï‚İ‚ÌƒuƒŒƒ“ƒhŠÔ‚ğg‚¤
+	// ç™»éŒ²æ¸ˆã¿ã®ãƒ–ãƒ¬ãƒ³ãƒ‰æ™‚é–“ã‚’ä½¿ã†
 	float useBlendTime = animations_[type].blendTime;
 
-	// ƒuƒŒƒ“ƒhŠJn‚Å‚«‚é‚©”»’è
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰é–‹å§‹ã§ãã‚‹ã‹åˆ¤å®š
 	if (useBlendTime > 0.0f && playType_ != -1 && playAnim_.attachNo != -1)
 	{
-		// Ä¶’†‚¾‚Á‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ğu‘O‚ÌƒAƒjƒ[ƒVƒ‡ƒ“v‚Æ‚µ‚Ä•Û
+		// å†ç”Ÿä¸­ã ã£ãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã€Œå‰ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã€ã¨ã—ã¦ä¿æŒ
 		prevAnim_ = playAnim_;
 		prevIsLoop_ = isLoop_;
 		isBlending_ = true;
@@ -93,7 +93,7 @@ void AnimationController::Play(int type, bool isLoop, bool isForce)
 	{
 		if (playAnim_.attachNo != -1)
 		{
-			// ƒ‚ƒfƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğŠO‚·
+			// ãƒ¢ãƒ‡ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å¤–ã™
 			MV1DetachAnim(modelId_, playAnim_.attachNo);
 		}
 		isBlending_ = false;
@@ -101,32 +101,32 @@ void AnimationController::Play(int type, bool isLoop, bool isForce)
 		blendTime_ = 0.0f;
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“í•Ê‚ğ•ÏX
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥ã‚’å¤‰æ›´
 	playType_ = type;
 	playAnim_ = animations_[type];
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	playAnim_.step = 0.0f;
 
-	// ƒ‚ƒfƒ‹‚ÉƒAƒjƒ[ƒVƒ‡ƒ“‚ğ•t‚¯‚é
+	// ãƒ¢ãƒ‡ãƒ«ã«ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ä»˜ã‘ã‚‹
 	if (playAnim_.model == -1)
 	{
-		// ƒ‚ƒfƒ‹‚Æ“¯‚¶ƒtƒ@ƒCƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒAƒ^ƒbƒ`‚·‚é
+		// ãƒ¢ãƒ‡ãƒ«ã¨åŒã˜ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã‚¢ã‚¿ãƒƒãƒã™ã‚‹
 		playAnim_.attachNo = MV1AttachAnim(modelId_, playAnim_.animIndex);
 	}
 	else
 	{
-		// •Ê‚Ìƒ‚ƒfƒ‹ƒtƒ@ƒCƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒAƒ^ƒbƒ`‚·‚é
-		// DxModelViewer‚ğŠm”F‚·‚é‚±‚Æ(‘å‘Ì0‚©1)
+		// åˆ¥ã®ãƒ¢ãƒ‡ãƒ«ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã‚¢ã‚¿ãƒƒãƒã™ã‚‹
+		// DxModelViewerã‚’ç¢ºèªã™ã‚‹ã“ã¨(å¤§ä½“0ã‹1)
 		int animIdx = 0;
 		playAnim_.attachNo = MV1AttachAnim(modelId_, animIdx, playAnim_.model);
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‘ŠÔ‚Ìæ“¾
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç·æ™‚é–“ã®å–å¾—
 	playAnim_.totalTime = MV1GetAttachAnimTotalTime(modelId_, playAnim_.attachNo);
 	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
 
-	// ‰ŠúƒuƒŒƒ“ƒh—¦‚ğİ’è
+	// åˆæœŸãƒ–ãƒ¬ãƒ³ãƒ‰ç‡ã‚’è¨­å®š
 	if (isBlending_)
 	{
 		MV1SetAttachAnimBlendRate(modelId_, prevAnim_.attachNo, 1.0f);
@@ -137,31 +137,31 @@ void AnimationController::Play(int type, bool isLoop, bool isForce)
 		MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, 1.0f);
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ‹[ƒv
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ«ãƒ¼ãƒ—
 	isLoop_ = isLoop;
 }
 
 void AnimationController::Update(void)
 {
 	if (isStop_ || playAnim_.attachNo == -1)return;
-	// Œo‰ßŠÔ‚Ìæ“¾
+	// çµŒéæ™‚é–“ã®å–å¾—
 	float deltaTime = SceneManager::GetInstance().GetDeltaTime();
 
 	if (SpecificLoop_)
 	{
-		// 1. ”½“]‚Ì”»’èi‹«ŠEƒ`ƒFƒbƒNj
+		// 1. åè»¢ã®åˆ¤å®šï¼ˆå¢ƒç•Œãƒã‚§ãƒƒã‚¯ï¼‰
 		if (playAnim_.step >= SpEnd_)
 		{
 			playAnim_.step = SpEnd_;
-			isReversing_ = true;  // ’[‚É’B‚µ‚½‚Ì‚Åu‹tÄ¶v‚É‚·‚é
+			isReversing_ = true;  // ç«¯ã«é”ã—ãŸã®ã§ã€Œé€†å†ç”Ÿã€ã«ã™ã‚‹
 		}
 		else if (playAnim_.step <= SpState_)
 		{
 			playAnim_.step = SpState_;
-			isReversing_ = false; // ŠJn“_‚É–ß‚Á‚½‚Ì‚Åu’ÊíÄ¶v‚É‚·‚é
+			isReversing_ = false; // é–‹å§‹ç‚¹ã«æˆ»ã£ãŸã®ã§ã€Œé€šå¸¸å†ç”Ÿã€ã«ã™ã‚‹
 		}
 
-		// 2. Œ»İ‚Ì•ûŒü‚ÉŠî‚Ã‚¢‚ÄƒXƒeƒbƒv‚ği‚ß‚é/–ß‚·
+		// 2. ç¾åœ¨ã®æ–¹å‘ã«åŸºã¥ã„ã¦ã‚¹ãƒ†ãƒƒãƒ—ã‚’é€²ã‚ã‚‹/æˆ»ã™
 		if (isReversing_)
 		{
 			playAnim_.step -= (deltaTime * playAnim_.speed);
@@ -171,7 +171,7 @@ void AnimationController::Update(void)
 			playAnim_.step += (deltaTime * playAnim_.speed);
 		}
 
-		// ƒAƒjƒ[ƒVƒ‡ƒ“İ’è
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¨­å®š
 		MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
 	}
 	else
@@ -179,18 +179,18 @@ void AnimationController::Update(void)
 		StepAnimation(playAnim_, isLoop_, deltaTime);
 	}
 
-	// ƒuƒŒƒ“ƒhˆ—
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰å‡¦ç†
 	if (isBlending_)
 	{
-		// ‘O‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ài‚ß‚È‚ª‚çƒtƒF[ƒhƒAƒEƒg
+		// å‰ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚‚é€²ã‚ãªãŒã‚‰ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆ
 		StepAnimation(prevAnim_, prevIsLoop_, deltaTime);
 
-		// ƒuƒŒƒ“ƒh—¦‚ği‚ß‚é
+		// ãƒ–ãƒ¬ãƒ³ãƒ‰ç‡ã‚’é€²ã‚ã‚‹
 		blendRate_ += deltaTime / blendTime_;
 
 		if (blendRate_ >= 1.0f)
 		{
-			// ƒuƒŒƒ“ƒhŠ®—¹F‘O‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒfƒ^ƒbƒ`
+			// ãƒ–ãƒ¬ãƒ³ãƒ‰å®Œäº†ï¼šå‰ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ãƒ‡ã‚¿ãƒƒãƒ
 			blendRate_ = 1.0f;
 			isBlending_ = false;
 
@@ -203,7 +203,7 @@ void AnimationController::Update(void)
 		}
 		else
 		{
-			// ‘OƒAƒjƒ‚ÆVƒAƒjƒ‚ğ‡¬
+			// å‰ã‚¢ãƒ‹ãƒ¡ã¨æ–°ã‚¢ãƒ‹ãƒ¡ã‚’åˆæˆ
 			MV1SetAttachAnimBlendRate(modelId_, prevAnim_.attachNo, 1.0f - blendRate_);
 			MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, blendRate_);
 		}
@@ -212,7 +212,7 @@ void AnimationController::Update(void)
 
 void AnimationController::Release(void)
 {
-	// ŠO•”FBX‚Ìƒ‚ƒfƒ‹(ƒAƒjƒ[ƒVƒ‡ƒ“)‰ğ•ú
+	// å¤–éƒ¨FBXã®ãƒ¢ãƒ‡ãƒ«(ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³)è§£æ”¾
 	for (const std::pair<int, Animation>& pair : animations_)
 	{
 		if (pair.second.model != -1)
@@ -221,7 +221,7 @@ void AnimationController::Release(void)
 		}
 	}
 
-	// ‰Â•Ï’·”z—ñ‚ğƒNƒŠƒA‚·‚é
+	// å¯å¤‰é•·é…åˆ—ã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
 	animations_.clear();
 
 	playType_ = -1;
@@ -253,14 +253,14 @@ bool AnimationController::IsEnd(void) const
 
 	if (isLoop_)
 	{
-		// ƒ‹[ƒvİ’è‚³‚ê‚Ä‚¢‚é‚È‚çA
-		// –³ğŒ‚ÅI—¹‚µ‚È‚¢‚ğ•Ô‚·
+		// ãƒ«ãƒ¼ãƒ—è¨­å®šã•ã‚Œã¦ã„ã‚‹ãªã‚‰ã€
+		// ç„¡æ¡ä»¶ã§çµ‚äº†ã—ãªã„ã‚’è¿”ã™
 		return ret;
 	}
 
 	if (playAnim_.step >= playAnim_.totalTime)
 	{
-		// Ä¶ŠÔ‚ğ‰ß‚¬‚½‚çtrue
+		// å†ç”Ÿæ™‚é–“ã‚’éããŸã‚‰true
 		return true;
 	}
 
@@ -278,14 +278,14 @@ bool AnimationController::IsEnd(int type) const
 
 	if (isLoop_)
 	{
-		// ƒ‹[ƒvİ’è‚³‚ê‚Ä‚¢‚é‚È‚çA
-		// –³ğŒ‚ÅI—¹‚µ‚È‚¢‚ğ•Ô‚·
+		// ãƒ«ãƒ¼ãƒ—è¨­å®šã•ã‚Œã¦ã„ã‚‹ãªã‚‰ã€
+		// ç„¡æ¡ä»¶ã§çµ‚äº†ã—ãªã„ã‚’è¿”ã™
 		return ret;
 	}
 
 	if (playAnim_.step >= playAnim_.totalTime)
 	{
-		// Ä¶ŠÔ‚ğ‰ß‚¬‚½‚çtrue
+		// å†ç”Ÿæ™‚é–“ã‚’éããŸã‚‰true
 		return true;
 	}
 
@@ -310,7 +310,7 @@ const AnimationController::Animation& AnimationController::GetPlayAnim(void) con
 
 const AnimationController::Animation& AnimationController::GetPlayAnim(int type) const
 {
-	// w’è‚³‚ê‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã—ãªã„
 	auto it = animations_.find(type);
 	if (it == animations_.end()) {
 		return Animation();
@@ -320,7 +320,7 @@ const AnimationController::Animation& AnimationController::GetPlayAnim(int type)
 
 void AnimationController::SetSpecificTime(float state, float end, bool SpecificLoop)
 {
-	// “Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚éƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ç‰¹å®šã®æ™‚é–“ã‚’ãƒ«ãƒ¼ãƒ—ã™ã‚‹ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	SpState_ = state;
 	SpEnd_ = end;
 	SpecificLoop_ = SpecificLoop;
@@ -328,13 +328,13 @@ void AnimationController::SetSpecificTime(float state, float end, bool SpecificL
 
 void AnimationController::SetStateTime(float state)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğn‚ß‚éŠÔ‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å§‹ã‚ã‚‹æ™‚é–“ã‚’è¨­å®š
 	playAnim_.step = state;
 }
 
 void AnimationController::SetIsStopFlager(bool isStop)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğ~‚ß‚éƒtƒ‰ƒO‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æ­¢ã‚ã‚‹ãƒ•ãƒ©ã‚°ã‚’è¨­å®š
 	isStop_ = isStop;
 }
 
@@ -377,13 +377,13 @@ float AnimationController::GetBlendTime(int type) const
 
 void AnimationController::Add(int type, float speed, float blendTime, Animation& animation)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á‚Ì‹¤’Êˆ—
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ ã®å…±é€šå‡¦ç†
 	animation.speed = speed;
 	animation.blendTime = (blendTime > 0.0f) ? blendTime : 0.0f;
 
 	if (animations_.count(type) == 0)
 	{
-		// ’Ç‰Á
+		// è¿½åŠ 
 		animations_.emplace(type, animation);
 	}
 }
@@ -395,24 +395,24 @@ void AnimationController::StepAnimation(Animation& anim, bool isLoop, float delt
 		return;
 	}
 
-	// Ä¶
+	// å†ç”Ÿ
 	anim.step += (deltaTime * anim.speed);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚ç
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‚‰
 	if (anim.step > anim.totalTime)
 	{
 		if (isLoop)
 		{
-			// ƒ‹[ƒvÄ¶
+			// ãƒ«ãƒ¼ãƒ—å†ç”Ÿ
 			anim.step = 0.0f;
 		}
 		else
 		{
-			// ƒ‹[ƒv‚µ‚È‚¢
+			// ãƒ«ãƒ¼ãƒ—ã—ãªã„
 			anim.step = anim.totalTime;
 		}
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“İ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¨­å®š
 	MV1SetAttachAnimTime(modelId_, anim.attachNo, anim.step);
 }

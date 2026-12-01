@@ -1,9 +1,8 @@
+ï»¿#include "../../../../../Manager/Common/InputManager.h"
+#include "../../../../../Manager/Common/ResourceManager.h"
+#include "../../../../../Manager/Common/SceneManager.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/AsoUtility.h"
-#include "../../../../../Manager/SoundManager.h"
-#include "../../../../../Manager/ResourceManager.h"
-#include "../../../../../Manager/InputManager.h"
-#include "../../../../../Manager/SceneManager.h"
-#include "../../../UI/UISt.h"
 #include "../Player.h"
 #include "PlayerMoveState.h"
 
@@ -15,13 +14,13 @@ PlayerMoveState::PlayerMoveState(void)
 
 void PlayerMoveState::StartState(Player& player)
 {
-	// ˆÚ“®ƒ^ƒCƒv‚ğ•à‚«‚Éİ’è
+	// ç§»å‹•ã‚¿ã‚¤ãƒ—ã‚’æ­©ãã«è¨­å®š
 	SetWalk(player);
 }
 
 void PlayerMoveState::Update(Player& player)
 {
-	// ‹¤’Ê‰»‚µ‚½ŠÖ”‚©‚ç•ûŒü‚ğæ“¾
+	// å…±é€šåŒ–ã—ãŸé–¢æ•°ã‹ã‚‰æ–¹å‘ã‚’å–å¾—
 	VECTOR inputDir = player.GetInputMoveDir();
 
 	Player::STATE next = player.GetNextStateByInput();
@@ -31,74 +30,74 @@ void PlayerMoveState::Update(Player& player)
 		return;
 	}
 
-	// ƒ_ƒbƒVƒ…ƒtƒ‰ƒO‚ğæ“¾‚µ‚ÄAˆÚ“®ƒ^ƒCƒv‚ğİ’è
+	// ãƒ€ãƒƒã‚·ãƒ¥ãƒ•ãƒ©ã‚°ã‚’å–å¾—ã—ã¦ã€ç§»å‹•ã‚¿ã‚¤ãƒ—ã‚’è¨­å®š
 	bool canDash = player.GetInputDash() && player.stamina_ > 0.0f;
 	nextMoveType_ = canDash ? MOVE_TYPE::RUN : MOVE_TYPE::WALK;
 
-	// ˆÚ“®ƒ^ƒCƒv‚ğİ’è
+	// ç§»å‹•ã‚¿ã‚¤ãƒ—ã‚’è¨­å®š
 	SetMoveType(player);
+	const auto& movement = player.GetData().GetMovement();
 	player.moveSpeed_ = (moveType_ == MOVE_TYPE::RUN) ? 
-		player.GetData()["movement"]["speedDash"].get<float>() 
-		: player.GetData()["movement"]["speedMove"].get<float>();
+		movement.speedDash : movement.speedMove;
 
-	// player‚ÌˆÚ“®•ûŒü‚ğXV
+	// playerã®ç§»å‹•æ–¹å‘ã‚’æ›´æ–°
 	player.moveDir_ = inputDir;
 
-	// ˆÚ“®—Ê‚ÌXV
+	// ç§»å‹•é‡ã®æ›´æ–°
 	player.movePow_ =
 		VAdd(player.movePow_, VScale(player.moveDir_, player.moveSpeed_));
 
-	// ˆÚ“®—Ê‚ªˆÚ“®‘¬“x‚ğ’´‚¦‚È‚¢‚æ‚¤‚É§ŒÀ
+	// ç§»å‹•é‡ãŒç§»å‹•é€Ÿåº¦ã‚’è¶…ãˆãªã„ã‚ˆã†ã«åˆ¶é™
 	if (VSize(player.movePow_) > player.moveSpeed_)
 	{
-		// ˆÚ“®—Ê‚ğ³‹K‰»‚µ‚ÄˆÚ“®‘¬“x‚ÉƒXƒP[ƒŠƒ“ƒO
+		// ç§»å‹•é‡ã‚’æ­£è¦åŒ–ã—ã¦ç§»å‹•é€Ÿåº¦ã«ã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°
 		player.movePow_ = VScale(VNorm(player.movePow_), player.moveSpeed_);
 	}
 }
 
 void PlayerMoveState::EndState(Player& player)
 {
-	// •à‚«SE’â~
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WAKE);
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RAN);
+	// æ­©ãSEåœæ­¢
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
 }
 
 void PlayerMoveState::SetWalk(Player& player)
 {
-	// ˆÚ“®‘¬“x‚ğİ’è
-	player.moveSpeed_ = player.GetData()["movement"]["speedMove"].get<float>();
+	// ç§»å‹•é€Ÿåº¦ã‚’è¨­å®š
+	player.moveSpeed_ = player.GetData().GetMovement().speedMove;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::RUN));
 
-	// ‘–‚èSE‚ğ~‚ß‚Ä‚©‚ç•à‚«SEÄ¶
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RAN);
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WAKE, true);
+	// èµ°ã‚ŠSEã‚’æ­¢ã‚ã¦ã‹ã‚‰æ­©ãSEå†ç”Ÿ
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WALK, true);
 }
 
 void PlayerMoveState::SetRun(Player& player)
 {
-	// ˆÚ“®‘¬“x‚ğİ’è
-	player.moveSpeed_ = player.GetData()["movement"]["speedDash"].get<float>();
+	// ç§»å‹•é€Ÿåº¦ã‚’è¨­å®š
+	player.moveSpeed_ = player.GetData().GetMovement().speedDash;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::FAST_RUN));
 
-	// •à‚«SE‚ğ~‚ß‚Ä‚©‚ç‘–‚èSEÄ¶
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WAKE);
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_RAN, true);
+	// æ­©ãSEã‚’æ­¢ã‚ã¦ã‹ã‚‰èµ°ã‚ŠSEå†ç”Ÿ
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_RUN, true);
 }
 
 void PlayerMoveState::SetMoveType(Player& player)
 {
-	// ‚·‚Å‚É“¯‚¶ˆÚ“®ƒ^ƒCƒv‚Ìê‡‚Íˆ—‚µ‚È‚¢
+	// ã™ã§ã«åŒã˜ç§»å‹•ã‚¿ã‚¤ãƒ—ã®å ´åˆã¯å‡¦ç†ã—ãªã„
 	if (moveType_ == nextMoveType_) return;
 
-	// ˆÚ“®ƒ^ƒCƒv‚ğXV
+	// ç§»å‹•ã‚¿ã‚¤ãƒ—ã‚’æ›´æ–°
 	moveType_ = nextMoveType_;
 	nextMoveType_ = MOVE_TYPE::NONE;
 
-	// ˆÚ“®ƒ^ƒCƒv‚É‰‚¶‚½ˆ—‚ğÀs
+	// ç§»å‹•ã‚¿ã‚¤ãƒ—ã«å¿œã˜ãŸå‡¦ç†ã‚’å®Ÿè¡Œ
 	if (moveType_ == MOVE_TYPE::RUN)
 	{
 		SetRun(player);

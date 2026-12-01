@@ -1,7 +1,8 @@
-#pragma once
-#include <string>
+ï»¿#pragma once
 #include <memory>
+#include <string>
 #include "Template/Singleton.h"
+#include "Template/Vector2Template.h"
 
 class FpsController;
 
@@ -9,22 +10,22 @@ class Application : public Singleton<Application>
 {
 	friend class Singleton<Application>;
 public:
-	// ƒXƒNƒŠ[ƒ“ƒTƒCƒY
+	// ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã‚µã‚¤ã‚º
 	static constexpr int SCREEN_SIZE = 100;
-	static constexpr int ASPECT_RATIO_X = (16 * SCREEN_SIZE);
-	static constexpr int ASPECT_RATIO_Y = (9 * SCREEN_SIZE);
 
-	//ƒn[ƒtƒXƒNƒŠ[ƒ“ƒTƒCƒY
-	static constexpr int HALF_ASPECT_RATIO_X = ASPECT_RATIO_X / 2;
-	static constexpr int HALF_ASPECT_RATIO_Y = ASPECT_RATIO_Y / 2;
+	// ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã‚µã‚¤ã‚º
+	static constexpr Vector2 ASPECT_RATIO = { (16 * SCREEN_SIZE), (9 * SCREEN_SIZE) };
 
-	// ƒJƒ‰[ƒrƒbƒg”
+	// ãƒãƒ¼ãƒ•ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã‚µã‚¤ã‚º
+	static constexpr Vector2 HALF_SCREEN_SIZE = { ASPECT_RATIO.x / 2, ASPECT_RATIO.y / 2 };
+
+	// ã‚«ãƒ©ãƒ¼ãƒ“ãƒƒãƒˆæ•°
 	static constexpr int COLOR_BIT = 32;
 
-	//FPSƒŒ[ƒg
+	//FPSãƒ¬ãƒ¼ãƒˆ
 	static constexpr int FRAME_RATE = 60;
 
-	// ƒf[ƒ^ƒpƒXŠÖ˜A
+	// ãƒ‡ãƒ¼ã‚¿ãƒ‘ã‚¹é–¢é€£
 	//-------------------------------------------
 	static const std::wstring PATH_DATA;
 	static const std::wstring PATH_IMAGE;
@@ -39,41 +40,38 @@ public:
 	static const std::wstring PATH_KEY_CONFIG_KEYBOARD;
 	//-------------------------------------------
 
-	// d—Í
+	// é‡åŠ›
 	static constexpr float GRAVITY = 9.81f * 100.0f;
 	static constexpr float GRAVITY_SCALE = 0.7f;
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	bool Init(void);
 
-	// ƒQ[ƒ€ƒ‹[ƒv‚ÌŠJn
+	// ã‚²ãƒ¼ãƒ ãƒ«ãƒ¼ãƒ—ã®é–‹å§‹
 	void Run(void);
 
-	// ƒŠƒ\[ƒX‚Ì”jŠü
+	// ãƒªã‚½ãƒ¼ã‚¹ã®ç ´æ£„
 	bool Release(void);
 
-	// d—Í‚Ìæ“¾
+	// é‡åŠ›ã®å–å¾—
 	float GetGravityPow(void) const { return GRAVITY * GRAVITY_SCALE; }
 
-	// ƒGƒtƒFƒNƒVƒA‚Ì‰Šú‰»
-	void InitEffekseer(void);
-
-	// ƒQ[ƒ€I—¹ƒtƒ‰ƒOİ’è
+	// ã‚²ãƒ¼ãƒ çµ‚äº†ãƒ•ãƒ©ã‚°è¨­å®š
 	void SetIsEnd(void);
 private:
-	// FPSƒRƒ“ƒgƒ[ƒ‰[
+	// FPSã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼
 	std::unique_ptr<FpsController> fpsController_;
 
-	// ƒQ[ƒ€I—¹ƒtƒ‰ƒO
+	// ã‚²ãƒ¼ãƒ çµ‚äº†ãƒ•ãƒ©ã‚°
 	bool isGameEnd_;
 
-	// ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğprivate‚É‚µ‚ÄA
-	// ŠO•”‚©‚ç¶¬‚Å‚«‚È‚¢—l‚É‚·‚é
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’privateã«ã—ã¦ã€
+	// å¤–éƒ¨ã‹ã‚‰ç”Ÿæˆã§ããªã„æ§˜ã«ã™ã‚‹
 	Application(void);
 
-	// ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^‚à“¯—l
+	// ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚åŒæ§˜
 	Application(const Application& instance) = default;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^‚à“¯—l
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚åŒæ§˜
 	~Application(void) = default;
 };

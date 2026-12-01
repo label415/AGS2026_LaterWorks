@@ -2,6 +2,7 @@
 #include <DxLib.h>
 #include <functional>
 #include "../CharactorBase.h"
+#include "EnemyData.h"
 
 class WeponBase;
 
@@ -25,7 +26,13 @@ public:
     // 描画
     virtual void Draw(void) override;
 
+    // 格納データの取得
+    const EnemyData& GetData(void) const { return data_; }
+
 protected:
+
+    // エネミーデータ格納クラス
+    EnemyData data_;
 
     // リソースロード
     void InitLoad(void) override {}

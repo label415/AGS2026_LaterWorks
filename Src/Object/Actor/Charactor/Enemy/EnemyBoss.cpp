@@ -1,20 +1,19 @@
-#include "../../../../Libs/ImGui/imgui.h"
-#include "../../../../Manager/ResourceManager.h"
-#include "../../../../Manager/SceneManager.h"
-#include "../../../../Manager/CollisionManager.h"
-#include "../../../../Manager/Camera.h"
-#include "../../../../Manager/InputManager.h"
-#include "../../../../Manager/SoundManager.h"
-#include "../../../../Manager/EditorManager.h"
+ï»¿#include "../../../../Libs/ImGui/imgui.h"
+#include "../../../../Manager/Common/EditorManager.h"
+#include "../../../../Manager/Common/InputManager.h"
+#include "../../../../Manager/Common/ResourceManager.h"
+#include "../../../../Manager/Common/SceneManager.h"
+#include "../../../../Manager/Common/SoundManager.h"
+#include "../../../../Manager/Game/EnemyStateManager.h"
+#include "../../../../Manager/Game/WeaponManager.h"
 #include "../../../../Utility/AsoUtility.h"
-#include "../../../Common/Collider/ColliderLine.h"
+#include "../../../Camera.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
+#include "../../../Common/Collider/ColliderLine.h"
 #include "../../Weapon/WeaponBase.h"
-#include "../../Weapon/WeaponManager.h"
-#include "State/EnemyStateManager.h"
-#include "State/BossIdleState.h"
 #include "State/BossAttackState.h"
 #include "State/BossChaseState.h"
+#include "State/BossIdleState.h"
 #include "State/BossMoveState.h"
 #include "EnemyBoss.h"
 
@@ -43,7 +42,7 @@ EnemyBoss::~EnemyBoss(void)
 {
 }
 
-Json& EnemyBoss::GetData(void) const
+Json& EnemyBoss::GetJsonData(void) const
 {
 	return resMng_.GetJson(JSON_ENEMY_DATA_NAME);
 }
@@ -59,9 +58,12 @@ void EnemyBoss::Release(void)
 
 void EnemyBoss::InitLoad(void)
 {
+	// JSONãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´ã‚¯ãƒ©ã‚¹ã¸èª­ã¿è¾¼ã‚€
+	data_.LoadFromJson(GetJsonData());
+
 	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_ENEMY_BOSS_NAME));
 
-	// •Ší“o˜^
+	// æ­¦å™¨ç™»éŒ²
 	weapons_->Add(WeaponBase::WEAPON_TYPE::SWORD, transform_, 49);
 	weapons_->Add(WeaponBase::WEAPON_TYPE::SHIELD, transform_, 21);
 	weapons_->Load();
@@ -69,31 +71,29 @@ void EnemyBoss::InitLoad(void)
 
 void EnemyBoss::InitTransform(void)
 {
-	const auto& trans = GetData()["Transform"];
-	transform_.pos = trans["Position"];
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans["Scale"]);
+	const auto& trans = data_.GetTransform();
+	transform_.pos = trans.position;
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans["Rotation"]["y"].get<float>()), AsoUtility::AXIS_Y);
+		AsoUtility::Deg2RadF(trans.rotation.y), AsoUtility::AXIS_Y);
 	transform_.Update();
 }
 
 void EnemyBoss::InitCollider(void)
 {
-	const auto& colData = GetData()["collider"];
+	const auto& colData = data_.GetCollider();
 
-	// ü•ªƒRƒ‰ƒCƒ_
+	// ç·šåˆ†ã‚³ãƒ©ã‚¤ãƒ€
 	std::vector<ColliderBase::TAG> lineTags = { ColliderBase::TAG::STAGE };
 	auto colLine = std::make_shared<ColliderLine>(
 		ColliderBase::TAG::GROUND,
 		lineTags,
 		&transform_,
-		colData["line"]["startPos"],
-		colData["line"]["endPos"]);
+		colData.line);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)].push_back(colLine);
-	colMng_.AddCollider(colLine);
 
-	// ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_
+	// ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€
 	std::vector<ColliderBase::TAG> capsuleTags = {
 		ColliderBase::TAG::PLAYER,
 		ColliderBase::TAG::PLAYER_WEPON,
@@ -103,36 +103,41 @@ void EnemyBoss::InitCollider(void)
 		ColliderBase::TAG::ENEMY,
 		capsuleTags,
 		&transform_,
-		colData["capsule"]["topPos"],
-		colData["capsule"]["downPos"],
-		colData["capsule"]["radius"].get<float>());
+		colData.capsule);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colCapsule);
-	colMng_.AddCollider(colCapsule);
 }
 
 void EnemyBoss::InitAnimation(void)
 {
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
-	const auto& anim = GetData()["animation"];
+	const auto& animations = data_.GetAnimations();
 
-	auto addAnim = [&](ANIM_TYPE type, const char* key, const wchar_t* resName)
+	struct AnimResEntry
 	{
-		const auto& entry = anim[key];
-		animationController_->Add(
-			static_cast<int>(type),
-			entry["speed"],
-			resMng_.LoadModelDuplicate(resName),
-			entry["blendTime"]);
+		ANIM_TYPE type;
+		const wchar_t* resName;
+	};
+	static constexpr AnimResEntry ANIM_RES_TABLE[] =
+	{
+		{ ANIM_TYPE::IDLE,      ANIM_BOSS_IDLE },
+		{ ANIM_TYPE::WALK,      ANIM_BOSS_MOVE },
+		{ ANIM_TYPE::RUN,       ANIM_BOSS_MOVE },
+		{ ANIM_TYPE::LEFT_ROT,  ANIM_BOSS_LEFT_ROT },
+		{ ANIM_TYPE::RIGHT_ROT, ANIM_BOSS_RIGHT_ROT },
+		{ ANIM_TYPE::ATTACK,    ANIM_BOSS_ATTACK },
+		{ ANIM_TYPE::COMBO,     ANIM_BOSS_COMBO },
+		{ ANIM_TYPE::DAMAGE,    ANIM_BOSS_DAMAGE },
 	};
 
-	addAnim(ANIM_TYPE::IDLE,      "idle",     ANIM_BOSS_IDLE);
-	addAnim(ANIM_TYPE::WALK,      "walk",     ANIM_BOSS_MOVE);
-	addAnim(ANIM_TYPE::RUN,       "run",      ANIM_BOSS_MOVE);
-	addAnim(ANIM_TYPE::LEFT_ROT,  "leftRot",  ANIM_BOSS_LEFT_ROT);
-	addAnim(ANIM_TYPE::RIGHT_ROT, "rightRot", ANIM_BOSS_RIGHT_ROT);
-	addAnim(ANIM_TYPE::ATTACK,    "attack",   ANIM_BOSS_ATTACK);
-	addAnim(ANIM_TYPE::COMBO,     "combo",    ANIM_BOSS_COMBO);
-	addAnim(ANIM_TYPE::DAMAGE,    "damage",   ANIM_BOSS_DAMAGE);
+	for (const auto& entry : ANIM_RES_TABLE)
+	{
+		const auto& param = animations.at(entry.type);
+		animationController_->Add(
+			static_cast<int>(entry.type),
+			param.speed,
+			resMng_.LoadModelDuplicate(entry.resName),
+			param.blendTime);
+	}
 
 	animationController_->Play(static_cast<int>(ANIM_TYPE::WALK));
 }
@@ -157,53 +162,41 @@ void EnemyBoss::InitPost(void)
 
 void EnemyBoss::ApplyJson(void)
 {
-	const auto& data = GetData();
+	// JSONã‹ã‚‰æ ¼ç´ãƒ‡ãƒ¼ã‚¿ã‚’å†èª­ã¿è¾¼ã¿
+	data_.LoadFromJson(GetJsonData());
 
-	// Transform”½‰f
-	transform_.scl = transform_.scl = VScale(AsoUtility::VECTOR_ONE, data["Scale"]);
+	// Transformåæ˜ 
+	const auto& trans = data_.GetTransform();
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(data["Transform"]["Rotation"]["y"].get<float>()), AsoUtility::AXIS_Y);
+		AsoUtility::Deg2RadF(trans.rotation.y), AsoUtility::AXIS_Y);
 	transform_.Update();
 
-	// ƒRƒ‰ƒCƒ_[”½‰f
-	const auto& col = data["collider"];
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åæ˜ 
+	const auto& col = data_.GetCollider();
 	for (auto& c : ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)])
 	{
 		if (auto line = std::dynamic_pointer_cast<ColliderLine>(c))
 		{
-			line->SetLocalPosStart(col["line"]["startPos"]);
-			line->SetLocalPosEnd(col["line"]["endPos"]);
+			line->SetData(col.line);
 		}
 	}
 	for (auto& c : ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)])
 	{
 		if (auto cap = std::dynamic_pointer_cast<ColliderCapsule>(c))
 		{
-			cap->SetLocalPosTop(col["capsule"]["topPos"]);
-			cap->SetLocalPosDown(col["capsule"]["downPos"]);
-			cap->SetRadius(col["capsule"]["radius"].get<float>());
+			cap->SetData(col.capsule);
 		}
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‘¬“xEƒuƒŒƒ“ƒhŠÔ”½‰f
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³é€Ÿåº¦ãƒ»ãƒ–ãƒ¬ãƒ³ãƒ‰æ™‚é–“åæ˜ 
 	if (animationController_)
 	{
-		const auto& anim = data["animation"];
-		auto applyAnim = [&](ANIM_TYPE type, const char* key)
+		for (const auto& [type, param] : data_.GetAnimations())
 		{
-			const auto& entry = anim[key];
-			animationController_->SetSpeed(static_cast<int>(type), entry["speed"]);
-			animationController_->SetBlendTime(static_cast<int>(type), entry["blendTime"]);
-		};
-
-		applyAnim(ANIM_TYPE::IDLE,      "idle");
-		applyAnim(ANIM_TYPE::WALK,      "walk");
-		applyAnim(ANIM_TYPE::RUN,       "run");
-		applyAnim(ANIM_TYPE::LEFT_ROT,  "leftRot");
-		applyAnim(ANIM_TYPE::RIGHT_ROT, "rightRot");
-		applyAnim(ANIM_TYPE::ATTACK,    "attack");
-		applyAnim(ANIM_TYPE::COMBO,     "combo");
-		applyAnim(ANIM_TYPE::DAMAGE,    "damage");
+			animationController_->SetSpeed(static_cast<int>(type), param.speed);
+			animationController_->SetBlendTime(static_cast<int>(type), param.blendTime);
+		}
 	}
 }
 
@@ -222,13 +215,14 @@ void EnemyBoss::UpdateGui(void)
 		}
 		if (ImGui::Button("Warp to Init Pos"))
 		{
-			transform_.pos = GetData()["Transform"]["Position"];
+			transform_.pos = data_.GetTransform().position;
 			transform_.Update();
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Set Current Pos -> JSON"))
 		{
-			GetData()["Transform"]["Position"] = transform_.pos;
+			GetJsonData()["Transform"]["Position"] = transform_.pos;
+			data_.LoadFromJson(GetJsonData());
 		}
 	}
 #endif
@@ -238,7 +232,7 @@ void EnemyBoss::UpdateProcess(void)
 {
 	SetBlackboard();
 
-	// ˆÓvŒˆ’è(Ÿ‚Ìó‘Ô‚Ö‘JˆÚ)
+	// æ„æ€æ±ºå®š(æ¬¡ã®çŠ¶æ…‹ã¸é·ç§»)
 	int nextState = bossAi_.DecideNextState(blackBoard_);
 	if (nextState != BossAl::INVALID_STATE)
 	{
@@ -248,14 +242,13 @@ void EnemyBoss::UpdateProcess(void)
 		blackBoard_.isActionFinished = false;
 	}
 
-	// ó‘ÔXV
+	// çŠ¶æ…‹æ›´æ–°
 	states_->Update();
 
-	// ˆÚ“®—ÊŒ¸­
-	const auto& data = GetData();
+	// ç§»å‹•é‡æ¸›å°‘
 	movePow_ = AsoUtility::Lerp(
 		movePow_, AsoUtility::VECTOR_ZERO
-		, data["movement"]["movePowDecrease"].get<float>());
+		, data_.GetMovement().movePowDecrease);
 }
 
 void EnemyBoss::UpdateProcessPost(void)
@@ -272,29 +265,29 @@ void EnemyBoss::UpdateHitCollider(void)
 
 void EnemyBoss::InitState(void)
 {
-	const auto& data = GetData();
-	// ƒCƒ“ƒXƒ^ƒ“ƒX¶¬
+	const auto& movement = data_.GetMovement();
+	// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ç”Ÿæˆ
 	states_ = std::make_unique<EnemyStateManager>(*this);
 
-	// ‘Ò‹@
+	// å¾…æ©Ÿ
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::IDLE), std::make_unique<BossIdleState>());
-	// •à‚«
+	// æ­©ã
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::WALK)
 		, std::make_unique<BossMoveState>(
-			data["movement"]["speedWalk"].get<float>()
+			movement.speedWalk
 			, static_cast<int>(EnemyBoss::ANIM_TYPE::WALK)));
-	// ‘–‚è
+	// èµ°ã‚Š
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::RUN)
 		, std::make_unique<BossMoveState>(
-			data["movement"]["speedRun"].get<float>()
+			movement.speedRun
 			, static_cast<int>(EnemyBoss::ANIM_TYPE::RUN)));
-	// ù‰ñ
+	// æ—‹å›
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::CHSDR), std::make_unique<BossChaseState>());
-	// UŒ‚
+	// æ”»æ’ƒ
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::ATTACK)
 		, std::make_unique<BossAttackState>(
@@ -303,7 +296,7 @@ void EnemyBoss::InitState(void)
 	states_->ChangerState(static_cast<int>(STATE::IDLE));
 	blackBoard_.currentState = states_->GetState();
 
-	// ˆÓvŒˆ’èAI‚ÌğŒƒ‹[ƒ‹‚ğ‰Šú‰»
+	// æ„æ€æ±ºå®šAIã®æ¡ä»¶ãƒ«ãƒ¼ãƒ«ã‚’åˆæœŸåŒ–
 	bossAi_.Init();
 }
 
@@ -311,7 +304,7 @@ void EnemyBoss::SetBlackboard(void)
 {
 	float dt = scnMng_.GetDeltaTime();
 
-	// ƒvƒŒƒCƒ„[‚Æ‚Ì‹——£E³–Ê‚©‚ç‚ÌŠp“x‚ğXV
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨ã®è·é›¢ãƒ»æ­£é¢ã‹ã‚‰ã®è§’åº¦ã‚’æ›´æ–°
 	if (targetPos_ != nullptr)
 	{
 		blackBoard_.distance = static_cast<float>(
@@ -320,17 +313,12 @@ void EnemyBoss::SetBlackboard(void)
 			AsoUtility::GetAconf(*targetPos_, transform_.pos, transform_.GetForward()));
 	}
 
-	// c‚èHPŠ„‡‚ğXV
-	float maxHp = 100.0f;
-	const auto& data = GetData();
-	if (data.contains("status") && data["status"].contains("maxHp"))
-	{
-		maxHp = data["status"]["maxHp"].get<float>();
-	}
+	// æ®‹ã‚ŠHPå‰²åˆã‚’æ›´æ–°
+	float maxHp = data_.GetStatus().maxHp;
 	blackBoard_.hpRate = (maxHp > 0.0f) 
 		? AsoUtility::Clamp(hp_ / maxHp, 0.0f, 1.0f) : 0.0f;
 
-	// Œ»İ‚Ìó‘ÔIDEŒo‰ßŠÔEs“®Š®—¹ƒtƒ‰ƒO‚ğXV
+	// ç¾åœ¨ã®çŠ¶æ…‹IDãƒ»çµŒéæ™‚é–“ãƒ»è¡Œå‹•å®Œäº†ãƒ•ãƒ©ã‚°ã‚’æ›´æ–°
 	if (states_ != nullptr)
 	{
 		int currentState = states_->GetState();
@@ -346,7 +334,7 @@ void EnemyBoss::SetBlackboard(void)
 		}
 	}
 
-	// ‘Šè‚ÌŒ»İó‘ÔE‰ß‹—š—ğ‚ğXV
+	// ç›¸æ‰‹ã®ç¾åœ¨çŠ¶æ…‹ãƒ»éå»å±¥æ­´ã‚’æ›´æ–°
 	if (targetState_ != nullptr)
 	{
 		int playerState = *targetState_;
@@ -361,13 +349,13 @@ void EnemyBoss::SetBlackboard(void)
 		}
 	}
 
-	// ƒN[ƒ‹ƒ^ƒCƒ€‚ğŒo‰ßŠÔ•ª‚¾‚¯Œ¸Z
+	// ã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ã‚’çµŒéæ™‚é–“åˆ†ã ã‘æ¸›ç®—
 	blackBoard_.UpdateCoolTimes(dt);
 }
 
 void EnemyBoss::SetTargetDir(void)
 {
-	// ’Ç”ö‘ÎÛ‚Ì•ûŒü‚ğİ’è
+	// è¿½å°¾å¯¾è±¡ã®æ–¹å‘ã‚’è¨­å®š
 	VECTOR dir = VSub(*targetPos_, transform_.pos);
 	dir.y = 0.0f;
 	moveDir_ = AsoUtility::VNormalize(dir);

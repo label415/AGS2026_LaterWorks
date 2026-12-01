@@ -1,17 +1,14 @@
-#include <algorithm>
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Manager/CollisionManager.h"
-#include "../../Manager/SoundManager.h"
-#include "../Common/EffectController.h"
+ï»¿#include <algorithm>
+#include "../../Manager/Common/EffectManager.h"
+#include "../../Manager/Common/ResourceManager.h"
+#include "../../Manager/Common/SceneManager.h"
+#include "../../Manager/Common/SoundManager.h"
 #include "../Common/Collider/ColliderBase.h"
 #include "ActorBase.h"
 
 ActorBase::ActorBase(void)
 	: resMng_(ResourceManager::GetInstance())
 	, scnMng_(SceneManager::GetInstance())
-	, colMng_(CollisionManager::GetInstance())
-	, sngMng_(SoundManager::GetInstance())
 	, transform_(Transform())
 	, isAlive_(true)
 {}
@@ -22,28 +19,28 @@ ActorBase::~ActorBase(void)
 
 void ActorBase::Load(void)
 {
-	// ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	InitLoad();
 }
 
 void ActorBase::LoadEnd(void)
 {
-	// Transform‰Šú‰»
+	// TransformåˆæœŸåŒ–
 	InitTransform();
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
 	InitCollider();
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
 	InitAnimation();
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
 	InitPost();
 }
 
 void ActorBase::Draw(void)
 {
-	// ƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹‚ª‚ ‚é‚Æ‚«•`‰æ
+	// ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ãŒã‚ã‚‹ã¨ãæç”»
 	if (transform_.modelId != -1)
 	{
 		MV1DrawModel(transform_.modelId);
@@ -52,14 +49,14 @@ void ActorBase::Draw(void)
 
 void ActorBase::Release(void)
 {
-	// ©g‚ÌTransform‚ğ‰ğ•ú
+	// è‡ªèº«ã®Transformã‚’è§£æ”¾
 	transform_.Release();
 }
 
 const std::vector<std::shared_ptr<ColliderBase>> ActorBase::GetOwnCollider(int key) const
 {
-	// ©g‚ÌƒRƒ‰ƒCƒ_[‚ª‘¶İ‚µ‚Ä‚¢‚é‚Æ‚«A
-	// ƒRƒ‰ƒCƒ_[‚ğæ“¾
+	// è‡ªèº«ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãŒå­˜åœ¨ã—ã¦ã„ã‚‹ã¨ãã€
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’å–å¾—
 	if (ownColliders_.count(key) == 0)
 	{
 		return std::vector<std::shared_ptr<ColliderBase>>();
@@ -69,6 +66,6 @@ const std::vector<std::shared_ptr<ColliderBase>> ActorBase::GetOwnCollider(int k
 
 void ActorBase::Collision(void)
 {
-	// Õ“Ë‚µ‚Ä‚¢‚é©g‚ÌƒRƒ‰ƒCƒ_[‚ğXV
+	// è¡çªã—ã¦ã„ã‚‹è‡ªèº«ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’æ›´æ–°
 	UpdateHitCollider();
 }

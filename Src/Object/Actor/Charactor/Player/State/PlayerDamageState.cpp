@@ -1,9 +1,9 @@
+Ôªø#include "../../../../../Manager/Common/EffectManager.h"
+#include "../../../../../Manager/Common/InputManager.h"
+#include "../../../../../Manager/Common/ResourceManager.h"
+#include "../../../../../Manager/Common/SceneManager.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/AsoUtility.h"
-#include "../../../../../Manager/SoundManager.h"
-#include "../../../../../Manager/ResourceManager.h"
-#include "../../../../../Manager/InputManager.h"
-#include "../../../../../Manager/SceneManager.h"
-#include "../../../UI/UISt.h"
 #include "../Player.h"
 #include "PlayerDamageState.h"
 
@@ -13,21 +13,25 @@ PlayerDamageState::PlayerDamageState(void)
 
 void PlayerDamageState::StartState(Player& player)
 {
-	// ñ≥ìGèÛë‘Ç…Ç∑ÇÈ
-	player.invincibleTimer_ = player.GetData()["status"]["invincibleTime"].get<float>();
+	const auto& data = player.GetData();
 
-	// É_ÉÅÅ[ÉWÉGÉtÉFÉNÉgçƒê∂
-	player.effType_ = Player::EFFECT::BLOOD;
-	player.effect_->Play(static_cast<int>(player.effType_));
-	player.effect_->SetEffectScl(static_cast<int>(player.effType_), player.GetData()["effectAndSound"]["effectBloodScale"].get<VECTOR>());
-	player.effect_->SetEffectPos(static_cast<int>(Player::EFFECT::BLOOD),
-		MV1GetFramePosition(player.transform_.modelId, player.GetData()["effectAndSound"]["hitEffectFrameNo"].get<int>()));
+	// ÁÑ°ÊïµÁä∂ÊÖã„Å´„Åô„Çã
+	player.invincibleTimer_ = data.GetStatus().invincibleTime;
 
-	// É_ÉÅÅ[ÉWÉAÉjÉÅÅ[ÉVÉáÉìçƒê∂
+	// „ÉÄ„É°„Éº„Ç∏„Ç®„Éï„Çß„ÇØ„ÉàÂÜçÁîü
+	const auto& es = data.GetEffectAndSound();
+	VECTOR effectPos = MV1GetFramePosition(player.transform_.modelId, es.hitEffectFrameNo);
+	player.effMng_.PlayEffect(
+		EffectManager::EFFECT_ID::BLOOD,
+		effectPos,
+		EffectManager::DEFAULT_ROT,
+		es.effectBloodScale);
+
+	// „ÉÄ„É°„Éº„Ç∏„Ç¢„Éã„É°„Éº„Ç∑„Éß„É≥ÂÜçÁîü
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::DOWN), false);
 
-	// É_ÉÅÅ[ÉWSEçƒê∂
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_DMAGE);
+	// „ÉÄ„É°„Éº„Ç∏SEÂÜçÁîü
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_DAMAGE);
 }
 
 void PlayerDamageState::Update(Player& player)
@@ -39,7 +43,7 @@ void PlayerDamageState::Update(Player& player)
 	{
 		player.animationController_->Play(
 			static_cast<int>(Player::ANIM_TYPE::UP), false);
-		player.invincibleTimer_ = player.GetData()["status"]["invincibleTime"].get<float>();
+		player.invincibleTimer_ = player.GetData().GetStatus().invincibleTime;
 	}
 	else {
 		player.ChangeState(static_cast<int>(Player::STATE::IDLE));

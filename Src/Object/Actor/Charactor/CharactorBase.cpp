@@ -1,20 +1,22 @@
 ﻿#include "../../../Application.h"
+#include "../../../Manager/Common/ResourceManager.h"
+#include "../../../Manager/Common/SceneManager.h"
+#include "../../../Manager/Game/WeaponManager.h"
 #include "../../../Utility/AsoUtility.h"
-#include "../../../Utility/ColliderUtility.h"
-#include "../../../Manager/SceneManager.h"
-#include "../../../Manager/ResourceManager.h"
+#include "../../../Utility/CollisionUtility.h"
+#include "../../Common/Collider/ColliderCapsule.h"
 #include "../../Common/Collider/ColliderLine.h"
 #include "../../Common/Collider/ColliderModel.h"
-#include "../../Common/Collider/ColliderCapsule.h"
-#include "../Weapon/WeaponManager.h"
 #include "../Stage/Stage.h"
 #include "CharactorBase.h"
 
 CharactorBase::CharactorBase(void)
 	: ActorBase()
 	, targetPos_(nullptr)
+	, hp_(DEFAULT_MAX_HP)
+	, maxHp_(DEFAULT_MAX_HP)
 	, animationController_(nullptr)
-	, weapons_(std::make_unique<WeaponManager>())
+	, weapons_(nullptr)
 	, moveDir_(AsoUtility::VECTOR_ZERO)
 	, movePow_(AsoUtility::VECTOR_ZERO)
 	, prevPos_(AsoUtility::VECTOR_ZERO)
@@ -22,11 +24,8 @@ CharactorBase::CharactorBase(void)
 	, moveSpeed_(0.0f)
 	, stepJump_(0.0f)
 	, isJump_(false)
-	, hp_(100.0f)
 {
 }
-
-CharactorBase::~CharactorBase(void) {}
 
 void CharactorBase::Update(void)
 {
@@ -102,7 +101,7 @@ void CharactorBase::DelayRotate(void)
 	Quaternion goalRot = Quaternion::LookRotation(moveDir_);
 	// 回転の補間
 	transform_.quaRot =
-		Quaternion::Slerp(transform_.quaRot, goalRot, 0.2f);
+		Quaternion::Slerp(transform_.quaRot, goalRot, ROT_SLERP_RATE);
 }
 
 void CharactorBase::CalcGravityPow(void)
@@ -144,7 +143,7 @@ void CharactorBase::Collision(void)
 void CharactorBase::CollisionGravity(void)
 {
 	// 落下中しか判定しない
-	if (!(VDot(AsoUtility::DIR_D, jumpPow_) > 0.9f))return;
+	if (!(VDot(AsoUtility::DIR_D, jumpPow_) > FALL_DOT_THRESHOLD))return;
 
 	int lineType = static_cast<int>(ColliderBase::SHAPE::LINE);
 	if (ownColliders_.count(lineType) == 0) return;
@@ -171,7 +170,7 @@ void CharactorBase::CollisionGravity(void)
 				transform_.pos =
 					CollisionUtility::CalcPushUpLineModel(
 						*colliderLine, *colliderModel,
-						transform_.pos.y, 2.0f,
+						transform_.pos.y, GROUND_PUSH_UP_OFFSET,
 						false, true);
 
 				isJump_ = false;
@@ -236,5 +235,25 @@ void CharactorBase::SetFrameUserLocalPos(VECTOR locakPos, int frameNo)
 	// 合成した行列を対象フレームにセットし直して、
 	// アニメーションの移動値を無効化
 	MV1SetFrameUserLocalMatrix(transform_.modelId, frameNo, mix);
+}
+
+void CharactorBase::TakeDamage(float amount)
+{
+	// HPを減算し、下限0.0fでクランプする
+	hp_ -= amount;
+	if (hp_ < 0.0f)
+	{
+		hp_ = 0.0f;
+	}
+}
+
+void CharactorBase::HealHp(float amount)
+{
+	// HPを加算し、最大HPでクランプする
+	hp_ += amount;
+	if (hp_ > maxHp_)
+	{
+		hp_ = maxHp_;
+	}
 }
 

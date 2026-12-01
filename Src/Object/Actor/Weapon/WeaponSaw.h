@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <DxLib.h>
 #include "../../Common/AnimationController.h"
 #include "WeaponBase.h"

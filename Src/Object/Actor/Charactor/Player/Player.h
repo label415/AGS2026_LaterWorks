@@ -1,8 +1,9 @@
-#pragma once
+ï»¿#pragma once
 #include <functional>
 #include "../../../../Utility/JsonUtility.h"
-#include "../StateBase.h"
 #include "../CharactorBase.h"
+#include "../StateBase.h"
+#include "PlayerData.h"
 
 class Camara;
 class UISt;
@@ -21,23 +22,10 @@ class Player :
 
 public:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ^ƒCƒv
-	enum class ANIM_TYPE
-	{
-		IDLE,
-		RUN,
-		FAST_RUN,
-		ROLLING,
-		ATTACK_1,
-		ATTACK_2,
-		ATTACK_3,
-		EVASION,
-		DOWN,
-		UP,
-		RECOVERY,
-	};
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ—
+	using ANIM_TYPE = PlayerData::ANIM_TYPE;
 
-	// ƒvƒŒƒCƒ„[ó‘Ô
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼çŠ¶æ…‹
 	enum class STATE
 	{
 		IDLE,
@@ -50,14 +38,7 @@ public:
 		END,
 	};
 
-	// Še•”ˆÊ‚Ìƒ^ƒO
-	enum class EFFECT {
-		NONE,
-		BLOOD,
-		HP_ABSOLUTE,
-	};
-
-	// UŒ‚ƒRƒ“ƒ{ó‘Ô
+	// æ”»æ’ƒã‚³ãƒ³ãƒœçŠ¶æ…‹
 	enum class STATE_ATTACK_COMBO
 	{
 		COMBO_1,
@@ -66,7 +47,7 @@ public:
 		MAX
 	};
 
-	// UŒ‚ƒRƒ“ƒ{§Œä
+	// æ”»æ’ƒã‚³ãƒ³ãƒœåˆ¶å¾¡
 	struct ATTACK_COMBO
 	{
 		ANIM_TYPE animType = ANIM_TYPE::IDLE;
@@ -85,139 +66,139 @@ public:
 		bool IsValidInterrupt(float s) const { return s > stepInterrupt; }
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Player(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~Player(void);
 
-	// ƒ‰ƒ“ƒ^ƒCƒ€—pGUI•`‰æ(Œ»İÀ•WEŒ»İHPŠm”F“™)
+	// ãƒ©ãƒ³ã‚¿ã‚¤ãƒ ç”¨GUIæç”»(ç¾åœ¨åº§æ¨™ãƒ»ç¾åœ¨HPç¢ºèªç­‰)
 	void UpdateGui(void) override;
 
-	// •`‰æˆ—
+	// æç”»å‡¦ç†
 	void Draw(void) override;
 
-	// ƒŠƒ\[ƒX‚Ì‰ğ•úˆ—
+	// ãƒªã‚½ãƒ¼ã‚¹ã®è§£æ”¾å‡¦ç†
 	void Release(void) override;
 
-	// –³“Gó‘Ô‚©‚Ç‚¤‚©‚ğæ“¾
+	// ç„¡æ•µçŠ¶æ…‹ã‹ã©ã†ã‹ã‚’å–å¾—
 	const bool GetIsInvincible(void) const { return invincibleTimer_ > 0.0f; }
 
-	// ƒXƒ^ƒ~ƒi‚ğÁ”ï‚Å‚«‚é‚©”»’è‚·‚é
+	// ã‚¹ã‚¿ãƒŸãƒŠã‚’æ¶ˆè²»ã§ãã‚‹ã‹åˆ¤å®šã™ã‚‹
 	const bool GetCanConsumeStamina(void) const { return stamina_ > 0.0f && stCoolTime_ <= 0.0f; }
 
-	// ƒXƒ^ƒ~ƒi‚ğæ“¾
+	// ã‚¹ã‚¿ãƒŸãƒŠã‚’å–å¾—
 	const float GetStamina(void) const { return stamina_; }
 
-	// HP‚ğæ“¾
+	// HPã‚’å–å¾—
 	const float& GetHp(void) const { return hp_; }
 
-	// PlayerData.json‚Ö‚Ì’¼ÚQÆ‚ğæ“¾
-	Json& GetData(void) const;
+	// æ ¼ç´ãƒ‡ãƒ¼ã‚¿ã®å–å¾—
+	const PlayerData& GetData(void) const { return data_; }
+
+	// PlayerData.jsonã¸ã®ç›´æ¥å‚ç…§ã‚’å–å¾—
+	Json& GetJsonData(void) const;
 
 protected:
 
-	// ƒvƒŒƒCƒ„[ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	void InitLoad(void) override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ìƒgƒ‰ƒ“ƒXƒtƒH[ƒ€‰Šú‰»
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ åˆæœŸåŒ–
 	void InitTransform(void) override;
 
-	// ƒRƒ‰ƒCƒ_[iü•ªEƒJƒvƒZƒ‹j‚Ì‰Šú‰»
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ï¼ˆç·šåˆ†ãƒ»ã‚«ãƒ—ã‚»ãƒ«ï¼‰ã®åˆæœŸåŒ–
 	void InitCollider(void) override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒRƒ“ƒgƒ[ƒ‰[‚Ì\’z‚ÆƒAƒjƒ[ƒVƒ‡ƒ““o˜^
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã®æ§‹ç¯‰ã¨ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç™»éŒ²
 	void InitAnimation(void) override;
 
-	// ƒ[ƒhŒã‚ÌƒRƒ“ƒ{ƒpƒ‰ƒ[ƒ^‚â“à•”•Ï”‚Ì‰Šú‰»
+	// ãƒ­ãƒ¼ãƒ‰å¾Œã®ã‚³ãƒ³ãƒœãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚„å†…éƒ¨å¤‰æ•°ã®åˆæœŸåŒ–
 	void InitPost(void) override;
 
-	// ƒvƒŒƒCƒ„[‚ÌåXVˆ—
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸»æ›´æ–°å‡¦ç†
 	void UpdateProcess(void) override;
 
-	// ƒvƒŒƒCƒ„[XVŒã‚ÌŒãˆ—
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°å¾Œã®å¾Œå‡¦ç†
 	void UpdateProcessPost(void) override;
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
 	void UpdateHitCollider(void) override;
 
 private:
 
-	// Šeó‘ÔƒNƒ‰ƒX‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğ•Û‚·‚éƒ}ƒbƒv
+	// å„çŠ¶æ…‹ã‚¯ãƒ©ã‚¹ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä¿æŒã™ã‚‹ãƒãƒƒãƒ—
 	std::map<int, std::unique_ptr<StateBase<Player>>> states_;
 
-	// ó‘ÔƒNƒ‰ƒX
+	// çŠ¶æ…‹ã‚¯ãƒ©ã‚¹
 	StateBase<Player>* currentState_;
 
-	// ó‘Ô
+	// çŠ¶æ…‹
 	int state_;
 
-	// ó‘Ô‘JˆÚ
+	// çŠ¶æ…‹é·ç§»
 	void ChangeState(int state);
 
-	// UŒ‚ƒRƒ“ƒ{ƒf[ƒ^
+	// æ”»æ’ƒã‚³ãƒ³ãƒœãƒ‡ãƒ¼ã‚¿
 	std::map<STATE_ATTACK_COMBO, ATTACK_COMBO> atkComboData_;
 
-	// Œ»İ‚ÌUŒ‚ƒRƒ“ƒ{ó‘Ô
+	// ç¾åœ¨ã®æ”»æ’ƒã‚³ãƒ³ãƒœçŠ¶æ…‹
 	STATE_ATTACK_COMBO stateAtkCombo_;
 
-	// UŒ‚ƒRƒ“ƒ{‚ÌXVƒXƒeƒbƒv
+	// æ”»æ’ƒã‚³ãƒ³ãƒœã®æ›´æ–°ã‚¹ãƒ†ãƒƒãƒ—
 	bool isComboNext_;
 
-	// ƒGƒtƒFƒNƒgí•Ê
-	EFFECT effType_;
-
-	// –³“GŠÔ
+	// ç„¡æ•µæ™‚é–“
 	float invincibleTimer_;
 
-	// ƒXƒ^ƒ~ƒi
+	// ã‚¹ã‚¿ãƒŸãƒŠ
 	float stamina_;
 
-	// ƒXƒ^ƒ~ƒid’¼ŠÔ
+	// ã‚¹ã‚¿ãƒŸãƒŠç¡¬ç›´æ™‚é–“
 	float stCoolTime_;
 
-	// ‰ñ•œ•r”
+	// å›å¾©ç“¶æ•°
 	int recoveryBottleCount_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğŒÅ’è‰»‚·‚éÀ•W
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å›ºå®šåŒ–ã™ã‚‹åº§æ¨™
 	VECTOR animLockPos_;
 
-	// JSON‚Ì•ÏX‚ğƒRƒ‰ƒCƒ_[EƒAƒjƒ‘¬“xEƒRƒ“ƒ{“™‚É‘¦”½‰f‚·‚é
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ‡ãƒ¼ã‚¿æ ¼ç´ã‚¯ãƒ©ã‚¹
+	PlayerData data_;
+
+	// JSONã®å¤‰æ›´ã‚’ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ»ã‚¢ãƒ‹ãƒ¡é€Ÿåº¦ãƒ»ã‚³ãƒ³ãƒœç­‰ã«å³æ™‚åæ˜ ã™ã‚‹
 	void ApplyJson(void);
 
-	// ƒRƒ“ƒ{ƒf[ƒ^‚ğJSON‚©‚ç“Ç‚İ‚Ş
-	void LoadComboFromJson(void);
+	// ã‚³ãƒ³ãƒœãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´ãƒ‡ãƒ¼ã‚¿ã‹ã‚‰èª­ã¿è¾¼ã‚€
+	void LoadComboData(void);
 
-	// •Ší‰Šú‰»ˆ—
+	// æ­¦å™¨åˆæœŸåŒ–å‡¦ç†
 	void InitWeapon(void);
 
-	// ƒTƒEƒ“ƒh‰Šú‰»ˆ—
-	void InitSound(void);
-
-	// ƒXƒe[ƒg‰Šú‰»ˆ—
+	// ã‚¹ãƒ†ãƒ¼ãƒˆåˆæœŸåŒ–å‡¦ç†
 	void InitState(void);
 
-	// –³“Gˆ—
+	// ç„¡æ•µå‡¦ç†
 	void ProcessVinclible(void);
 
-	// ƒXƒ^ƒ~ƒi‰ñ•œˆ—
+	// ã‚¹ã‚¿ãƒŸãƒŠå›å¾©å‡¦ç†
 	void ProcessStaminaRecovery(void);
 
-	// ˆÚ“®“ü—Í•ûŒü‚ğæ“¾
+	// ç§»å‹•å…¥åŠ›æ–¹å‘ã‚’å–å¾—
 	VECTOR GetInputMoveDir(void);
 
-	// ƒ_ƒbƒVƒ…“ü—Í‚ğæ“¾
+	// ãƒ€ãƒƒã‚·ãƒ¥å…¥åŠ›ã‚’å–å¾—
 	bool GetInputDash(void);
 
-	// UŒ‚“ü—Í‚ğæ“¾
+	// æ”»æ’ƒå…¥åŠ›ã‚’å–å¾—
 	bool GetInputAttack(void);
 
-	// ‰ñ”ğ“ü—Í‚ğæ“¾
+	// å›é¿å…¥åŠ›ã‚’å–å¾—
 	bool GetInputEvasion(void);
 
-	// ‰ñ•œ“ü—Í‚ğæ“¾
+	// å›å¾©å…¥åŠ›ã‚’å–å¾—
 	bool GetInputRecovery(void);
 
-	// “ü—Í‚É‰‚¶‚½Ÿ‚Ìó‘Ô‚ğæ“¾
+	// å…¥åŠ›ã«å¿œã˜ãŸæ¬¡ã®çŠ¶æ…‹ã‚’å–å¾—
 	STATE GetNextStateByInput(void);
 };

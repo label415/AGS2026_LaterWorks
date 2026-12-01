@@ -1,31 +1,26 @@
-#include <DxLib.h>
-#include "../Object/Actor/Charactor/Player/Player.h"
-#include "../Object/Actor/Charactor/Enemy/EnemyManager.h"
-#include "../Object/Actor/Stage/Stage.h"
-#include "../Object/Actor/Stage/SkyDome.h"
-#include "../Object/Common/Collider/ColliderCapsule.h"
-#include "../Common/ShadowMap.h"
-#include "../Manager/Camera.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/InputManager.h"
-#include "../Manager/FontManager.h"
-#include "../Manager/ResourceManager.h"
-#include "../Manager/SoundManager.h"
-#include "../Manager/CollisionManager.h"
-#include "../Manager/UiManager.h"
+ï»¿#include <DxLib.h>
 #include "../Application.h"
+#include "../Common/ShadowMap.h"
+#include "../Manager/Common/EditorManager.h"
+#include "../Manager/Common/EffectManager.h"
+#include "../Manager/Common/InputManager.h"
+#include "../Manager/Common/ResourceManager.h"
+#include "../Manager/Common/SceneManager.h"
+#include "../Manager/Common/SoundManager.h"
+#include "../Manager/Game/CollisionManager.h"
+#include "../Manager/Game/EnemyManager.h"
+#include "../Manager/Game/UiManager.h"
+#include "../Manager/Game/WeaponManager.h"
+#include "../Object/Actor/Charactor/CharactorBase.h"
+#include "../Object/Actor/Charactor/Player/Player.h"
+#include "../Object/Actor/Stage/SkyDome.h"
+#include "../Object/Actor/Stage/Stage.h"
+#include "../Object/Camera.h"
+#include "../Object/Common/Collider/ColliderCapsule.h"
 #include "GameScene.h"
 
-// ƒŠƒ\[ƒX–¼
-namespace
-{
-	// ƒQ[ƒ€BGM
-	constexpr const wchar_t* BGM_GAME_NAME = L"BgmGame";
-}
-
 GameScene::GameScene(void)
-	:
-	SceneBase()
+	: SceneBase()
 {
 }
 
@@ -33,94 +28,107 @@ GameScene::~GameScene(void) {}
 
 void GameScene::Load(void)
 {
-	// ƒJƒƒ‰‚ÌƒCƒ“ƒXƒ^ƒ“ƒXæ“¾
+	// è¡çªç®¡ç†ã®ç”Ÿæˆ
+	collisionManager_ = std::make_unique<CollisionManager>();
+
+	// ã‚«ãƒ¡ãƒ©ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹å–å¾—
 	camera_ = SceneManager::GetInstance().GetCamera();
 	camera_->ChangeMode(Camera::MODE::FIXED_POINT);
 
-	// ƒXƒJƒCƒh[ƒ€“Ç‚İ‚İ
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ èª­ã¿è¾¼ã¿
 	skydome_ = std::make_unique<SkyDome>();
 	skydome_->Load();
 
-	// ƒXƒe[ƒW‰Šú‰»
+	// ã‚¹ãƒ†ãƒ¼ã‚¸åˆæœŸåŒ–
 	stage_ = std::make_unique<Stage>();
 	stage_->Load();
 
-	// ƒvƒŒƒCƒ„[“Ç‚İ‚İ
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼èª­ã¿è¾¼ã¿
 	player_ = std::make_shared<Player>();
 	player_->Load();
 
-	// ƒGƒlƒ~[“Ç‚İ‚İ
+	// ã‚¨ãƒãƒŸãƒ¼èª­ã¿è¾¼ã¿
 	enemys_ = std::make_shared<EnemyManager>();
 	enemys_->Load();
 
-	// ƒVƒƒƒh[ƒ}ƒbƒv“Ç‚İ‚İ
+	// ã‚·ãƒ£ãƒ‰ãƒ¼ãƒãƒƒãƒ—èª­ã¿è¾¼ã¿
 	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION, SHADOW_MAP_RESOLUTION);
 
-	// ƒJƒƒ‰ƒ‚[ƒh•ÏX
-	camera_->SetFollow(&player_->GetTransform());
-	camera_->ChangeMode(Camera::MODE::FOLLOW);
-
-	// “ü—ÍŠÇ—‚ÌƒCƒ“ƒXƒ^ƒ“ƒXæ“¾
-	camera_->SetIsMouseInput(true);
-	InputManager::GetInstance().SetMouseFlage(false);
-
-	// BGM“o˜^
-	auto bgm = resMng_.Load(BGM_GAME_NAME).handleId_;
-	sonMng_.Add(SoundManager::SOUND_ID::BGM_GAME, bgm, BGM_VOLUME);
 }
 
 void GameScene::LoadEnd(void)
 {
-	// ƒXƒJƒCƒh[ƒ€‰Šú‰»
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ åˆæœŸåŒ–
 	skydome_->LoadEnd();
-	// ƒXƒe[ƒW‰Šú‰»
+	// ã‚¹ãƒ†ãƒ¼ã‚¸åˆæœŸåŒ–
 	stage_->LoadEnd();
-	// ƒvƒŒƒCƒ„[‰Šú‰»
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼åˆæœŸåŒ–
 	player_->LoadEnd();
-	// ƒGƒlƒ~[‰Šú‰»
+	// ã‚¨ãƒãƒŸãƒ¼åˆæœŸåŒ–
 	enemys_->LoadEnd();
 
-	// ƒVƒƒƒh[ƒ}ƒbƒv‰Šú‰»
+	// ã‚·ãƒ£ãƒ‰ãƒ¼ãƒãƒƒãƒ—åˆæœŸåŒ–
 	shadowMap_->AddShadowMapLight(GetLightDirection());
 	VECTOR playerPos = player_->GetTransform().pos;
 	shadowMap_->AddShadowMapDrawArea(
 		VGet((playerPos.x - SHADOW_MAP_DIFF),
 			SHADOW_MAP_MIN_DRAW,
 			(playerPos.z - SHADOW_MAP_DIFF)),
-		VGet(
-			(playerPos.x + SHADOW_MAP_DIFF),
+		VGet((playerPos.x + SHADOW_MAP_DIFF),
 			SHADOW_MAP_DIFF * SHADOW_MAP_MAX_DRAW,
-			(playerPos.z + SHADOW_MAP_DIFF))
-	);
+			(playerPos.z + SHADOW_MAP_DIFF)));
 
-	// BGMÄ¶
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ç™»éŒ²
+	collisionManager_->Release();
+	RegisterActorColliders(*camera_);
+	RegisterActorColliders(*stage_);
+	RegisterCharacterColliders(*player_);
+	for (const auto& enemy : enemys_->GetEnemys())
+	{
+		if (enemy)
+		{
+			RegisterCharacterColliders(*enemy);
+		}
+	}
+
+	// ã‚«ãƒ¡ãƒ©è¿½å¾“è¨­å®š
+	camera_->SetFollow(player_);
+	camera_->ChangeMode(Camera::MODE::FOLLOW);
+
+	// ãƒã‚¦ã‚¹å…¥åŠ›ç„¡åŠ¹åŒ–
+	InputManager::GetInstance().SetMouseFlage(false);
+
+	// BGMå†ç”Ÿ
 	sonMng_.PlaySoundId(SoundManager::SOUND_ID::BGM_GAME, true);
 }
 
 void GameScene::Update(void)
 {
-	// ƒV[ƒ“•ÏX
+	// å½“ãŸã‚Šåˆ¤å®šæ›´æ–°
+	collisionManager_->Update();
+
+	// ã‚·ãƒ¼ãƒ³å¤‰æ›´
 	UpdateResult();
 
-	// Effekseer‚É‚æ‚èÄ¶’†‚ÌƒGƒtƒFƒNƒg‚ğXV‚·‚éB
-	UpdateEffekseer3D();
+	// EffectManagerã«ã‚ˆã‚Šå†ç”Ÿä¸­ã®ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’æ›´æ–°ã™ã‚‹ã€‚
+	EffectManager::GetInstance().Update();
 
-	// ’Ç”ö‘ÎÛXV
+	// è¿½å°¾å¯¾è±¡æ›´æ–°
 	UpdateAutoLockOn();
 
-	// ƒXƒJƒCƒh[ƒ€XV
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ æ›´æ–°
 	skydome_->Update();
 
-	//ƒXƒe[ƒWXV
+	//ã‚¹ãƒ†ãƒ¼ã‚¸æ›´æ–°
 	stage_->Update();
 
-	// ƒGƒlƒ~[XV
+	// ã‚¨ãƒãƒŸãƒ¼æ›´æ–°
 	enemys_->Update();
 
-	// ƒvƒŒƒCƒ„[XV
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°
 	player_->Update();
-	
-	// ƒVƒƒƒh[ƒ}ƒbƒvXV
+
+	// ã‚·ãƒ£ãƒ‰ãƒ¼ãƒãƒƒãƒ—æ›´æ–°
 	shadowMap_->AddShadowMapLight(GetLightDirection());
 	VECTOR playerPos = player_->GetTransform().pos;
 	shadowMap_->AddShadowMapDrawArea(
@@ -133,92 +141,137 @@ void GameScene::Update(void)
 	);
 }
 
-void GameScene::UpdateGui(void)
-{
-}
-
 void GameScene::Draw(void)
 {
-	// ƒVƒƒƒhƒE•`‰æ‚ÌƒZƒbƒgƒAƒbƒv
+	// ã‚·ãƒ£ãƒ‰ã‚¦æç”»ã®ã‚»ãƒƒãƒˆã‚¢ãƒƒãƒ—
 	shadowMap_->DrawSetup();
 	ObjectDraw();
-	// ƒVƒƒƒhƒE•`‰æ‚ÌI—¹
+	// ã‚·ãƒ£ãƒ‰ã‚¦æç”»ã®çµ‚äº†
 	shadowMap_->DrawEnd();
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ğg—p‚µ‚Ä•`‰æ‚·‚é
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã‚’ä½¿ç”¨ã—ã¦æç”»ã™ã‚‹
 	shadowMap_->SetShadow();
 	ObjectDraw();
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ìg—p‚ğI—¹‚·‚é
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®ä½¿ç”¨ã‚’çµ‚äº†ã™ã‚‹
 	shadowMap_->EndShadow();
 
-	// Effekseer‚É‚æ‚èÄ¶’†‚ÌƒGƒtƒFƒNƒg‚ğ•`‰æ‚·‚éB
-	DrawEffekseer3D();
+	// å½“ãŸã‚Šåˆ¤å®šãƒ‡ãƒãƒƒã‚°æç”»
+	collisionManager_->DrawDebug();
+
+	// å„UIæç”»
+	uiManager_->Draw();
 }
 
 void GameScene::ObjectDraw(void)
 {
-	// ƒXƒJƒCƒh[ƒ€•`‰æ
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ æç”»
 	skydome_->Draw();
 
-	// ƒvƒŒƒCƒ„[•`‰æ
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æç”»
 	player_->Draw();
 
-	// ƒGƒlƒ~[•`‰æ
+	// ã‚¨ãƒãƒŸãƒ¼æç”»
 	enemys_->Draw();
 
-	// ƒXƒe[ƒW•`‰æ
+	// ã‚¹ãƒ†ãƒ¼ã‚¸æç”»
 	stage_->Draw();
 }
 
 void GameScene::Release(void)
 {
-	// ƒXƒJƒCƒh[ƒ€‰ğ•ú
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ è§£æ”¾
 	skydome_->Release();
 
-	// ƒXƒe[ƒW‰ğ•ú
+	// ã‚¹ãƒ†ãƒ¼ã‚¸è§£æ”¾
 	stage_->Release();
 
-	//ƒvƒŒƒCƒ„[‰ğ•ú
+	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼è§£æ”¾
 	player_->Release();
 
-	//ŠeƒGƒlƒ~[‰ğ•ú
+	//å„ã‚¨ãƒãƒŸãƒ¼è§£æ”¾
 	enemys_->Release();
 
-	//ƒVƒƒƒhƒEƒ}ƒbƒv‰ğ•ú
+	//ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—è§£æ”¾
 	shadowMap_->Release();
+
+	// è¡çªç®¡ç†è§£æ”¾
+	collisionManager_->Release();
+}
+
+void GameScene::RegisterGameUIs(void)
+{
 }
 
 void GameScene::UpdateAutoLockOn(void)
 {
+	// ã‚«ãƒ¡ãƒ©ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹å–å¾—
 	std::shared_ptr<Camera> camera = SceneManager::GetInstance().GetCamera();
 
-	// ƒJƒƒ‰‘¤‚ÅƒƒbƒNƒIƒ“‘ÎÛ‚Ì‘I•ÊEØ‚è‘Ö‚¦‚ğXV
+	// ã‚«ãƒ¡ãƒ©å´ã§ãƒ­ãƒƒã‚¯ã‚ªãƒ³å¯¾è±¡ã®é¸åˆ¥ãƒ»åˆ‡ã‚Šæ›¿ãˆã‚’æ›´æ–°
 	camera->UpdateLockOn();
 
-	// ƒJƒƒ‰‚ªŒ»İƒƒbƒNƒIƒ“‚µ‚Ä‚¢‚é‘ÎÛ‚ÌTransform‚ğƒvƒŒƒCƒ„[‚É“n‚·
+	// ã‚«ãƒ¡ãƒ©ãŒç¾åœ¨ãƒ­ãƒƒã‚¯ã‚ªãƒ³ã—ã¦ã„ã‚‹å¯¾è±¡ã®Transformã‚’ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«æ¸¡ã™
 	player_->SetTargetPos(camera->GetLockOnTargetPos());
 
-	// ’Ç”ö‘ÎÛ’Ç‰Á
+	// è¿½å°¾å¯¾è±¡è¿½åŠ 
 	for (auto& enemy : enemys_->GetEnemys())
 	{
+		// æ•µã«ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä½ç½®ã‚’æ¸¡ã™
 		enemy->SetTargetPos(&player_->GetTransform().pos);
 		for (const auto& collider
 			: enemy->GetOwnCollider(static_cast<int>(ColliderBase::SHAPE::CAPSULE)))
 		{
+			// ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’ã‚«ãƒ¡ãƒ©ã«æ¸¡ã™
 			auto enemyCapsule = std::dynamic_pointer_cast<ColliderCapsule>(collider);
-			camera_->AddTargetPos(&enemyCapsule->GetCenter());
+			if (enemyCapsule)
+			{
+				camera_->AddTargetCollider(enemyCapsule);
+			}
 		}
 	}
 }
 
 void GameScene::UpdateResult(void)
 {
-	// ƒ|[ƒYƒƒjƒ…[‚Ì•\¦Ø‚è‘Ö‚¦
+	// ãƒãƒ¼ã‚ºãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®è¡¨ç¤ºåˆ‡ã‚Šæ›¿ãˆ
 	bool isSelect = InputManager::GetInstance().IsTrgDown(KEY_INPUT_ESCAPE)
 		|| InputManager::GetInstance().IsPadBtnTrgDown(
 			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::START);
 	if (isSelect)
 	{
 		sceMng_.PushScene(SceneManager::SCENE_ID::PAUSE);
+	}
+}
+
+void GameScene::RegisterActorColliders(const ActorBase& actor)
+{
+	if (!collisionManager_) return;
+
+	// ã‚¢ã‚¯ã‚¿ãƒ¼ãŒæ‰€æœ‰ã™ã‚‹å…¨å½¢çŠ¶ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’è¡çªç®¡ç†ã¸ç™»éŒ²
+	for (const auto& [shape, colliders] : actor.GetOwnColliders())
+	{
+		for (const auto& collider : colliders)
+		{
+			if (collider)
+			{
+				collisionManager_->AddCollider(collider);
+			}
+		}
+	}
+}
+
+void GameScene::RegisterCharacterColliders(const CharactorBase& character)
+{
+	// ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼æœ¬ä½“ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’ç™»éŒ²
+	RegisterActorColliders(character);
+
+	// æ‰€æœ‰æ­¦å™¨ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚‚ç™»éŒ²
+	const auto& weaponMng = character.GetWeapons();
+	if (!weaponMng) return;
+
+	for (const auto& weapon : weaponMng->GetWeapons())
+	{
+		if (!weapon)return;
+		RegisterActorColliders(*weapon);
 	}
 }

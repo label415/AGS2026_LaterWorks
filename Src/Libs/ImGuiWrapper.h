@@ -1,40 +1,48 @@
-#pragma once
+ï»¿#pragma once
 #include <Windows.h>
+#include "../Template/Singleton.h"
 
-class ImGuiWrapper
+class ImGuiWrapper : public Singleton<ImGuiWrapper>
 {
+	friend class Singleton<ImGuiWrapper>;
 
 public:
 
-	// ƒCƒ“ƒXƒ^ƒ“ƒX‚Ì¶¬
-	static void CreateInstance(void);
-
-	// ƒCƒ“ƒXƒ^ƒ“ƒX‚Ìæ“¾
-	static ImGuiWrapper& GetInstance(void);
-
+	// åˆæœŸåŒ–
 	void Init(void);
+
+	// æ›´æ–°
 	void Update(void);
+
+	// æç”»
 	void Draw(void);
-	void Destroy(void);
+
+	// è§£æ”¾
+	void Release(void);
 
 private:
 
-	// Ã“IƒCƒ“ƒXƒ^ƒ“ƒX
-	static ImGuiWrapper* instance_;
+	// WM_SYSCOMMANDä¸‹ä½4ãƒ“ãƒƒãƒˆãƒã‚¹ã‚¯
+	static constexpr WPARAM SYSCOMMAND_MASK = 0xfff0;
 
-	// ƒEƒCƒ“ƒhƒEƒvƒ[ƒWƒƒ
-    static LRESULT CALLBACK WndProc(
-        HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+	// ã‚¦ã‚¤ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ãƒ¼ã‚¸ãƒ£
+	static LRESULT CALLBACK WndProc(
+		HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-	// ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğprivate‚É‚µ‚ÄA
-	// ŠO•”‚©‚ç¶¬‚Å‚«‚È‚¢—l‚É‚·‚é
-	ImGuiWrapper(void);
-	// ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^‚à“¯—l
-	ImGuiWrapper(const ImGuiWrapper&);
-	// ƒfƒXƒgƒ‰ƒNƒ^‚à“¯—l
-	~ImGuiWrapper(void);
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’privateã«ã—ã¦ã€
+	// å¤–éƒ¨ã‹ã‚‰ç”Ÿæˆã§ããªã„æ§˜ã«ã™ã‚‹
+	ImGuiWrapper(void) = default;
 
+	// ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚åŒæ§˜
+	ImGuiWrapper(const ImGuiWrapper&) = delete;
+
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚åŒæ§˜
+	~ImGuiWrapper(void)override = default;
+
+	// ãƒã‚¦ã‚¹å…¥åŠ›ã®æ›´æ–°
 	void UpdateInputMouse(void);
+
+	// æ–°è¦ãƒ•ãƒ¬ãƒ¼ãƒ ã®é–‹å§‹æº–å‚™
 	void UpdateNewFrame(void);
 
 };

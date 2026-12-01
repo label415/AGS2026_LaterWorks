@@ -1,7 +1,7 @@
 #pragma once
+#include <DxLib.h>
 #include <memory>
 #include <vector>
-#include <DxLib.h>
 #include "../../../Utility/AsoUtility.h"
 
 class Transform;

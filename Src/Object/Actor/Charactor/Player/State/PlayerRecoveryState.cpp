@@ -1,9 +1,9 @@
+ï»¿#include "../../../../../Manager/Common/EffectManager.h"
+#include "../../../../../Manager/Common/InputManager.h"
+#include "../../../../../Manager/Common/ResourceManager.h"
+#include "../../../../../Manager/Common/SceneManager.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/AsoUtility.h"
-#include "../../../../../Manager/SoundManager.h"
-#include "../../../../../Manager/ResourceManager.h"
-#include "../../../../../Manager/InputManager.h"
-#include "../../../../../Manager/SceneManager.h"
-#include "../../../UI/UISt.h"
 #include "../Player.h"
 #include "PlayerRecoveryState.h"
 
@@ -13,26 +13,27 @@ PlayerRecoveryState::PlayerRecoveryState(void)
 
 void PlayerRecoveryState::StartState(Player& player)
 {
-	// ‰ñ•œƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	// å›å¾©ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::RECOVERY), false);
 
-	// ‰ñ•œƒGƒtƒFƒNƒgÄ¶
+	// å›å¾©ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå†ç”Ÿ
+	const auto& es = player.GetData().GetEffectAndSound();
 	VECTOR effectPos =
-		MV1GetFramePosition(player.transform_.modelId, player.GetData()["effectAndSound"]["hitEffectFrameNo"].get<int>());
+		MV1GetFramePosition(player.transform_.modelId, es.hitEffectFrameNo);
 	VECTOR effectScale =
-		VScale(AsoUtility::VECTOR_ONE, player.GetData()["effectAndSound"]["effectRecoveryScale"].get<float>());
+		VScale(AsoUtility::VECTOR_ONE, es.effectRecoveryScale);
 	VECTOR effectRot = AsoUtility::VECTOR_ZERO;
-	player.effect_->Play(
-		static_cast<int>(Player::EFFECT::HP_ABSOLUTE),
+	player.effMng_.PlayEffect(
+		EffectManager::EFFECT_ID::HP_ABSOLUTE,
 		effectPos, effectRot, effectScale);
 
-	// ‰ñ•œSEÄ¶
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_HER);
+	// å›å¾©SEå†ç”Ÿ
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_HEAL);
 }
 
 void PlayerRecoveryState::Update(Player& player)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚ç‘Ò‹@ó‘Ô‚É‘JˆÚ
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‚‰å¾…æ©ŸçŠ¶æ…‹ã«é·ç§»
 	if(player.animationController_->IsEnd())
 	{
 		player.ChangeState(static_cast<int>(Player::STATE::IDLE));

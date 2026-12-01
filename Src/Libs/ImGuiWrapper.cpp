@@ -1,150 +1,101 @@
-#include <DxLib.h>
-#include "../Manager/InputManager.h"
+ï»¿#include <DxLib.h>
+#include "../Manager/Common/InputManager.h"
 #include "ImGui/backends/imgui_impl_dx11.h"
 #include "ImGui/backends/imgui_impl_win32.h"
 #include "ImGuiWrapper.h"
 
-ImGuiWrapper* ImGuiWrapper::instance_ = nullptr;
-
 // Forward declare message handler from imgui_impl_win32.cpp
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-void ImGuiWrapper::CreateInstance(void)
-{
-	if (instance_ == nullptr)
-	{
-		instance_ = new ImGuiWrapper();
-	}
-	instance_->Init();
-}
-
-ImGuiWrapper& ImGuiWrapper::GetInstance(void)
-{
-	return *instance_;
-}
-
 void ImGuiWrapper::Init(void)
 {
-	// ƒEƒCƒ“ƒhƒE‚Ö‚ÌƒƒbƒZ[ƒW(ƒCƒxƒ“ƒg)‚ğ
-	// ƒtƒbƒN‚·‚éƒEƒCƒ“ƒhƒEƒvƒ[ƒWƒƒ‚ğ“o˜^‚·‚é
+	// ã‚¦ã‚¤ãƒ³ãƒ‰ã‚¦ã¸ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸(ã‚¤ãƒ™ãƒ³ãƒˆ)ã‚’
+	// ãƒ•ãƒƒã‚¯ã™ã‚‹ã‚¦ã‚¤ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ãƒ¼ã‚¸ãƒ£ã‚’ç™»éŒ²ã™ã‚‹
 	DxLib::SetHookWinProc(WndProc);
 	
-	// ImGui‚Ì‰Šú‰»
+	// ImGuiã®åˆæœŸåŒ–
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-
-	ImGuiIO& io = ImGui::GetIO();
-	ImFont* font = io.Fonts->AddFontFromFileTTF(
-		"C:\\Windows\\Fonts\\meiryo.ttc", 16.0f, nullptr, io.Fonts->GetGlyphRangesJapanese());
-	if (font == nullptr)
-	{
-		io.Fonts->AddFontDefault();
-	}
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 	
+	// Win32 ãŠã‚ˆã³ Direct3D11 ãƒãƒƒã‚¯ã‚¨ãƒ³ãƒ‰ã‚’åˆæœŸåŒ–
 	ImGui_ImplWin32_Init(DxLib::GetMainWindowHandle());
 	ImGui_ImplDX11_Init(
 		(ID3D11Device*)DxLib::GetUseDirect3D11Device(),
 		(ID3D11DeviceContext*)DxLib::GetUseDirect3D11DeviceContext());
-
 }
 
 void ImGuiWrapper::Update(void)
 {
-	// ƒ}ƒEƒX“ü—Í§Œä
+	// ãƒã‚¦ã‚¹å…¥åŠ›åˆ¶å¾¡
 	UpdateInputMouse();
-	// ImGuiXV€”õ
+	// ImGuiæ›´æ–°æº–å‚™
 	UpdateNewFrame();
 }
 
 void ImGuiWrapper::Draw(void)
 {
-	// ImGui•`‰æ
+	// ImGuiæç”»
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-	// ‘¼‚Ì•`‰æˆ—‚©‚çADxLib•`‰æ‚É–ß‚é‚É•K—v‚Èˆ—
+	// ä»–ã®æç”»å‡¦ç†ã‹ã‚‰ã€DxLibæç”»ã«æˆ»ã‚‹æ™‚ã«å¿…è¦ãªå‡¦ç†
 	DxLib::RefreshDxLibDirect3DSetting();
 }
 
-void ImGuiWrapper::Destroy(void)
+void ImGuiWrapper::Release(void)
 {
-	// ImGui‚Ì‰ğ•ú
+	// ImGuiã®è§£æ”¾
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
-
-	delete instance_;
 }
 
 LRESULT ImGuiWrapper::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-
-	// ‚±‚ÌƒEƒCƒ“ƒhƒEƒvƒ[ƒWƒƒ‚Ì–ß‚è’l‚ğg—p‚µ‚È‚¢
+	// ã“ã®ã‚¦ã‚¤ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ãƒ¼ã‚¸ãƒ£ã®æˆ»ã‚Šå€¤ã‚’ä½¿ç”¨ã—ãªã„
 	DxLib::SetUseHookWinProcReturnValue(false);
 
-	// ImGui‚ÉƒEƒBƒ“ƒhƒEƒCƒxƒ“ƒg‚ğ“n‚·
+	// ImGuiã«ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¤ãƒ™ãƒ³ãƒˆã‚’æ¸¡ã™
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
 	{
 		return true;
 	}
 
+	// ä¸»è¦ãªã‚·ã‚¹ãƒ†ãƒ ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å‡¦ç†
 	switch (msg)
 	{
 	case WM_SIZE:
 		if (wParam == SIZE_MINIMIZED)
 			return 0;
-		//g_ResizeWidth = (UINT)LOWORD(lParam); // Queue resize
-		//g_ResizeHeight = (UINT)HIWORD(lParam);
 		return 0;
 	case WM_SYSCOMMAND:
-		if ((wParam & 0xfff0) == SC_KEYMENU) // Disable ALT application menu
+		if ((wParam & SYSCOMMAND_MASK) == SC_KEYMENU) // Disable ALT application menu
 			return 0;
 		break;
 	case WM_DESTROY:
 		::PostQuitMessage(0);
 		return 0;
 	}
+	// æœªå‡¦ç†ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æ—¢å®šã®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£ã¸å§”è­²
 	return ::DefWindowProcW(hWnd, msg, wParam, lParam);
-
-}
-
-ImGuiWrapper::~ImGuiWrapper(void)
-{
 }
 
 void ImGuiWrapper::UpdateInputMouse(void)
 {
-
-	// ƒ}ƒEƒXî•ñ‚ğImGui‚É“n‚·(InputManagerg—p)
+	// ãƒã‚¦ã‚¹æƒ…å ±ã‚’ImGuiã«æ¸¡ã™
 	ImGuiIO& io = ImGui::GetIO();
 	auto& input = InputManager::GetInstance();
-	auto mousePos = input.GetMousePos();
+	Vector2F mousePos = input.GetMousePos();
 	io.AddMousePosEvent(mousePos.x, mousePos.y);
 	io.AddMouseButtonEvent(ImGuiMouseButton_Left, input.IsClickMouseLeft());
 	io.AddMouseButtonEvent(ImGuiMouseButton_Right, input.IsClickMouseRight());
-
-	// ƒ}ƒEƒXî•ñ‚ğImGui‚É“n‚·(InputManager–¢g—pADxLibg—p)
-	//ImGuiIO& io = ImGui::GetIO();
-	//auto mouseInput = DxLib::GetMouseInput();
-	//int mousePosX = 0;
-	//int mousePosY = 0;
-	//DxLib::GetMousePoint(&mousePosX, &mousePosY);
-	//io.AddMousePosEvent(mousePosX, mousePosY);
-	//io.AddMouseButtonEvent(ImGuiMouseButton_Left, mouseInput & MOUSE_INPUT_LEFT);
-	//io.AddMouseButtonEvent(ImGuiMouseButton_Right, mouseInput & MOUSE_INPUT_RIGHT);
-
 }
 
 void ImGuiWrapper::UpdateNewFrame(void)
 {
-
-	// ImGui‘€ì‘O€”õ
+	// ImGuiæ“ä½œå‰æº–å‚™
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
-
-}
-
-ImGuiWrapper::ImGuiWrapper(void)
-{
 }
 

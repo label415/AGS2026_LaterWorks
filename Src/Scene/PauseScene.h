@@ -1,129 +1,127 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
-#include "../Object/Common/Collider2D/ColliderBox2D.h" 
 #include "../Application.h"
+#include "../Object/Common/Collider2D/ColliderBox2D.h"
 #include "SceneBase.h"
 
 class PauseScene :public SceneBase
 {
 public:
-	// ‘I‘ğƒŠƒXƒg
+	// é¸æŠãƒªã‚¹ãƒˆ
 	enum class LIST
 	{
-		ƒQ[ƒ€‚É–ß‚é,
-		ƒ^ƒCƒgƒ‹‚É–ß‚é,
-		ƒQ[ƒ€I—¹,
+		ã‚²ãƒ¼ãƒ ã«æˆ»ã‚‹,
+		ã‚¿ã‚¤ãƒˆãƒ«ã«æˆ»ã‚‹,
+		ã‚²ãƒ¼ãƒ çµ‚äº†,
 		MAX
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	PauseScene(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~PauseScene(void) override;
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	void Load(void)override {}
 
-	// “Ç‚İ‚İŒã‚Ì‰Šú‰»
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–
 	void LoadEnd(void)override;
 
-	// XV
+	// æ›´æ–°
 	void Update(void) override;
 
-	// GUIXV
+	// GUIæ›´æ–°
 	void UpdateGui(void) override;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void) override;
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void) override;
 
-	// ¶‘¶ƒtƒ‰ƒO‚Ìİ’è
+	// ç”Ÿå­˜ãƒ•ãƒ©ã‚°ã®è¨­å®š
 	void SetIsAlive(bool isPauseScene) { isPauseScene_ = isPauseScene; }
 
-	// ¶‘¶ƒtƒ‰ƒO‚Ìæ“¾
+	// ç”Ÿå­˜ãƒ•ãƒ©ã‚°ã®å–å¾—
 	bool GetIsAlive(void) const { return isPauseScene_; }
 private:
-	//@g—p‚·‚éƒtƒHƒ“ƒg
-	std::wstring fontName_ = L"KazukiReiwa";
-	// ƒtƒHƒ“ƒgÀ•W’²®’l
+	// ãƒ•ã‚©ãƒ³ãƒˆåº§æ¨™èª¿æ•´å€¤
 	static constexpr float FONT_ADJUST_X = 2.0f;
 	static constexpr float FONT_ADJUST_Y = 90.0f;
-	// ƒtƒHƒ“ƒg“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒ•ã‚©ãƒ³ãƒˆåŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float FONT_INTERVAL = 70.0f;
-	// ƒtƒHƒ“ƒg‚ÌƒTƒCƒY
+	// ãƒ•ã‚©ãƒ³ãƒˆã®ã‚µã‚¤ã‚º
 	static constexpr float FONT_SIZE = 30.0f;
-	// ƒtƒHƒ“ƒg‚Ì‘¾‚³
+	// ãƒ•ã‚©ãƒ³ãƒˆã®å¤ªã•
 	static constexpr float FONT_THICKNESS = 30.0f;
-	// ‘I‘ğƒŠƒXƒg‚ÌÅ‘å’l
+	// é¸æŠãƒªã‚¹ãƒˆã®æœ€å¤§å€¤
 	static constexpr int LIST_MAX = static_cast<int>(LIST::MAX);
-	// ƒtƒHƒ“ƒg‚ÌF
+	// ãƒ•ã‚©ãƒ³ãƒˆã®è‰²
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// ƒ|[ƒY‰æ–Ê‚Ì‚‚³
+	// ãƒãƒ¼ã‚ºç”»é¢ã®é«˜ã•
 	static constexpr float PAUSE_HEIGHT = 200.0f;
-	// ƒ|[ƒY‰æ–Ê‚ÌƒuƒŒƒ“ƒhƒpƒ‰ƒ[ƒ^
+	// ãƒãƒ¼ã‚ºç”»é¢ã®ãƒ–ãƒ¬ãƒ³ãƒ‰ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	static constexpr int PAUSE_BLENDPARAM = 168;
-	// ƒ|[ƒY‰æ–Ê‚Ì‘å‚«‚³
+	// ãƒãƒ¼ã‚ºç”»é¢ã®å¤§ãã•
 	static constexpr float PAUSE_SIZE = 1.0f;
-	// ƒ|[ƒY‰æ–Ê‚ÌF
+	// ãƒãƒ¼ã‚ºç”»é¢ã®è‰²
 	static constexpr int PAUSE_COLOR = 0x000000;
 
-	//ƒ|[ƒY‰æ–Ê˜g‘å‚«‚³
+	//ãƒãƒ¼ã‚ºç”»é¢æ å¤§ãã•
 	static constexpr float PAUSE_FRAME_SIZE = 3.0f;
-	// ƒ|[ƒY‰æ–Ê˜gF
+	// ãƒãƒ¼ã‚ºç”»é¢æ è‰²
 	static constexpr int PAUSE_FRAME_COLOR = 0xffffff;
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_-À•W’²®’l
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€-åº§æ¨™èª¿æ•´å€¤
 	static constexpr float BOX_ADJUST_X = 150.0f;
 	static constexpr float BOX_ADJUST_Y = 105.0f;
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ì‚‚³
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®é«˜ã•
 	static constexpr float BOX_HEIGHT = 60.0f;
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ì•
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®å¹…
 	static constexpr float BOX_WIDTH = 300.0f;
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float BOX_Y_INTERVAL = 70.0f;
 
-	// UIƒJ[ƒ\ƒ‹‰æ‘œƒTƒCƒY
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒã‚µã‚¤ã‚º
 	static constexpr float SELECT_IMG_SIZE = 0.2f;
-	// UIƒJ[ƒ\ƒ‹‰æ‘œYÀ•W’²®’l
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒYåº§æ¨™èª¿æ•´å€¤
 	static constexpr float SELECT_IMG_ADJUST_Y = 0.5f;
 
-	// ƒRƒ“ƒgƒ[ƒ‰‚Ìƒfƒbƒgƒ][ƒ“
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã®ãƒ‡ãƒƒãƒˆã‚¾ãƒ¼ãƒ³
 	static constexpr float STICK_DEAD_ZONE = 0.5f;
 
-	// BGM‚Ì‰¹—Ê
+	// BGMã®éŸ³é‡
 	static constexpr int BGM_VOLUME = 50;
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ì”z—ñ
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®é…åˆ—
 	std::unique_ptr<ColliderBox2D> uiBoxs_[LIST_MAX];
 
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«
 	int pauseFont_;
 
-	//ƒ|[ƒYƒŠƒXƒg‚Ì‘I‘ğ  
+	//ãƒãƒ¼ã‚ºãƒªã‚¹ãƒˆã®é¸æŠ  
 	int selectIndex_;
 
-	// UIƒJ[ƒ\ƒ‹‰æ‘œ
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒ
 	int selectImg_;
 
-	// ‘I‘ğ‚³‚ê‚Ä‚¢‚é‚©‚Ì”»’è
+	// é¸æŠã•ã‚Œã¦ã„ã‚‹ã‹ã®åˆ¤å®š
 	bool isHovered;
 
-	// ƒXƒeƒBƒbƒN“ü—Í‚Ì”»’è
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯å…¥åŠ›ã®åˆ¤å®š
 	bool isStickInput_;
 
-	// ƒ|[ƒYƒV[ƒ“‚Ì¶‘¶ƒtƒ‰ƒO
+	// ãƒãƒ¼ã‚ºã‚·ãƒ¼ãƒ³ã®ç”Ÿå­˜ãƒ•ãƒ©ã‚°
 	bool isPauseScene_;
 
-	// ‘I‘ğƒŠƒXƒg
+	// é¸æŠãƒªã‚¹ãƒˆ
 	std::wstring pasueList_[LIST_MAX] =
 	{
-		L"ƒQ[ƒ€‚É–ß‚é",
-		L"ƒ^ƒCƒgƒ‹‚É–ß‚é",
-		L"ƒQ[ƒ€I—¹",
+		L"ã‚²ãƒ¼ãƒ ã«æˆ»ã‚‹",
+		L"ã‚¿ã‚¤ãƒˆãƒ«ã«æˆ»ã‚‹",
+		L"ã‚²ãƒ¼ãƒ çµ‚äº†",
 	};
 
 };

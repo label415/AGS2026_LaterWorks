@@ -1,7 +1,5 @@
-#pragma once
+ï»¿#pragma once
 #include "../../Common/AnimationController.h"
-#include "../../Common/EffectController.h"
-#include "../UI/UIHp.h"
 #include "../ActorBase.h"
 
 class WeaponManager;
@@ -10,90 +8,120 @@ class CharactorBase : public ActorBase
 {
 public:
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     CharactorBase(void);
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
-    virtual ~CharactorBase(void) override;
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    ~CharactorBase(void)override = default;
 
-    // XV
+    // æ›´æ–°
     virtual void Update(void) override;
 
-    // •`‰æ
+    // æç”»
     virtual void Draw(void) override;
 
-    // ‰ğ•ú
+    // è§£æ”¾
     virtual void Release(void) override;
 
-    // ’Ç”ö‘ÎÛ‚Ìæ“¾
+    // è¿½å°¾å¯¾è±¡ã®è¨­å®š
     void SetTargetPos(const VECTOR* targetTrans) { targetPos_ = targetTrans; }
+
+    // è¿½å°¾å¯¾è±¡ã®å–å¾—
+    const VECTOR* GetTargetPos(void) const { return targetPos_; }
+
+    // æ‰€æœ‰æ­¦å™¨ä¸€è¦§å–å¾—
+    const std::unique_ptr<WeaponManager>& GetWeapons(void) const { return weapons_; }
+
+    // HPãƒ¢ãƒ‡ãƒ«æƒ…å ±å–å¾—ãƒ»æ“ä½œ
+    float GetHp(void) const { return hp_; }
+    float GetMaxHp(void) const { return maxHp_; }
+    float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
+    bool GetIsDead(void) const { return hp_ <= 0.0f; }
+    void TakeDamage(float amount);
+    void HealHp(float amount);
 
 protected:
 
-    // Å‘å—‰º‘¬“x
+    // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆæœ€å¤§HP
+    static constexpr float DEFAULT_MAX_HP = 100.0f;
+
+    // æœ€å¤§è½ä¸‹é€Ÿåº¦
     static constexpr float MAX_FALL_SPEED = -30.0f;
 
-    // Õ“Ë‚Ì‰Ÿ‚µ–ß‚µs‰ñ”
+    // è¡çªæ™‚ã®æŠ¼ã—æˆ»ã—è©¦è¡Œå›æ•°
     static constexpr int CNT_TRY_COLLISION = 20;
-
-    // Õ“Ë‚Ì‰Ÿ‚µ–ß‚µ—Ê
+    // è¡çªæ™‚ã®æŠ¼ã—æˆ»ã—é‡
     static constexpr float COLLISION_BACK_DIS = 1.0f;
 
-    //ƒAƒjƒ[ƒVƒ‡ƒ“ƒRƒ“ƒgƒ[ƒ‰
+    // å›è»¢ã®çƒé¢ç·šå½¢è£œé–“ç‡
+    static constexpr float ROT_SLERP_RATE = 0.2f;
+    // è½ä¸‹åˆ¤å®šã®å†…ç©ã—ãã„å€¤
+    static constexpr float FALL_DOT_THRESHOLD = 0.9f;
+    // åœ°é¢æŠ¼ã—ä¸Šã’ã‚ªãƒ•ã‚»ãƒƒãƒˆé‡
+    static constexpr float GROUND_PUSH_UP_OFFSET = 2.0f;
+
+    //ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©
     std::unique_ptr<AnimationController> animationController_;
 
-    // •Ší
+    // æ­¦å™¨
     std::unique_ptr<WeaponManager> weapons_;
 
-    // ’Ç”ö‘ÎÛ‚ÌTransform
+    // è¿½å°¾å¯¾è±¡ã®Transform
     const VECTOR* targetPos_;
 
-    // ˆÚ“®•ûŒü
+    // ç§»å‹•æ–¹å‘
     VECTOR moveDir_;
 
-    // ˆÚ“®—Ê
+    // ç§»å‹•é‡
     VECTOR movePow_;
 
-    // ˆÚ“®‘O‚ÌÀ•W
+    // ç§»å‹•å‰ã®åº§æ¨™
     VECTOR prevPos_;
 
-    // ƒWƒƒƒ“ƒv—Ê
+    // ã‚¸ãƒ£ãƒ³ãƒ—é‡
     VECTOR jumpPow_;
 
-    // ˆÚ“®ƒXƒs[ƒh
+    // ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
     float moveSpeed_;
 
-    // ƒWƒƒƒ“ƒv‚Ì“ü—Íó•tŠÔ
+    // ã‚¸ãƒ£ãƒ³ãƒ—ã®å…¥åŠ›å—ä»˜æ™‚é–“
     float stepJump_;
 
-    // ƒWƒƒƒ“ƒv”»’è
+    // ã‚¸ãƒ£ãƒ³ãƒ—åˆ¤å®š
     bool isJump_;
 
-    // HP
+    // HPãƒ¢ãƒ‡ãƒ«å€¤
     float hp_;
+    float maxHp_;
 
-    // ƒŠƒ\[ƒXƒ[ƒh
+    // ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
     virtual void InitLoad(void) override{}
 
-    // XVŒn
+    // æ›´æ–°å‡¦ç†
     virtual void UpdateProcess(void) = 0;
+
+    // æ›´æ–°å¾Œå‡¦ç†
     virtual void UpdateProcessPost(void) = 0;
 
-    // ˆÚ“®•ûŒü‚É‰‚¶‚½’x‰„‰ñ“]
+    // ç§»å‹•æ–¹å‘ã«å¿œã˜ãŸé…å»¶å›è»¢
     void DelayRotate(void);
 
-    // d—ÍŒvZ
+    // é‡åŠ›è¨ˆç®—
     void CalcGravityPow(void);
 
-    // ƒ^[ƒQƒbƒg•ûŒü‚Ìæ“¾
+    // ã‚¿ãƒ¼ã‚²ãƒƒãƒˆæ–¹å‘ã®å–å¾—
     VECTOR GetTargetDir(void);
 
-    // Õ“Ë”»’è
+    // è¡çªåˆ¤å®š
     void Collision(void)override;
+
+    // é‡åŠ›ã«ã‚ˆã‚‹åœ°é¢è¡çªåˆ¤å®š
     void CollisionGravity(void);
+
+    // ã‚«ãƒ—ã‚»ãƒ«è¡çªåˆ¤å®š
     virtual void CollisionCapsule(void);
 
-    //ƒLƒƒƒ‰ƒNƒ^[ˆÚ“®—Ê‚Ì–³Œø
+    //ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ç§»å‹•é‡ã®ç„¡åŠ¹
     void SetFrameUserLocalPos(VECTOR locakPos, int frameNo);
 };
 

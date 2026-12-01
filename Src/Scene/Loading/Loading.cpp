@@ -1,18 +1,17 @@
+ï»¿#include <DxLib.h>
 #include <string>
-#include <DxLib.h>
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/FontManager.h"
 #include "../../Application.h"
+#include "../../Manager/Common/ResourceManager.h"
 #include "Loading.h"
 
-// ƒŠƒ\[ƒX–¼
+// ãƒªã‚½ãƒ¼ã‚¹å
 namespace
 {
-	// ƒtƒHƒ“ƒg
+	// ãƒ•ã‚©ãƒ³ãƒˆ
 	constexpr const wchar_t* FONT_NAME = L"KazukiReiwa";
 }
 
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 Loading::Loading()
 	: pauseFont_(-1)
 	, loadTimer_(0)
@@ -20,35 +19,34 @@ Loading::Loading()
 	, isLoadEnd_(false)
 {}
 
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 Loading::~Loading(){}
 
-// “Ç‚İ‚İ
+// èª­ã¿è¾¼ã¿
 void Loading::Load(void)
 {
-	// ƒŠƒ\[ƒXæ“¾
+	// ãƒªã‚½ãƒ¼ã‚¹å–å¾—ãƒ»ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ã®ä½œæˆ
 	auto& res = ResourceManager::GetInstance();
-	res.Load(FONT_NAME);
-
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹‚Ìì¬
-	auto& font = FontManager::GetInstance();
-	pauseFont_ = font.CreateMyFont(FONT_NAME, FONT_SIZE, FONT_THICKNESS);
+	pauseFont_ = res.LoadFont(
+		FONT_NAME,
+		static_cast<int>(FONT_SIZE),
+		static_cast<int>(FONT_THICKNESS));
 }
 
-// XV
+// æ›´æ–°
 void Loading::Update(void)
 {
-	// ‘OƒtƒŒ[ƒ€‚Å—§‚Ä‚½Š®—¹ƒtƒ‰ƒO‚ğ‰º‚ë‚·
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã§ç«‹ã¦ãŸå®Œäº†ãƒ•ãƒ©ã‚°ã‚’ä¸‹ã‚ã™
 	isLoadEnd_ = false;
 
-	// ƒ[ƒh’†‚Å‚È‚¢‚Æ‚«‚Íˆ—‚µ‚È‚¢
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã§ãªã„ã¨ãã¯å‡¦ç†ã—ãªã„
 	if (!isLoading_) return;
 
-	// ƒ[ƒhŠÔXV
+	// ãƒ­ãƒ¼ãƒ‰æ™‚é–“æ›´æ–°
 	loadTimer_++;
 
-	// ”ñ“¯Šú“Ç‚İ‚İ‚ª‚·‚×‚ÄŠ®—¹‚µA
-	// ‚©‚ÂÅ’á•\¦ŠÔ‚ğ‰ß‚¬‚½‚çƒ[ƒhI—¹
+	// éåŒæœŸèª­ã¿è¾¼ã¿ãŒã™ã¹ã¦å®Œäº†ã—ã€
+	// ã‹ã¤æœ€ä½è¡¨ç¤ºæ™‚é–“ã‚’éããŸã‚‰ãƒ­ãƒ¼ãƒ‰çµ‚äº†
 	if (GetASyncLoadNum() == 0 && loadTimer_ >= MIN_LOAD_TIME)
 	{
 		isLoading_ = false;
@@ -56,7 +54,7 @@ void Loading::Update(void)
 	}
 }
 
-// •`‰æ
+// æç”»
 void Loading::Draw(void)
 {
 	if (!isLoading_) return;
@@ -65,8 +63,8 @@ void Loading::Draw(void)
 	std::wstring text = 
 		std::wstring(LOADING_TEXT) + std::wstring(dotCount, L'.');
 
-	const int x = Application::ASPECT_RATIO_X - FONT_ADJUST_X;
-	const int y = Application::ASPECT_RATIO_Y - FONT_ADJUST_Y;
+	const int x = Application::ASPECT_RATIO.x - FONT_ADJUST_X;
+	const int y = Application::ASPECT_RATIO.y - FONT_ADJUST_Y;
 
 	DrawStringToHandle(
 		x, y,
@@ -75,30 +73,30 @@ void Loading::Draw(void)
 		pauseFont_);
 }
 
-// ‰ğ•ú
+// è§£æ”¾
 void Loading::Release(void)
 {
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹íœ
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«å‰Šé™¤
 	pauseFont_ = -1;
 }
 
 void Loading::StartLoading(void)
 {
-	// ƒ[ƒh‰æ–Ê‚Ì•\¦ŠJn
+	// ãƒ­ãƒ¼ãƒ‰ç”»é¢ã®è¡¨ç¤ºé–‹å§‹
 	isLoading_ = true;
 	loadTimer_ = 0;
 }
 
-// ”ñ“¯Šú“Ç‚İ‚İ‚ÉØ‚è‘Ö‚¦‚é
+// éåŒæœŸèª­ã¿è¾¼ã¿ã«åˆ‡ã‚Šæ›¿ãˆã‚‹
 void Loading::StartAsyncLoad(void)
 {
-	// ”ñ“¯Šú“Ç‚İ‚İŠJn
+	// éåŒæœŸèª­ã¿è¾¼ã¿é–‹å§‹
 	SetUseASyncLoadFlag(true);
 }
 
-// “¯Šú“Ç‚İ‚İ‚ÉØ‚è‘Ö‚¦‚é
+// åŒæœŸèª­ã¿è¾¼ã¿ã«åˆ‡ã‚Šæ›¿ãˆã‚‹
 void Loading::EndAsyncLoad(void)
 {
-	// ”ñ“¯Šú“Ç‚İ‚İI—¹
+	// éåŒæœŸèª­ã¿è¾¼ã¿çµ‚äº†
 	SetUseASyncLoadFlag(false);
 }

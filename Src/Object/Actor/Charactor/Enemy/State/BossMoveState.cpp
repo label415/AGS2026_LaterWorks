@@ -2,7 +2,7 @@
 #include "../EnemyBoss.h"
 #include "BossMoveState.h"
 
-BossMoveState::BossMoveState(float moveSpeed, int animNo)
+BossMoveState::BossMoveState(const float& moveSpeed, int animNo)
 	: moveSpeed_(moveSpeed)
 	, animNo_(animNo)
 {

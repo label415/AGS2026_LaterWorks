@@ -1,7 +1,7 @@
 #pragma once
 #include "../../../../Utility/JsonUtility.h"
-#include "AI/EnemyBlackboard.h"
 #include "AI/BossAl.h"
+#include "AI/EnemyBlackboard.h"
 #include "EnemyBase.h"
 
 class EnemyStateManager;
@@ -19,17 +19,7 @@ public:
 	static constexpr float FOV_HALF_ANGLE = 20.0f;
 
 	// アニメーション種別
-	enum class ANIM_TYPE
-	{
-		IDLE,
-		WALK,
-		RUN,
-		LEFT_ROT,
-		RIGHT_ROT,
-		ATTACK,
-		COMBO,
-		DAMAGE,
-	};
+	using ANIM_TYPE = EnemyData::ANIM_TYPE;
 
 	// エネミー状態
 	enum class STATE
@@ -70,7 +60,7 @@ public:
 	void UpdateGui(void) override;
 
 	// EnemyData.jsonへの直接参照を取得
-	Json& GetData(void) const;
+	Json& GetJsonData(void) const;
 
 	// ブラックボードを取得
 	EnemyBlackboard& GetBlackboard(void) { return blackBoard_; }

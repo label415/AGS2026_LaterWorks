@@ -1,18 +1,17 @@
-#include <DxLib.h>
-#include <EffekseerForDXLib.h>
-#include "Manager/InputManager.h"
-#include "Manager/SoundManager.h"
-#include "Manager/ResourceManager.h"
-#include "Manager/SceneManager.h"
-#include "Manager/FontManager.h"
-#include "Manager/CollisionManager.h"
-#include "Manager/UiManager.h"
-#include "Manager/EditorManager.h"
+ï»¿#include <DxLib.h>
 #include "Common/FpsController.h"
 #include "Libs/ImGuiWrapper.h"
+#include "Manager/Common/EditorManager.h"
+#include "Manager/Common/EffectManager.h"
+#include "Manager/Common/InputManager.h"
+#include "Manager/Common/ResourceManager.h"
+#include "Manager/Common/SceneManager.h"
+#include "Manager/Common/SoundManager.h"
+#include "Manager/Game/CollisionManager.h"
+#include "Manager/Game/UiManager.h"
 #include "Application.h"
 
-// ƒtƒ@ƒCƒ‹ƒpƒX
+// ãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹
 const std::wstring Application::PATH_IMAGE = L"Data/Image/";
 const std::wstring Application::PATH_MODEL = L"Data/Model/";
 const std::wstring Application::PATH_EFFECT = L"Data/Effect/";
@@ -22,62 +21,48 @@ const std::wstring Application::PATH_SOUND = L"Data/Sound/";
 
 bool Application::Init(void)
 {
-	// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚Ì‰Šúİ’è
+	// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸè¨­å®š
 	SetWindowText(L"HOT SOULS");
 
-	// ƒEƒBƒ“ƒhƒEƒTƒCƒY
-	SetGraphMode(ASPECT_RATIO_X, ASPECT_RATIO_Y, COLOR_BIT);
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚µã‚¤ã‚º
+	SetGraphMode(ASPECT_RATIO.x, ASPECT_RATIO.y, COLOR_BIT);
 	ChangeWindowMode(true);
 	SetMultiThreadFlag(true);
-	// FPS§Œä‰Šú‰»
+	// FPSåˆ¶å¾¡åˆæœŸåŒ–
 	fpsController_ = std::make_unique<FpsController>(FRAME_RATE);
 
-	// DxLib‚Ì‰Šú‰»
+	// DxLibã®åˆæœŸåŒ–
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
 	if (DxLib_Init() == -1)
 	{
 		return false;
 	}
 
-	// Effekseer‚Ì‰Šú‰»
-	InitEffekseer();
-
-	// —”‚ÌƒV[ƒh’l‚ğİ’è‚·‚é
+	// ä¹±æ•°ã®ã‚·ãƒ¼ãƒ‰å€¤ã‚’è¨­å®šã™ã‚‹
 	DATEDATA date;
 
-	// Œ»İ‚ğæ“¾‚·‚é
+	// ç¾åœ¨æ™‚åˆ»ã‚’å–å¾—ã™ã‚‹
 	GetDateTime(&date);
 
-	// —”‚Ì‰Šú’l‚ğİ’è‚·‚é
-	// İ’è‚·‚é”’l‚É‚æ‚Á‚ÄAƒ‰ƒ“ƒ_ƒ€‚Ìo•û‚ª•Ï‚í‚é
+	// ä¹±æ•°ã®åˆæœŸå€¤ã‚’è¨­å®šã™ã‚‹
+	// è¨­å®šã™ã‚‹æ•°å€¤ã«ã‚ˆã£ã¦ã€ãƒ©ãƒ³ãƒ€ãƒ ã®å‡ºæ–¹ãŒå¤‰ã‚ã‚‹
 	SRand(date.Year + date.Mon + date.Day + date.Hour + date.Min + date.Sec);
 
-	// “ü—Í§Œä‰Šú‰»
+	// å„ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ç”Ÿæˆ
 	InputManager::CreateInstance();
-
-	// ƒŠƒ\[ƒXŠÇ—‰Šú‰»
 	ResourceManager::CreateInstance();
-
-	// ƒtƒHƒ“ƒgŠÇ—ƒNƒ‰ƒX¶¬
-	FontManager::CreateInstance();
-
-	// ƒTƒEƒ“ƒhŠÇ—‰Šú‰»
 	SoundManager::CreateInstance();
-
-	// ƒfƒoƒbƒO•`‰æ‰Šú‰»
+	EffectManager::CreateInstance();
 	ImGuiWrapper::CreateInstance();
-
-	// ƒRƒŠƒWƒ‡ƒ“ƒ}ƒl[ƒWƒƒ[ƒCƒ“ƒXƒ^ƒ“ƒX¶¬
-	CollisionManager::CreateInstance();
-
-	// UIƒ}ƒl[ƒWƒƒ[ƒCƒ“ƒXƒ^ƒ“ƒX¶¬
-	UiManager::CreateInstance();
-
-	// ƒGƒfƒBƒ^ƒ}ƒl[ƒWƒƒ[ƒCƒ“ƒXƒ^ƒ“ƒX¶¬
 	EditorManager::CreateInstance();
-
-	// ƒV[ƒ“ŠÇ—‰Šú‰»
 	SceneManager::CreateInstance();
+
+	// å„ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹åˆæœŸåŒ–
+	InputManager::GetInstance().Init();
+	ResourceManager::GetInstance().Init();
+	SoundManager::GetInstance().Init();
+	EffectManager::GetInstance().Init();
+	ImGuiWrapper::GetInstance().Init();
 	SceneManager::GetInstance().Init();
 
 	return true;
@@ -85,73 +70,60 @@ bool Application::Init(void)
 
 void Application::Run(void)
 {
-	//ƒCƒ“ƒXƒ^ƒ“ƒXæ“¾
+	//ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹å–å¾—
 	InputManager& inputManager = InputManager::GetInstance();
 	ImGuiWrapper& imGuiWrapper = ImGuiWrapper::GetInstance();
-	CollisionManager& collisionManager = CollisionManager::GetInstance();
 	SceneManager& sceneManager = SceneManager::GetInstance();
-	UiManager& uiManager = UiManager::GetInstance();
 
-	// ƒQ[ƒ€ƒ‹[ƒv
+	// ã‚²ãƒ¼ãƒ ãƒ«ãƒ¼ãƒ—
 	while (ProcessMessage() == 0 && !isGameEnd_)
 	{
-		// “ü—ÍXVˆ—
+		// å…¥åŠ›æ›´æ–°å‡¦ç†
 		inputManager.Update();
 
-		//GUIXVˆ—
+		//GUIæ›´æ–°å‡¦ç†
 		imGuiWrapper.Update();
 
-		// ƒV[ƒ“XVˆ—
+		// ã‚·ãƒ¼ãƒ³æ›´æ–°å‡¦ç†
 		sceneManager.Update();
 
-		// ƒRƒŠƒWƒ‡ƒ“XVˆ—
-		collisionManager.Update();
-
-		// UIXVˆ—
-		uiManager.Update();
-
-		// ƒV[ƒ“•`‰æˆ—
+		// ã‚·ãƒ¼ãƒ³æç”»å‡¦ç†
 		sceneManager.Draw();
 
-		// GUI•`‰æˆ—
+		// GUIæç”»å‡¦ç†
 		imGuiWrapper.Draw();
-
-		// UI•`‰æˆ—
-		uiManager.Draw();
 
 		RenderVertex();
 
 		ScreenFlip();
 
-		// —‘zFPSŒo‰ß‘Ò‚¿
+		// ç†æƒ³FPSçµŒéå¾…ã¡
 		fpsController_->Wait();
 	}
 }
 
 bool Application::Release(void)
 {
-	// ŠeƒCƒ“ƒXƒ^ƒ“ƒX‰ğ•úˆ—
-	CollisionManager::GetInstance().Release();
-	UiManager::GetInstance().Release();
+	// å„ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹è§£æ”¾å‡¦ç†
 	EditorManager::GetInstance().Release();
+	InputManager::GetInstance().Release();
 	SceneManager::GetInstance().Release();
+	EffectManager::GetInstance().Release();
 	SoundManager::GetInstance().Release();
+	ResourceManager::GetInstance().Reset();
+	ResourceManager::GetInstance().Release();
+	ImGuiWrapper::GetInstance().Release();
 
-	// ŠeƒCƒ“ƒXƒ^ƒ“ƒX”jŠü
+	// å„ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ç ´æ£„
 	InputManager::GetInstance().Destroy();
-	CollisionManager::GetInstance().Destroy();
-	UiManager::GetInstance().Destroy();
 	EditorManager::GetInstance().Destroy();
 	SceneManager::GetInstance().Destroy();
 	SoundManager::GetInstance().Destroy();
+	EffectManager::GetInstance().Destroy();
 	ResourceManager::GetInstance().Destroy();
-	FontManager::GetInstance().Destroy();
 	ImGuiWrapper::GetInstance().Destroy();
 
-	// Effekseer‚ğI—¹‚·‚éB
-	Effkseer_End();
-
-	// DxLibI—¹
+	// DxLibçµ‚äº†
 	if (DxLib_End() == -1)
 	{
 		return false;
@@ -166,21 +138,9 @@ Application::Application(void)
 {
 }
 
-void Application::InitEffekseer(void)
-{
-	// Effekseer‚Ì‰Šú‰»
-	if (Effekseer_Init(8000) == -1)
-	{
-		DxLib_End();
-	}
-
-	SetChangeScreenModeGraphicsSystemResetFlag(FALSE);
-	Effekseer_SetGraphicsDeviceLostCallbackFunctions();
-}
-
 void Application::SetIsEnd(void)
 {
-	//ƒQ[ƒ€I—¹
+	//ã‚²ãƒ¼ãƒ çµ‚äº†
 	isGameEnd_ = true;
 }
 

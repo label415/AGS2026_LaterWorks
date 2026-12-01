@@ -1,10 +1,9 @@
+ï»¿#include "../../../../../Manager/Common/InputManager.h"
+#include "../../../../../Manager/Common/ResourceManager.h"
+#include "../../../../../Manager/Common/SceneManager.h"
+#include "../../../../../Manager/Common/SoundManager.h"
+#include "../../../../../Manager/Game/WeaponManager.h"
 #include "../../../../../Utility/AsoUtility.h"
-#include "../../../../../Manager/SoundManager.h"
-#include "../../../../../Manager/ResourceManager.h"
-#include "../../../../../Manager/InputManager.h"
-#include "../../../../../Manager/SceneManager.h"
-#include "../../../Weapon/WeaponManager.h"
-#include "../../../UI/UISt.h"
 #include "../Player.h"
 #include "PlayerAttackState.h"
 
@@ -16,10 +15,10 @@ void PlayerAttackState::StartState(Player& player)
 {
 	player.stateAtkCombo_ = Player::STATE_ATTACK_COMBO::COMBO_1;
 
-	// UŒ‚ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	// æ”»æ’ƒã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 	auto& comboData = player.atkComboData_.at(player.stateAtkCombo_);
 	player.animationController_->Play(static_cast<int>(comboData.animType), false);
-	player.stamina_ -= player.GetData()["status"]["consumptionStAttack"].get<float>();
+	player.stamina_ -= player.GetData().GetStatus().consumptionStAttack;
 }
 
 void PlayerAttackState::Update(Player& player)
@@ -39,7 +38,7 @@ void PlayerAttackState::Update(Player& player)
 		VECTOR forward = player.transform_.GetForward();
 		VECTOR targetPos = VAdd(player.transform_.pos, VScale(forward, comboData.moveSpeed));
 		player.transform_.pos = AsoUtility::Lerp(
-			player.transform_.pos, targetPos, data["movement"]["attackStepLerpRate"].get<float>());
+			player.transform_.pos, targetPos, data.GetMovement().attackStepLerpRate);
 	}
 
 	if (comboData.IsValidCombo(currentStep) && player.GetInputAttack())
@@ -56,9 +55,9 @@ void PlayerAttackState::Update(Player& player)
 		player.weapons_->ClearCollider();
 	}
 
-	if (currentStep == data["effectAndSound"]["attackSeTriggerStep"].get<float>())
+	if (currentStep == data.GetEffectAndSound().attackSeTriggerStep)
 	{
-		player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEPON_SE1);
+		player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE1);
 	}
 
 	bool canInterrupt = comboData.IsValidInterrupt(currentStep);
@@ -75,7 +74,7 @@ void PlayerAttackState::Update(Player& player)
 			nextData.isNextCombo = false;
 
 			player.animationController_->Play(static_cast<int>(nextData.animType), false);
-			player.stamina_ -= data["status"]["consumptionStAttack"].get<float>();
+			player.stamina_ -= data.GetStatus().consumptionStAttack;
 		}
 		else if (isAnimEnd)
 		{

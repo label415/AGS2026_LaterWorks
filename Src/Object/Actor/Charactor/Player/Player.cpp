@@ -1,32 +1,28 @@
-#include <DxLib.h>
-#include "../../../../Libs/ImGui/imgui.h"
-#include "../../../../Manager/ResourceManager.h"
-#include "../../../../Manager/SceneManager.h"
-#include "../../../../Manager/CollisionManager.h"
-#include "../../../../Manager/Camera.h"
-#include "../../../../Manager/InputManager.h"
-#include "../../../../Manager/SoundManager.h"
-#include "../../../../Manager/UiManager.h"
-#include "../../../../Manager/EditorManager.h"
-#include "../../../../Utility/AsoUtility.h"
-#include "../../../../Utility/ColliderUtility.h"
-#include "../../../../Utility/MatrixUtility.h"
+Ôªø#include <DxLib.h>
 #include "../../../../Application.h"
 #include "../../../../Common/Quaternion.h"
-#include "../../../Common/Collider/ColliderLine.h"
+#include "../../../../Libs/ImGui/imgui.h"
+#include "../../../../Manager/Common/EditorManager.h"
+#include "../../../../Manager/Common/InputManager.h"
+#include "../../../../Manager/Common/ResourceManager.h"
+#include "../../../../Manager/Common/SceneManager.h"
+#include "../../../../Manager/Common/SoundManager.h"
+#include "../../../../Manager/Game/UiManager.h"
+#include "../../../../Manager/Game/WeaponManager.h"
+#include "../../../../Utility/AsoUtility.h"
+#include "../../../../Utility/CollisionUtility.h"
+#include "../../../../Utility/MatrixUtility.h"
+#include "../../../Camera.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
-#include "../../../Common/Collider/ColliderSphere.h"
+#include "../../../Common/Collider/ColliderLine.h"
 #include "../../../Common/Collider/ColliderModel.h"
+#include "../../../Common/Collider/ColliderSphere.h"
 #include "../../Weapon/WeaponBase.h"
-#include "../../Weapon/WeaponManager.h"
-#include "../../UI/UiSt.h"
-#include "../../UI/UiHp.h"
-#include "../../UI/UiRecovery.h"
-#include "State/PlayerMoveState.h"
-#include "State/PlayerIdleState.h"
 #include "State/PlayerAttackState.h"
-#include "State/PlayerEvasionState.h"
 #include "State/PlayerDamageState.h"
+#include "State/PlayerEvasionState.h"
+#include "State/PlayerIdleState.h"
+#include "State/PlayerMoveState.h"
 #include "State/PlayerRecoveryState.h"
 #include "Player.h"
 
@@ -43,19 +39,11 @@ namespace
 	constexpr const wchar_t* ANIM_PLAYER_UP_NAME = L"AnimationPlayerUp";
 	constexpr const wchar_t* ANIM_PLAYER_RECOVERY_NAME = L"AnimationPlayerRecovery";
 	constexpr const wchar_t* JSON_PLAYER_DATA_NAME = L"PlayerData";
-
-	constexpr const wchar_t* SE_PLAYER_WAKE_NAME = L"SePlayerWake";
-	constexpr const wchar_t* SE_PLAYER_RUN_NAME = L"SePlayerRun";
-	constexpr const wchar_t* SE_PLAYER_RECOVERY_NAME = L"SePlayerRecovery";
-	constexpr const wchar_t* SE_PLAYER_EVASION_NAME = L"SePlayerEvasion";
-	constexpr const wchar_t* SE_PLAYER_WEAPON_1_NAME = L"SePlayerWeapon1";
-	constexpr const wchar_t* SE_PLAYER_DAMAGE_NAME = L"SePlayerDamage";
 }
 
 Player::Player(void)
 	: CharactorBase()
 	, animLockPos_(AsoUtility::VECTOR_ZERO)
-	, effType_(EFFECT::NONE)
 	, invincibleTimer_(0.0f)
 	, isComboNext_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
@@ -69,7 +57,7 @@ Player::Player(void)
 
 Player::~Player(void) {}
 
-Json& Player::GetData(void) const
+Json& Player::GetJsonData(void) const
 {
 	return resMng_.GetJson(JSON_PLAYER_DATA_NAME);
 }
@@ -89,50 +77,50 @@ void Player::Release(void)
 
 void Player::InitLoad(void)
 {
-	const auto& status = GetData()["status"];
-	hp_ = status["maxHp"];
-	stamina_ = status["maxStamina"];
-	recoveryBottleCount_ = status["initialRecoveryBottleCount"];
+	// JSON„Éá„Éº„Çø„ÇíÊ†ºÁ¥ç„ÇØ„É©„Çπ„Å∏Ë™≠„ÅøËæº„ÇÄ
+	data_.LoadFromJson(GetJsonData());
 
-	// ÉvÉåÉCÉÑÅ[ÉÇÉfÉã
+	const auto& status = data_.GetStatus();
+	hp_ = status.maxHp;
+	stamina_ = status.maxStamina;
+	recoveryBottleCount_ = status.initialRecoveryBottleCount;
+
+	// „Éó„É¨„Ç§„É§„Éº„É¢„Éá„É´
 	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_PLAYER_NAME));
 
 	InitWeapon();
-	InitSound();
 
-	// ÉvÉåÉCÉÑÅ[UI
+	// „Éó„É¨„Ç§„É§„ÉºUI
 	auto& ui = UiManager::GetInstance();
-	ui.Add(std::make_unique<UiHp>(&hp_, Application::ASPECT_RATIO_X / 4.0f, 20.0f, 2.9f, 4.0f, 0.7f));
-	ui.Add(std::make_unique<UiSt>(&stamina_, Application::ASPECT_RATIO_X / 4.0f, 60.0f, 2.9f, 4.0f, 0.7f));
+	ui.Add(std::make_unique<UiHp>(&hp_, Application::ASPECT_RATIO.x / 4.0f, 20.0f, 2.9f, 4.0f, 0.7f));
+	ui.Add(std::make_unique<UiSt>(&stamina_, Application::ASPECT_RATIO.x / 4.0f, 60.0f, 2.9f, 4.0f, 0.7f));
 }
 
 void Player::InitTransform(void)
 {
-	const auto& trans = GetData()["transform"];
-	transform_.pos = trans["position"];
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans["scale"]);
+	const auto& trans = data_.GetTransform();
+	transform_.pos = trans.position;
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans["angleY"].get<float>()), AsoUtility::AXIS_Y);
+		AsoUtility::Deg2RadF(trans.angleY), AsoUtility::AXIS_Y);
 	transform_.Update();
 }
 
 void Player::InitCollider(void)
 {
-	const auto& col = GetData()["collider"];
+	const auto& col = data_.GetCollider();
 
-	// ê¸ï™ÉRÉâÉCÉ_
+	// Á∑öÂàÜ„Ç≥„É©„Ç§„ÉÄ
 	std::vector<ColliderBase::TAG> lineTags = { ColliderBase::TAG::STAGE };
 	auto colLine = std::make_shared<ColliderLine>(
 		ColliderBase::TAG::GROUND,
 		lineTags,
 		&transform_,
-		col["line"]["startPos"],
-		col["line"]["endPos"]);
+		col.line);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)].push_back(colLine);
-	colMng_.AddCollider(colLine);
 
-	// ÉJÉvÉZÉãÉRÉâÉCÉ_
+	// „Ç´„Éó„Çª„É´„Ç≥„É©„Ç§„ÉÄ
 	std::vector<ColliderBase::TAG> capsuleTags = {
 		ColliderBase::TAG::ENEMY,
 		ColliderBase::TAG::ENEMY_WEPON,
@@ -142,38 +130,43 @@ void Player::InitCollider(void)
 		ColliderBase::TAG::PLAYER,
 		capsuleTags,
 		&transform_,
-		col["capsule"]["topPos"],
-		col["capsule"]["downPos"],
-		col["capsule"]["radius"].get<float>());
+		col.capsule);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colCapsule);
-	colMng_.AddCollider(colCapsule);
 }
 
 void Player::InitAnimation(void)
 {
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
-	const auto& anim = GetData()["animation"];
+	const auto& animations = data_.GetAnimations();
 
-	auto addAnim = [&](ANIM_TYPE type, const char* key, const wchar_t* resName)
+	struct AnimResEntry
 	{
-		const auto& entry = anim[key];
-		animationController_->Add(
-			static_cast<int>(type),
-			entry["speed"],
-			resMng_.LoadModelDuplicate(resName),
-			entry["blendTime"]);
+		ANIM_TYPE type;
+		const wchar_t* resName;
+	};
+	static constexpr AnimResEntry ANIM_RES_TABLE[] =
+	{
+		{ ANIM_TYPE::IDLE,     ANIM_PLAYER_IDLE_NAME },
+		{ ANIM_TYPE::RUN,      ANIM_PLAYER_MOVE_NAME },
+		{ ANIM_TYPE::FAST_RUN, ANIM_PLAYER_MOVE_NAME },
+		{ ANIM_TYPE::ATTACK_1, ANIM_PLAYER_ATTACK_1_NAME },
+		{ ANIM_TYPE::ATTACK_2, ANIM_PLAYER_ATTACK_2_NAME },
+		{ ANIM_TYPE::ATTACK_3, ANIM_PLAYER_ATTACK_3_NAME },
+		{ ANIM_TYPE::EVASION,  ANIM_PLAYER_EVASION_NAME },
+		{ ANIM_TYPE::DOWN,     ANIM_PLAYER_DOWN_NAME },
+		{ ANIM_TYPE::UP,       ANIM_PLAYER_UP_NAME },
+		{ ANIM_TYPE::RECOVERY, ANIM_PLAYER_RECOVERY_NAME },
 	};
 
-	addAnim(ANIM_TYPE::IDLE,     "idle",     ANIM_PLAYER_IDLE_NAME);
-	addAnim(ANIM_TYPE::RUN,      "run",      ANIM_PLAYER_MOVE_NAME);
-	addAnim(ANIM_TYPE::FAST_RUN, "fastRun",  ANIM_PLAYER_MOVE_NAME);
-	addAnim(ANIM_TYPE::ATTACK_1, "attack1",  ANIM_PLAYER_ATTACK_1_NAME);
-	addAnim(ANIM_TYPE::ATTACK_2, "attack2",  ANIM_PLAYER_ATTACK_2_NAME);
-	addAnim(ANIM_TYPE::ATTACK_3, "attack3",  ANIM_PLAYER_ATTACK_3_NAME);
-	addAnim(ANIM_TYPE::EVASION,  "evasion",  ANIM_PLAYER_EVASION_NAME);
-	addAnim(ANIM_TYPE::DOWN,     "down",     ANIM_PLAYER_DOWN_NAME);
-	addAnim(ANIM_TYPE::UP,       "up",       ANIM_PLAYER_UP_NAME);
-	addAnim(ANIM_TYPE::RECOVERY, "recovery", ANIM_PLAYER_RECOVERY_NAME);
+	for (const auto& entry : ANIM_RES_TABLE)
+	{
+		const auto& param = animations.at(entry.type);
+		animationController_->Add(
+			static_cast<int>(entry.type),
+			param.speed,
+			resMng_.LoadModelDuplicate(entry.resName),
+			param.blendTime);
+	}
 
 	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
 }
@@ -182,12 +175,7 @@ void Player::InitPost(void)
 {
 	weapons_->LoadEnd();
 
-	effType_ = EFFECT::NONE;
-	effect_ = std::make_unique<EffectController>();
-	effect_->Add(static_cast<int>(EFFECT::BLOOD), (Application::PATH_EFFECT + L"Blood.efkefc"));
-	effect_->Add(static_cast<int>(EFFECT::HP_ABSOLUTE), (Application::PATH_EFFECT + L"Absolute.efkefc"));
-
-	LoadComboFromJson();
+	LoadComboData();
 	stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
 	isComboNext_ = false;
 	InitState();
@@ -202,22 +190,22 @@ void Player::InitPost(void)
 #endif
 }
 
-void Player::LoadComboFromJson(void)
+void Player::LoadComboData(void)
 {
 	atkComboData_.clear();
-	const auto& playerCombo = GetData()["combo"];
+	const auto& combos = data_.GetCombos();
 	int cont = 0;
-	for (const auto& combo : playerCombo)
+	for (const auto& combo : combos)
 	{
 		ATTACK_COMBO data = {
-			static_cast<ANIM_TYPE>(combo.at("animType").get<int>()),
-			combo.at("inputStart").get<float>(),
-			combo.at("inputEnd").get<float>(),
-			combo.at("colStart").get<float>(),
-			combo.at("colEnd").get<float>(),
-			combo.at("stepInterrupt").get<float>(),
-			combo.at("moveSpeed").get<float>(),
-			static_cast<STATE_ATTACK_COMBO>(combo.at("nextCombo").get<int>()),
+			static_cast<ANIM_TYPE>(combo.animType),
+			combo.inputStart,
+			combo.inputEnd,
+			combo.colStart,
+			combo.colEnd,
+			combo.stepInterrupt,
+			combo.moveSpeed,
+			static_cast<STATE_ATTACK_COMBO>(combo.nextCombo),
 		};
 		atkComboData_.emplace(static_cast<STATE_ATTACK_COMBO>(cont++), data);
 	}
@@ -225,59 +213,45 @@ void Player::LoadComboFromJson(void)
 
 void Player::ApplyJson(void)
 {
-	const auto& data = GetData();
+	// JSON„Åã„ÇâÊ†ºÁ¥ç„Éá„Éº„Çø„ÇíÂÜçË™≠„ÅøËæº„Åø
+	data_.LoadFromJson(GetJsonData());
 
-	// TransformîΩâf
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, data["scale"]);
+	// TransformÂèçÊò†
+	const auto& trans = data_.GetTransform();
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(data["transform"]["angleY"].get<float>()), AsoUtility::AXIS_Y);
+		AsoUtility::Deg2RadF(trans.angleY), AsoUtility::AXIS_Y);
 	transform_.Update();
 
-	// ÉRÉâÉCÉ_Å[îΩâf
-	const auto& col = data["collider"];
+	// „Ç≥„É©„Ç§„ÉÄ„ÉºÂèçÊò†
+	const auto& col = data_.GetCollider();
 	for (auto& c : ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)])
 	{
 		if (auto line = std::dynamic_pointer_cast<ColliderLine>(c))
 		{
-			line->SetLocalPosStart(col["line"]["startPos"]);
-			line->SetLocalPosEnd(col["line"]["endPos"]);
+			line->SetData(col.line);
 		}
 	}
 	for (auto& c : ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)])
 	{
 		if (auto cap = std::dynamic_pointer_cast<ColliderCapsule>(c))
 		{
-			cap->SetLocalPosTop(col["capsule"]["topPos"]);
-			cap->SetLocalPosDown(col["capsule"]["downPos"]);
-			cap->SetRadius(col["capsule"]["radius"].get<float>());
+			cap->SetData(col.capsule);
 		}
 	}
 
-	// ÉAÉjÉÅÅ[ÉVÉáÉìë¨ìxÅEÉuÉåÉìÉhéûä‘îΩâf
+	// „Ç¢„Éã„É°„Éº„Ç∑„Éß„É≥ÈÄüÂ∫¶„Éª„Éñ„É¨„É≥„ÉâÊôÇÈñìÂèçÊò†
 	if (animationController_)
 	{
-		const auto& anim = data["animation"];
-		auto applyAnim = [&](ANIM_TYPE type, const char* key)
+		for (const auto& [type, param] : data_.GetAnimations())
 		{
-			const auto& entry = anim[key];
-			animationController_->SetSpeed(static_cast<int>(type), entry["speed"]);
-			animationController_->SetBlendTime(static_cast<int>(type), entry["blendTime"]);
-		};
-
-		applyAnim(ANIM_TYPE::IDLE,     "idle");
-		applyAnim(ANIM_TYPE::RUN,      "run");
-		applyAnim(ANIM_TYPE::FAST_RUN, "fastRun");
-		applyAnim(ANIM_TYPE::ATTACK_1, "attack1");
-		applyAnim(ANIM_TYPE::ATTACK_2, "attack2");
-		applyAnim(ANIM_TYPE::ATTACK_3, "attack3");
-		applyAnim(ANIM_TYPE::EVASION,  "evasion");
-		applyAnim(ANIM_TYPE::DOWN,     "down");
-		applyAnim(ANIM_TYPE::UP,       "up");
-		applyAnim(ANIM_TYPE::RECOVERY, "recovery");
+			animationController_->SetSpeed(static_cast<int>(type), param.speed);
+			animationController_->SetBlendTime(static_cast<int>(type), param.blendTime);
+		}
 	}
 
-	// ÉRÉìÉ{îΩâf
-	LoadComboFromJson();
+	// „Ç≥„É≥„ÉúÂèçÊò†
+	LoadComboData();
 }
 
 void Player::UpdateGui(void)
@@ -285,8 +259,8 @@ void Player::UpdateGui(void)
 #ifdef _DEBUG
 	if (ImGui::CollapsingHeader("Runtime State", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		float maxHp = GetData()["status"]["maxHp"];
-		float maxSt = GetData()["status"]["maxStamina"];
+		float maxHp = data_.GetStatus().maxHp;
+		float maxSt = data_.GetStatus().maxStamina;
 		if (ImGui::DragFloat3("Current Pos", &transform_.pos.x, 1.0f)) transform_.Update();
 		ImGui::SliderFloat("Current HP", &hp_, 0.0f, maxHp);
 		ImGui::SliderFloat("Current Stamina", &stamina_, 0.0f, maxSt);
@@ -299,13 +273,14 @@ void Player::UpdateGui(void)
 		}
 		if (ImGui::Button("Warp to Init Pos"))
 		{
-			transform_.pos = GetData()["transform"]["position"];
+			transform_.pos = data_.GetTransform().position;
 			transform_.Update();
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Set Current Pos -> JSON"))
 		{
-			GetData()["transform"]["position"] = transform_.pos;
+			GetJsonData()["transform"]["position"] = transform_.pos;
+			data_.LoadFromJson(GetJsonData());
 		}
 	}
 #endif
@@ -313,20 +288,9 @@ void Player::UpdateGui(void)
 
 void Player::InitWeapon(void)
 {
-	int attachFrame = GetData()["effectAndSound"]["weaponAttachFrameNo"];
+	int attachFrame = data_.GetEffectAndSound().weaponAttachFrameNo;
 	weapons_->Add(WeaponBase::WEAPON_TYPE::SAW, transform_, attachFrame);
 	weapons_->Load();
-}
-
-void Player::InitSound(void)
-{
-	int vol = GetData()["effectAndSound"]["seVolume"];
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_WAKE, resMng_.Load(SE_PLAYER_WAKE_NAME).handleId_, vol);
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_RAN, resMng_.Load(SE_PLAYER_RUN_NAME).handleId_, vol);
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_RAN, resMng_.Load(SE_PLAYER_RECOVERY_NAME).handleId_, vol);
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_RAN, resMng_.Load(SE_PLAYER_EVASION_NAME).handleId_, vol);
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_WEPON_SE1, resMng_.Load(SE_PLAYER_WEAPON_1_NAME).handleId_, vol);
-	sngMng_.Add(SoundManager::SOUND_ID::PLAYER_RAN, resMng_.Load(SE_PLAYER_DAMAGE_NAME).handleId_, vol);
 }
 
 void Player::InitState(void)
@@ -349,13 +313,11 @@ void Player::UpdateProcess(void)
 	ProcessVinclible();
 	ProcessStaminaRecovery();
 
-	const auto& data = GetData();
 	movePow_ = AsoUtility::Lerp(
-		movePow_, AsoUtility::VECTOR_ZERO, data["movement"]["movePowDecrease"].get<float>());
+		movePow_, AsoUtility::VECTOR_ZERO, data_.GetMovement().movePowDecrease);
 
-	SetFrameUserLocalPos(
-		data["effectAndSound"]["lockPos1"],
-		data["effectAndSound"]["lockFrameNo"].get<int>());
+	const auto& es = data_.GetEffectAndSound();
+	SetFrameUserLocalPos(es.lockPos1, es.lockFrameNo);
 }
 
 void Player::UpdateProcessPost(void)
@@ -366,7 +328,7 @@ void Player::UpdateProcessPost(void)
 	float targetAngleY = atan2f(targetDir.x, targetDir.z);
 	Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
 	transform_.quaRot = Quaternion::Slerp(
-		transform_.quaRot, targetRot, GetData()["movement"]["rotTargetSlerpRate"].get<float>());
+		transform_.quaRot, targetRot, data_.GetMovement().rotTargetSlerpRate);
 }
 
 void Player::UpdateHitCollider(void)
@@ -377,7 +339,7 @@ void Player::UpdateHitCollider(void)
 	if (ownColliders_.count(capsuleType) == 0) return;
 
 	float damage = 0.0f;
-	const auto& combat = GetData()["combat"];
+	const auto& combat = data_.GetCombat();
 
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
@@ -400,22 +362,16 @@ void Player::UpdateHitCollider(void)
 
 				if (enemyCapsule->GetIsAction())
 				{
-					damage = combat["damageEnemyBody"];
+					damage = combat.damageEnemyBody;
 				}
 				continue;
 			}
 
 			if (tag != ColliderBase::TAG::ENEMY_WEPON) continue;
 
-			if (targetCol->GetFollow() != nullptr && playerCapsule->GetFollow() != nullptr)
-			{
-				if (CollisionManager::GetInstance().CheckWallOcclusion(
-					targetCol->GetFollow()->pos, playerCapsule->GetFollow()->pos)) continue;
-			}
-
 			if (shape == ColliderBase::SHAPE::CAPSULE || shape == ColliderBase::SHAPE::SPHERE)
 			{
-				damage = combat["damageEnemyWeapon"];
+				damage = combat.damageEnemyWeapon;
 			}
 		}
 	}
@@ -559,8 +515,8 @@ void Player::ProcessVinclible(void)
 
 void Player::ProcessStaminaRecovery(void)
 {
-	const auto& status = GetData()["status"];
-	float maxSt = status["maxStamina"];
+	const auto& status = data_.GetStatus();
+	float maxSt = status.maxStamina;
 	if (stamina_ >= maxSt)
 	{
 		stamina_ = maxSt;
@@ -570,5 +526,5 @@ void Player::ProcessStaminaRecovery(void)
 	if (state_ != static_cast<int>(STATE::IDLE) 
 		&& state_ != static_cast<int>(STATE::MOVE)
 		&& state_ != static_cast<int>(STATE::RECOVERY)) return;
-	stamina_ += status["recoveryStSpeed"].get<float>() * scnMng_.GetDeltaTime();
+	stamina_ += status.recoveryStSpeed * scnMng_.GetDeltaTime();
 }

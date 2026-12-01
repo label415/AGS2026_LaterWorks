@@ -1,9 +1,8 @@
+ï»¿#include "../../../../../Manager/Common/InputManager.h"
+#include "../../../../../Manager/Common/ResourceManager.h"
+#include "../../../../../Manager/Common/SceneManager.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/AsoUtility.h"
-#include "../../../../../Manager/SoundManager.h"
-#include "../../../../../Manager/ResourceManager.h"
-#include "../../../../../Manager/InputManager.h"
-#include "../../../../../Manager/SceneManager.h"
-#include "../../../UI/UISt.h"
 #include "../Player.h"
 #include "PlayerEvasionState.h"
 
@@ -13,39 +12,41 @@ PlayerEvasionState::PlayerEvasionState(void)
 
 void PlayerEvasionState::StartState(Player& player)
 {
-	player.stamina_ -= player.GetData()["status"]["consumptionStEvasion"].get<float>();
+	const auto& data = player.GetData();
 
-	// ‰ñ”ğŠJn‚Ì‰ñ“]‚ğ•Û‘¶
+	player.stamina_ -= data.GetStatus().consumptionStEvasion;
+
+	// å›é¿é–‹å§‹æ™‚ã®å›è»¢ã‚’ä¿å­˜
 	lastQrot_ = player.transform_.quaRotLocal;
 	player.transform_.quaRotLocal =
 		Quaternion::Mult(player.transform_.quaRotLocal, Quaternion::AngleAxis(
-			AsoUtility::Deg2RadF(player.GetData()["movement"]["avoidanceAngleAxisY"].get<float>()), AsoUtility::AXIS_Y));
+			AsoUtility::Deg2RadF(data.GetMovement().avoidanceAngleAxisY), AsoUtility::AXIS_Y));
 
-	// –³“Gó‘Ô‚É‚·‚é
-	player.invincibleTimer_ = player.GetData()["status"]["invincibleTime"].get<float>();
+	// ç„¡æ•µçŠ¶æ…‹ã«ã™ã‚‹
+	player.invincibleTimer_ = data.GetStatus().invincibleTime;
 
-	// ‰ñ”ğ‘¬“x‚ğİ’è
-	player.moveSpeed_ = player.GetData()["movement"]["speedEvasion"].get<float>();
+	// å›é¿é€Ÿåº¦ã‚’è¨­å®š
+	player.moveSpeed_ = data.GetMovement().speedEvasion;
 
-	// ‰ñ”ğƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	// å›é¿ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::EVASION), false);
 
-	// ‰ñ”ğSEÄ¶
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_AVE);
+	// å›é¿SEå†ç”Ÿ
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_EVASION);
 }
 
 void PlayerEvasionState::Update(Player& player)
 {
-	// ˆÚ“®ˆ—
+	// ç§»å‹•å‡¦ç†
 	player.movePow_ = VScale(player.moveDir_, player.moveSpeed_);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚ç‘Ò‹@ó‘Ô‚É‘JˆÚ
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‚‰å¾…æ©ŸçŠ¶æ…‹ã«é·ç§»
 	if (player.animationController_->IsEnd())
 	{
-		// ‰ñ”ğI—¹‚Ì‰ñ“]‚ğ•œŒ³
+		// å›é¿çµ‚äº†æ™‚ã®å›è»¢ã‚’å¾©å…ƒ
 		player.transform_.quaRotLocal = lastQrot_;
 
-		// ‘Ò‹@ó‘Ô‚É‘JˆÚ
+		// å¾…æ©ŸçŠ¶æ…‹ã«é·ç§»
 		player.ChangeState(static_cast<int>(Player::STATE::IDLE));
 	}
 }

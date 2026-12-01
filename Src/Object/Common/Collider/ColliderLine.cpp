@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+#include <DxLib.h>
 #include "../../Common/Transform.h"
 #include "ColliderModel.h"
 #include "ColliderLine.h"
@@ -8,49 +8,67 @@ ColliderLine::ColliderLine(
 	const VECTOR& localPosStart, const VECTOR& localPosEnd, int patrTag)
 	:
 	ColliderBase(SHAPE::LINE, tag, targetTags, follow, patrTag),
-	localPosStart_(localPosStart),
-	localPosEnd_(localPosEnd)
+	data_{ localPosStart, localPosEnd }
+{
+}
+
+ColliderLine::ColliderLine(
+	TAG tag, const std::vector<TAG>& targetTags, const Transform* follow,
+	const Data& data, int patrTag)
+	:
+	ColliderBase(SHAPE::LINE, tag, targetTags, follow, patrTag),
+	data_(data)
 {
 }
 
 ColliderLine::~ColliderLine(void) {}
 
+void ColliderLine::SetData(const Data& data)
+{
+	data_ = data;
+}
+
+const ColliderLine::Data& ColliderLine::GetData(void) const
+{
+	return data_;
+}
+
 void ColliderLine::SetLocalPosStart(const VECTOR& pos)
 {
-	localPosStart_ = pos;
+	data_.startPos = pos;
 }
 
 void ColliderLine::SetLocalPosEnd(const VECTOR& pos)
 {
-	localPosEnd_ = pos;
+	data_.endPos = pos;
 }
 
 const VECTOR& ColliderLine::GetLocalPosStart(void) const
 {
-	return localPosStart_;
+	return data_.startPos;
 }
 
 const VECTOR& ColliderLine::GetLocalPosEnd(void) const
 {
-	return localPosEnd_;
+	return data_.endPos;
 }
 
 VECTOR ColliderLine::GetPosStart(void) const
 {
 	if (follow_ != nullptr)
 	{
-		return GetRotPos(localPosStart_);
+		return GetRotPos(data_.startPos);
 	}
-	return localPosStart_;
+	return data_.startPos;
 }
 
 VECTOR ColliderLine::GetPosEnd(void) const
 {
 	if (follow_ != nullptr)
 	{
-		return GetRotPos(localPosEnd_);
+		return GetRotPos(data_.endPos);
 	}
-	return localPosEnd_;
+	return data_.endPos;
 }
 
 float ColliderLine::GetLinelength(void) const

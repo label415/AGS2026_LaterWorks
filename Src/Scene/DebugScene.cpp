@@ -1,8 +1,7 @@
-#include "../Manager/InputManager.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/CollisionManager.h"
-#include "../Manager/EditorManager.h"
-#include "../Libs/ImGuiWrapper.h"
+ï»¿#include "../Libs/ImGuiWrapper.h"
+#include "../Manager/Common/EditorManager.h"
+#include "../Manager/Common/InputManager.h"
+#include "../Manager/Common/SceneManager.h"
 #include "DebugScene.h"
 
 DebugScene::DebugScene(void)
@@ -23,12 +22,12 @@ void DebugScene::LoadEnd(void)
 
 void DebugScene::Update(void)
 {
-	// “ü—ÍŠÇ—ƒCƒ“ƒXƒ^ƒ“ƒX‚ğæ“¾
+	// å…¥åŠ›ç®¡ç†ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’å–å¾—
 	auto& ins = InputManager::GetInstance();
 	bool isClose = ins.IsTrgDown(KEY_INPUT_2)
 		|| ins.IsPadBtnNew(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::TOP);
 
-	// ƒfƒoƒbƒOƒV[ƒ“‰ğ•ú
+	// ãƒ‡ãƒãƒƒã‚°ã‚·ãƒ¼ãƒ³è§£æ”¾
 	if (isClose)
 	{
 		sceMng_.PopScene();
@@ -39,20 +38,14 @@ void DebugScene::Update(void)
 void DebugScene::UpdateGui(void)
 {
 #ifdef _DEBUG
-	// “‡ƒGƒfƒBƒ^‚ÌGUIXVE•`‰æ
+	// çµ±åˆã‚¨ãƒ‡ã‚£ã‚¿ã®GUIæ›´æ–°ãƒ»æç”»
 	EditorManager::GetInstance().UpdateGui();
 #endif
 }
 
 void DebugScene::Draw(void)
 {
-#ifdef _DEBUG
-	// ƒRƒ‰ƒCƒ_[•\¦‚ª—LŒø‚Èê‡‚Ì‚İƒfƒoƒbƒO•`‰æ
-	if (EditorManager::GetInstance().GetIsDrawCollider())
-	{
-		CollisionManager::GetInstance().DrawDebug();
-	}
-#endif
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ãƒ‡ãƒãƒƒã‚°æç”»ã¯ CollisionManager ã‚’æ‰€æœ‰ã™ã‚‹ GameScene å´ã§è¡Œã†
 }
 
 void DebugScene::Release(void)

@@ -8,7 +8,7 @@ class BossMoveState : public StateBase<EnemyBoss>
 public:
 
 	// コンストラクタ
-	BossMoveState(float moveSpeed, int animNo);
+	BossMoveState(const float& moveSpeed, int animNo);
 
 	// 開始
 	void StartState(EnemyBoss& enemy)override;
@@ -21,10 +21,9 @@ public:
 
 private:
 
-	// 移動速度
-	float moveSpeed_;
+	// 移動速度参照(EnemyDataの値を直接参照)
+	const float& moveSpeed_;
 
 	// アニメーション番号
 	int animNo_;
 };
-

@@ -1,50 +1,53 @@
 #pragma once
-#include <memory>
 #include <cassert>
+#include <memory>
 
 template <typename T>
 class Singleton
 {
 public:
-    // インスタンスの生成
-    static void CreateInstance()
-    {
-        if (!instance_)
-        {
-            instance_ = new T();
-        }
-    }
+	// インスタンスの生成
+	static void CreateInstance(void)
+	{
+		// すでにインスタンスが存在する場合は何もしない
+		if (instance_)return;
 
-    // インスタンスへのアクセス
-    static T& GetInstance()
-    {
-        assert(instance_ != nullptr 
-            && "シングルトンクラスが生成されていない");
-        return *instance_;
-    }
+		instance_ = new T();
+	}
+
+	// インスタンスへのアクセス
+	static T& GetInstance(void)
+	{
+		// インスタンスが生成されていない場合はエラー
+		assert(instance_ != nullptr
+			&& "シングルトンクラスが生成されていない");
+		return *instance_;
+	}
 
 	// 解放処理
-	static void Destroy()
+	static void Destroy(void)
 	{
-		if (instance_)
-		{
-            delete instance_;
-            instance_ = nullptr;
-		}
-	}   
+		// インスタンスが存在する場合のみ解放
+		if (!instance_)return;
 
-    // コピーコンストラクタを削除
-    Singleton(const Singleton&) = delete;
+		delete instance_;
+		instance_ = nullptr;
+	}
 
-    // コピー代入演算子を削除
-    Singleton& operator=(const Singleton&) = delete;
 protected:
-    // デフォルトコンストラクタは protected にして外部生成を防止
-    Singleton() = default;
 
-    // デストラクタも protected
-    virtual ~Singleton() = default;
+	// デフォルトコンストラクタは protected にして外部生成を防止
+	Singleton(void) = default;
+
+	// コピーコンストラクタを削除
+	Singleton(const Singleton&) = delete;
+
+	// デストラクタも protected
+	virtual ~Singleton(void) = default;
+
 private:
-    //静的メンバ初期化
-    inline static T* instance_ = nullptr;
+
+	//静的メンバ初期化
+	inline static T* instance_ = nullptr;
+
 };

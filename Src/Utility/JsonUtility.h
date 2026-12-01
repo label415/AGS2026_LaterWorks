@@ -1,6 +1,6 @@
 #pragma once
 #include <DxLib.h>
-#include "../Manager/Resource.h"
+#include "../Resource/ResourceJson.h"
 
 namespace DxLib
 {

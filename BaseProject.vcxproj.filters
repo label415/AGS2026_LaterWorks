@@ -22,6 +22,12 @@
     <Filter Include="ソース ファイル\Manager">
       <UniqueIdentifier>{7f661b68-2ac1-46f0-a72e-2c5b31d1c61f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Manager\Common">
+      <UniqueIdentifier>{3d1f7a10-2e4b-4b88-9a01-1c2d3e4f5a01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Manager\Game">
+      <UniqueIdentifier>{3d1f7a10-2e4b-4b88-9a01-1c2d3e4f5a02}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\Object">
       <UniqueIdentifier>{600f44ad-e11e-4fc6-b165-fde3b508648d}</UniqueIdentifier>
     </Filter>
@@ -39,6 +45,12 @@
     </Filter>
     <Filter Include="ヘッダー ファイル\Manager">
       <UniqueIdentifier>{c46d3100-17c5-4849-839b-754795e9709b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Manager\Common">
+      <UniqueIdentifier>{3d1f7a10-2e4b-4b88-9a01-1c2d3e4f5a03}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Manager\Game">
+      <UniqueIdentifier>{3d1f7a10-2e4b-4b88-9a01-1c2d3e4f5a04}</UniqueIdentifier>
     </Filter>
     <Filter Include="ヘッダー ファイル\Object">
       <UniqueIdentifier>{604e2437-eac4-4057-ad42-8b1af55e7c79}</UniqueIdentifier>
@@ -69,14 +81,35 @@
     <ClCompile Include="Src\Common\Quaternion.cpp">
       <Filter>ソース ファイル\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\Resource.cpp">
-      <Filter>ソース ファイル\Manager</Filter>
+    <ClCompile Include="Src\Manager\Common\ResourceManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\ResourceManager.cpp">
-      <Filter>ソース ファイル\Manager</Filter>
+    <ClCompile Include="Src\Resource\ResourceBase.cpp">
+      <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\SceneManager.cpp">
-      <Filter>ソース ファイル\Manager</Filter>
+    <ClCompile Include="Src\Resource\ResourceEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceFont.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceImage.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceImages.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceJson.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceModel.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceSound.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Manager\Common\SceneManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\GameScene.cpp">
       <Filter>ソース ファイル\Scene</Filter>
@@ -90,8 +123,8 @@
     <ClCompile Include="Src\Utility\AsoUtility.cpp">
       <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\Camera.cpp">
-      <Filter>ソース ファイル\Manager</Filter>
+    <ClCompile Include="Src\Object\Camera.cpp">
+      <Filter>ソース ファイル\Object</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Common\AnimationController.cpp">
       <Filter>ソース ファイル\Object\Common</Filter>
@@ -99,8 +132,8 @@
     <ClCompile Include="Src\Object\Common\Transform.cpp">
       <Filter>ソース ファイル\Object\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\InputManager.cpp">
-      <Filter>ソース ファイル\Manager</Filter>
+    <ClCompile Include="Src\Manager\Common\InputManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\ActorBase.cpp">
       <Filter>ソース ファイル</Filter>
@@ -138,8 +171,8 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Game\EnemyManager.cpp">
+      <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponBase.cpp">
       <Filter>ソース ファイル</Filter>
@@ -148,9 +181,6 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Utility\ModelFrameUtility.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Manager\FontManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\Loading\Loading.cpp">
@@ -183,11 +213,11 @@
     <ClCompile Include="Src\Common\ShadowMap.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Common\EffectController.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Common\EffectManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\SoundManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Common\SoundManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
     <ClCompile Include="Src\Scene\PauseScene.cpp">
       <Filter>ソース ファイル</Filter>
@@ -198,25 +228,16 @@
     <ClCompile Include="Src\Object\Common\Collider2D\ColliderBase2D.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\UI\UiBase.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Object\Actor\UI\UiHp.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Object\Actor\UI\UiSt.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Manager\CollisionManager.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Utility\ColliderUtility.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Game\CollisionManager.cpp">
+      <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponGan.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Player\Player.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerData.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerMoveState.cpp">
@@ -237,11 +258,11 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerRecoveryState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\UiManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Game\UiManager.cpp">
+      <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\EditorManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Common\EditorManager.cpp">
+      <Filter>ソース ファイル\Manager\Common</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossMoveState.cpp">
       <Filter>ソース ファイル</Filter>
@@ -255,6 +276,9 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyBoss.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyData.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -264,19 +288,37 @@
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponSword.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Weapon\WeaponManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Game\WeaponManager.cpp">
+      <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossIdleState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\EnemyStateManager.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="Src\Manager\Game\EnemyStateManager.cpp">
+      <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\AI\BossAl.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossComboState.cpp">
+    <ClCompile Include="Src\Utility\CollisionUtility.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\BarUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\BillboardUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\FontUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\ImgUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\UIBase.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\UIRecovery.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -287,14 +329,35 @@
     <ClInclude Include="Src\Common\Quaternion.h">
       <Filter>ヘッダー ファイル\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\Resource.h">
-      <Filter>ヘッダー ファイル\Manager</Filter>
+    <ClInclude Include="Src\Manager\Common\ResourceManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\ResourceManager.h">
-      <Filter>ヘッダー ファイル\Manager</Filter>
+    <ClInclude Include="Src\Resource\ResourceBase.h">
+      <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\SceneManager.h">
-      <Filter>ヘッダー ファイル\Manager</Filter>
+    <ClInclude Include="Src\Resource\ResourceEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceFont.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceImage.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceImages.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceJson.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceModel.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceSound.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Manager\Common\SceneManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\GameScene.h">
       <Filter>ヘッダー ファイル\Scene</Filter>
@@ -308,8 +371,8 @@
     <ClInclude Include="Src\Utility\AsoUtility.h">
       <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\Camera.h">
-      <Filter>ヘッダー ファイル\Manager</Filter>
+    <ClInclude Include="Src\Object\Camera.h">
+      <Filter>ヘッダー ファイル\Object</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Common\AnimationController.h">
       <Filter>ヘッダー ファイル\Object\Common</Filter>
@@ -317,13 +380,10 @@
     <ClInclude Include="Src\Object\Common\Transform.h">
       <Filter>ヘッダー ファイル\Object\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\InputManager.h">
-      <Filter>ヘッダー ファイル\Manager</Filter>
+    <ClInclude Include="Src\Manager\Common\InputManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
     <ClInclude Include="Src\Application.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\main.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\ActorBase.h">
@@ -362,8 +422,8 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Game\EnemyManager.h">
+      <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponBase.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -372,9 +432,6 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Utility\ModelFrameUtility.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Manager\FontManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\Loading\Loading.h">
@@ -410,11 +467,11 @@
     <ClInclude Include="Src\Common\ShadowMap.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Common\EffectController.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Common\EffectManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\SoundManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Common\SoundManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\PauseScene.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -425,26 +482,14 @@
     <ClInclude Include="Src\Object\Common\Collider2D\ColliderBase2D.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\UI\UiBase.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Object\Actor\UI\UiHp.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Object\Actor\UI\UiSt.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Template\Singleton.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Template\Vector2Template.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\CollisionManager.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Utility\ColliderUtility.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Game\CollisionManager.h">
+      <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponGan.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -689,6 +734,9 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\Player.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerData.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerMoveState.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -707,11 +755,11 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerRecoveryState.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\UiManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Game\UiManager.h">
+      <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\EditorManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Common\EditorManager.h">
+      <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossMoveState.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -725,6 +773,9 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyBoss.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyData.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -734,8 +785,8 @@
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponSword.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Weapon\WeaponManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Game\WeaponManager.h">
+      <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Utility\JsonUtility.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -746,8 +797,8 @@
     <ClInclude Include="Src\Object\Actor\Charactor\StateBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\EnemyStateManager.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="Src\Manager\Game\EnemyStateManager.h">
+      <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\EnemyBlackboard.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -758,7 +809,25 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\AI\BossAl.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossComboState.h">
+    <ClInclude Include="Src\Utility\CollisionUtility.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\BarUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\BillboardUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\FontUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\ImgUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\UIBase.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\UIRecovery.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

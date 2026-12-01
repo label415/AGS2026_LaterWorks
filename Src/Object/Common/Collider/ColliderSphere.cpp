@@ -10,8 +10,19 @@ ColliderSphere::ColliderSphere(
 	float radius, int patrTag)
 	:
 	ColliderBase(SHAPE::SPHERE, tag, targetTags, follow, patrTag),
-	localPos_(localPos),
-	radius_(radius)
+	data_{ localPos, radius }
+{
+}
+
+ColliderSphere::ColliderSphere(
+	TAG tag,
+	const std::vector<TAG>& targetTags,
+	const Transform* follow,
+	const Data& data,
+	int patrTag)
+	:
+	ColliderBase(SHAPE::SPHERE, tag, targetTags, follow, patrTag),
+	data_(data)
 {
 }
 

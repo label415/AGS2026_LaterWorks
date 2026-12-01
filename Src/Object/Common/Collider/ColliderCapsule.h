@@ -7,6 +7,14 @@ class Transform;
 class ColliderCapsule : public ColliderBase
 {
 public:
+	// カプセルコライダーデータ
+	struct Data
+	{
+		VECTOR topPos = { 0.0f, 0.0f, 0.0f };
+		VECTOR downPos = { 0.0f, 0.0f, 0.0f };
+		float radius = 0.0f;
+	};
+
 	// コンストラクタ
 	ColliderCapsule(
 		TAG tag,
@@ -16,8 +24,20 @@ public:
 		const VECTOR& localPosDown,
 		float radius, int patrTag = 0);
 
+	// コンストラクタ(データ構造体指定)
+	ColliderCapsule(
+		TAG tag,
+		const std::vector<TAG>& targetTags,
+		const Transform* follow,
+		const Data& data,
+		int patrTag = 0);
+
 	// デストラクタ
 	~ColliderCapsule(void);
+
+	// データ構造体の設定・取得
+	void SetData(const Data& data);
+	const Data& GetData(void) const;
 
 	// 親Transformからの相対位置を取得
 	const VECTOR& GetLocalPosTop(void) const;
@@ -40,17 +60,16 @@ public:
 
 	// カプセルの中心座標
 	VECTOR& GetCenter(void);
+
 protected:
+
 	// デバッグ用描画
 	void DrawDebug(int color) override;
-private:
-	// 親Transformからの相対位置(上側)
-	VECTOR localPosTop_;
-	// 親Transformからの相対位置(下側)
-	VECTOR localPosDown_;
 
-	// 半径
-	float radius_;
+private:
+
+	// カプセルデータ
+	Data data_;
 
 	// カプセルの中心
 	VECTOR center_;

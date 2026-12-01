@@ -11,59 +11,59 @@ ShadowMap::~ShadowMap(void){}
 
 void ShadowMap::AddShadowMapLight(VECTOR lightPos)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌŒõŒ¹‚ğİ’è
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®å…‰æºã‚’è¨­å®š
 	SetShadowMapLightDirection(shadowId_, lightPos);
 }
 
 void ShadowMap::AddShadowMapDrawArea(VECTOR minPos, VECTOR maxPos)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì•`‰æ”ÍˆÍ‚ğİ’è
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®æç”»ç¯„å›²ã‚’è¨­å®š
 	SetShadowMapDrawArea(shadowId_, minPos, maxPos);
 }
 
 void ShadowMap::AddShadowMapAdjustDepth(float depth)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì[“x‚ğ’²®
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®æ·±åº¦ã‚’èª¿æ•´
 	SetShadowMapAdjustDepth(shadowId_, depth);
 }
 
 void ShadowMap::DrawSetup(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì•`‰æ‚Ì€”õ
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æç”»ã®æº–å‚™
 	ShadowMap_DrawSetup(shadowId_);
 }
 
 void ShadowMap::DrawEnd(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì•`‰æ‚ğI—¹
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æç”»ã‚’çµ‚äº†
 	ShadowMap_DrawEnd();
 }
 
 void ShadowMap::SetShadow(void)
 {
-	// •`‰æ‚Ég—p‚·‚éƒVƒƒƒhƒEƒ}ƒbƒv‚ğİ’è
+	// æç”»ã«ä½¿ç”¨ã™ã‚‹ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã‚’è¨­å®š
 	SetUseShadowMap(0, shadowId_);
 
 }
 
 void ShadowMap::EndShadow(void)
 {
-	// •`‰æ‚Ég—p‚·‚éƒVƒƒƒhƒEƒ}ƒbƒv‚Ìİ’è‚ğ‰ğœ
+	// æç”»ã«ä½¿ç”¨ã™ã‚‹ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®è¨­å®šã‚’è§£é™¤
 	SetUseShadowMap(0, -1);
 }
 
 void ShadowMap::TestDraw(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌƒeƒXƒg•`‰æ
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®ãƒ†ã‚¹ãƒˆæç”»
 	TestDrawShadowMap(shadowId_,
 		0,
-		Application::HALF_ASPECT_RATIO_Y,
-		(Application::HALF_ASPECT_RATIO_X) / 2,
-		Application::ASPECT_RATIO_Y);
+		Application::HALF_SCREEN_SIZE.y,
+		(Application::HALF_SCREEN_SIZE.x) / 2,
+		Application::ASPECT_RATIO.y);
 }
 
 void ShadowMap::Release(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì‰ğ•ú
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®è§£æ”¾
 	DeleteShadowMap(shadowId_);
 }

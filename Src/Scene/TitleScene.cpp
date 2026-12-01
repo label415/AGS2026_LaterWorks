@@ -1,23 +1,20 @@
-#include <DxLib.h>
-#include "../Manager/InputManager.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/ResourceManager.h"
-#include "../Manager/SoundManager.h"
-#include "../Manager/FontManager.h"
+ï»¿#include <DxLib.h>
+#include "../Manager/Common/InputManager.h"
+#include "../Manager/Common/ResourceManager.h"
+#include "../Manager/Common/SceneManager.h"
+#include "../Manager/Common/SoundManager.h"
 #include "../Utility/AsoUtility.h"
 #include "TitleScene.h"
 
-// ƒŠƒ\[ƒX–¼
+// ãƒªã‚½ãƒ¼ã‚¹å
 namespace
 {
-	// ƒtƒHƒ“ƒg
+	// ãƒ•ã‚©ãƒ³ãƒˆ
 	constexpr const wchar_t* FONT_RESOURCE_NAME = L"KazukiReiwa";
-	// ƒ^ƒCƒgƒ‹‰æ‘œ
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
 	constexpr const wchar_t* IMG_TITLE_NAME = L"ImgTitle";
-	// ‘I‘ğƒJ[ƒ\ƒ‹UI
+	// é¸æŠã‚«ãƒ¼ã‚½ãƒ«UI
 	constexpr const wchar_t* IMG_SELECTION_CURSOR_NAME = L"ImgSelectionCursor";
-	// ƒ^ƒCƒgƒ‹BGM
-	constexpr const wchar_t* BGM_TITLE_NAME = L"BgmTitle";
 }
 
 TitleScene::TitleScene(void)
@@ -31,40 +28,40 @@ TitleScene::~TitleScene(void) {}
 
 void TitleScene::Load(void)
 {
-	// ƒtƒHƒ“ƒg‚Ìƒ[ƒh
-	resMng_.Load(FONT_RESOURCE_NAME);
-	pauseFont_ = fontMng_.GetInstance().CreateMyFont(fontName_, FONT_SIZE, FONT_THICKNESS);
+	// ãƒ•ã‚©ãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰
+	pauseFont_ = resMng_.LoadFont(
+		FONT_RESOURCE_NAME,
+		static_cast<int>(FONT_SIZE),
+		static_cast<int>(FONT_THICKNESS));
 
-	// ‰æ‘œ‚Ìƒ[ƒh
+	// ç”»åƒã®ãƒ­ãƒ¼ãƒ‰
 	titleImg_ = resMng_.Load(IMG_TITLE_NAME).handleId_;
 	selectImg_ = resMng_.Load(IMG_SELECTION_CURSOR_NAME).handleId_;
 
-	// ŠeUIƒRƒ‰ƒCƒ_[¶¬
+	// å„UIã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ç”Ÿæˆ
 	for (int i = 0; i < LIST_MAX; ++i)
 	{
 		uiBoxs_[i] = std::make_unique<ColliderBox2D>(
 			ColliderBase2D::TAG::UI,
 			Vector2F(
-				Application::HALF_ASPECT_RATIO_X - BOX_ADJUST_X,
-				(Application::HALF_ASPECT_RATIO_Y + BOX_ADJUST_Y) + (BOX_Y_INTERVAL * i)),
+				Application::HALF_SCREEN_SIZE.x - BOX_ADJUST_X,
+				(Application::HALF_SCREEN_SIZE.y + BOX_ADJUST_Y) + (BOX_Y_INTERVAL * i)),
 			BOX_WIDTH, BOX_HEIGHT);
 	}
 }
 
 void TitleScene::LoadEnd(void)
 {
-	// BGMÄ¶
-	auto bgm = resMng_.Load(BGM_TITLE_NAME).handleId_;
-	sonMng_.Add(SoundManager::SOUND_ID::BGM_TITLI, bgm, BGM_VOLUME);
-	sonMng_.PlaySoundId(SoundManager::SOUND_ID::BGM_TITLI, true);
+	// BGMå†ç”Ÿ
+	sonMng_.PlaySoundId(SoundManager::SOUND_ID::BGM_TITLE, true);
 }
 
 void TitleScene::Update(void)
 {
-	// “ü—ÍŠÇ—ƒCƒ“ƒXƒ^ƒ“ƒX‚ğæ“¾
+	// å…¥åŠ›ç®¡ç†ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’å–å¾—
 	auto& ins = InputManager::GetInstance();
 
-	// ƒ}ƒEƒX”»’è
+	// ãƒã‚¦ã‚¹åˆ¤å®š
 	Vector2 mPos = ins.GetMousePos();
 	for (int i = 0; i < LIST_MAX; ++i)
 	{
@@ -77,12 +74,12 @@ void TitleScene::Update(void)
 		}
 	}
 
-	// ƒpƒbƒh“ü—Í
+	// ãƒ‘ãƒƒãƒ‰å…¥åŠ›
 	auto pad = ins.GetJPadInputState(InputManager::JOYPAD_NO::PAD1);
 	float stickZ = ins.GetDirectionXZAKey(pad.AKeyLX, pad.AKeyLY).z;
 	int dirY = (stickZ > STICK_DEAD_ZONE) ? -1 : (stickZ < -STICK_DEAD_ZONE) ? 1 : 0;
 
-	// ƒXƒeƒBƒbƒN“ü—Í‚ª‚ ‚Á‚½ê‡A‘I‘ğƒCƒ“ƒfƒbƒNƒX‚ğXV
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯å…¥åŠ›ãŒã‚ã£ãŸå ´åˆã€é¸æŠã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’æ›´æ–°
 	if (dirY != 0)
 	{
 		ins.SetMouseFlage(false);
@@ -98,19 +95,19 @@ void TitleScene::Update(void)
 		isStickInput_ = false;
 	}
 
-	// ƒV[ƒ“‘JˆÚ
+	// ã‚·ãƒ¼ãƒ³é·ç§»
 	bool isDecide = ins.IsTrgMouseLeft()
 		|| ins.IsPadBtnNew(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN);
 
-	// Œˆ’è“ü—Í‚ª‚ ‚èA‚©‚Â‘I‘ğ’†‚ÌUI‚ª•\¦‚³‚ê‚Ä‚¢‚é
+	// æ±ºå®šå…¥åŠ›ãŒã‚ã‚Šã€ã‹ã¤é¸æŠä¸­ã®UIãŒè¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹æ™‚
 	if (isDecide && isHovered)
 	{
-		// ‘I‘ğˆ‚É‰‚¶‚ÄƒV[ƒ“‘JˆÚ‚Ü‚½‚ÍƒAƒvƒŠI—¹
-		if (selectIndex_ == static_cast<int>(LIST::n‚ß‚é))
+		// é¸æŠè‚¢ã«å¿œã˜ã¦ã‚·ãƒ¼ãƒ³é·ç§»ã¾ãŸã¯ã‚¢ãƒ—ãƒªçµ‚äº†
+		if (selectIndex_ == static_cast<int>(LIST::å§‹ã‚ã‚‹))
 		{
 			sceMng_.ChangeScene(SceneManager::SCENE_ID::GAME);
 		}
-		else if (selectIndex_ == static_cast<int>(LIST::ƒQ[ƒ€I—¹))
+		else if (selectIndex_ == static_cast<int>(LIST::ã‚²ãƒ¼ãƒ çµ‚äº†))
 		{
 			Application::GetInstance().SetIsEnd();
 		}
@@ -123,13 +120,13 @@ void TitleScene::UpdateGui(void)
 
 void TitleScene::Draw(void)
 {
-	// ƒ^ƒCƒgƒ‹‰æ‘œ
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
 	DrawRotaGraph(
-		Application::HALF_ASPECT_RATIO_X,
-		Application::HALF_ASPECT_RATIO_Y - TITLE_IMG_ADJUST_Y,
+		Application::HALF_SCREEN_SIZE.x,
+		Application::HALF_SCREEN_SIZE.y - TITLE_IMG_ADJUST_Y,
 		TITLE_IMG_SIZE, 0.0f, titleImg_, true);
 
-	// ƒJ[ƒ\ƒ‹‰æ‘œ
+	// ã‚«ãƒ¼ã‚½ãƒ«ç”»åƒ
 	if (isHovered && uiBoxs_[selectIndex_])
 	{
 		float centerY =
@@ -138,20 +135,20 @@ void TitleScene::Draw(void)
 				- uiBoxs_[selectIndex_]->Top()) * SELECT_IMG_ADJUST_Y;
 
 		DrawRotaGraph(
-			Application::HALF_ASPECT_RATIO_X,
+			Application::HALF_SCREEN_SIZE.x,
 			static_cast<int>(centerY),
 			SELECT_IMG_SIZE, 0.0f, selectImg_, true
 		);
 	}
 
-	// •¶š‚ÆƒRƒ‰ƒCƒ_[•`‰æ
+	// æ–‡å­—ã¨ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼æç”»
 	for (int i = 0; i < LIST_MAX; ++i)
 	{
-		// •¶š•`‰æ
+		// æ–‡å­—æç”»
 		int strW = GetDrawStringWidthToHandle(pasueList_[i].c_str(), -1, pauseFont_);
-		int posX = static_cast<int>(Application::ASPECT_RATIO_X - strW) / FONT_ADJUST_X;
+		int posX = static_cast<int>(Application::ASPECT_RATIO.x - strW) / FONT_ADJUST_X;
 		int posY = static_cast<int>(
-			(Application::HALF_ASPECT_RATIO_Y + FONT_ADJUST_Y) + (FONT_INTERVAL * i));
+			(Application::HALF_SCREEN_SIZE.y + FONT_ADJUST_Y) + (FONT_INTERVAL * i));
 
 		DrawFormatStringToHandle(
 			posX, posY,
@@ -164,6 +161,6 @@ void TitleScene::Draw(void)
 
 void TitleScene::Release(void)
 {
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹íœ
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«å‰Šé™¤
 	pauseFont_ = -1;
 }

@@ -1,7 +1,6 @@
+﻿#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
-#include "../../../Manager/ResourceManager.h"
-#include "../../../Manager/CollisionManager.h"
 #include "../../Common/Collider/ColliderCapsule.h"
 #include "../../Common/Transform.h"
 #include "WeaponBase.h"
@@ -68,7 +67,6 @@ void WeaponBase::InitCollider(void)
 	colliderCapsule->SetIsCollier(false);
 
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colliderCapsule);
-	CollisionManager::GetInstance().AddCollider(colliderCapsule);
 }
 
 void WeaponBase::ApplyJson(void)
