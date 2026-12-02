@@ -82,13 +82,28 @@ void ResourceManager::Init(void)
 
 void ResourceManager::Reset(void)
 {
-	// 常駐リソース以外の読み込み済みハンドルを削除
+	// 常駐リソース（SOUND / EFFEKSEER / FONT / MODEL）以外の読み込み済みハンドルを削除
+	// MODEL は複製ハンドルのみ解放し、元モデルはキャッシュとして保持する
 	for (auto it = loadedMap_.begin(); it != loadedMap_.end();)
 	{
-		if (it->second
-			&& it->second->GetType() != ResourceBase::TYPE::SOUND
-			&& it->second->GetType() != ResourceBase::TYPE::EFFEKSEER
-			&& it->second->GetType() != ResourceBase::TYPE::FONT)
+		if (!it->second)
+		{
+			++it;
+			continue;
+		}
+
+		ResourceBase::TYPE type = it->second->GetType();
+		if (type == ResourceBase::TYPE::MODEL)
+		{
+			if (auto* model = dynamic_cast<ResourceModel*>(it->second))
+			{
+				model->ReleaseDuplicates();
+			}
+			++it;
+		}
+		else if (type != ResourceBase::TYPE::SOUND
+			&& type != ResourceBase::TYPE::EFFEKSEER
+			&& type != ResourceBase::TYPE::FONT)
 		{
 			it->second->Release();
 			it = loadedMap_.erase(it);

@@ -18,10 +18,9 @@ namespace
 }
 
 TitleScene::TitleScene(void)
-	:
-	selectIndex_(0),
-	isHovered(true),
-	isStickInput_(false)
+	: selectIndex_(0)
+	, isHovered(true)
+	, isStickInput_(false)
 {
 }
 
@@ -152,6 +151,19 @@ void TitleScene::Draw(void)
 			pasueList_[i].c_str());
 
 	}
+}
+
+void TitleScene::DrawDebug(void)
+{
+#ifdef _DEBUG
+	for (const auto& box : uiBoxs_)
+	{
+		if (box)
+		{
+			box->Draw();
+		}
+	}
+#endif
 }
 
 void TitleScene::Release(void)

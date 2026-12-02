@@ -1,11 +1,12 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <string>
 
 class AnimationController
 {
 public:
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^
+
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿
 	struct Animation
 	{
 		int model = -1;
@@ -15,106 +16,113 @@ public:
 		float totalTime = 0.0f;
 		float step = 0.0f;
 		float blendTime = 0.0f;
+		bool isOwned = false;
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	AnimationController(int modelId);
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	explicit AnimationController(int modelId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~AnimationController(void) = default;
 
-	// ŠO•”FBX‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á
-	void Add(int type, float speed, const std::wstring path, float blendTime = 0.0f);
+	// å¤–éƒ¨FBXã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ ï¼ˆãƒ•ã‚¡ã‚¤ãƒ«ãƒ‘ã‚¹æŒ‡å®šï¼šè‡ªå‰è§£æ”¾å¯¾è±¡ï¼‰
+	void Add(int type, float speed, const std::wstring& path, float blendTime = 0.0f);
+
+	// å¤–éƒ¨ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ ï¼ˆæ‰€æœ‰æ¨©ã¯å‘¼ã³å‡ºã—å´ï¼‰
 	void Add(int type, float speed, int handlId, float blendTime = 0.0f);
-	
-	// “¯‚¶FBX“à‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğ€”õ
+
+	// åŒã˜FBXå†…ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æº–å‚™
 	void AddInFbx(int type, float speed, int animIndex, float blendTime = 0.0f);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶i“o˜^Ï‚İ‚ÌƒuƒŒƒ“ƒhŠÔ‚ğg—pj
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿï¼ˆç™»éŒ²æ¸ˆã¿ã®ãƒ–ãƒ¬ãƒ³ãƒ‰æ™‚é–“ã‚’ä½¿ç”¨ï¼‰
 	void Play(int type, bool isLoop = true, bool isForce = false);
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void);
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥ã‚’å–å¾—
 	int GetPlayType(void) const;
 	int GetPlayType(int type) const;
 
-	// Ä¶I—¹
+	// å†ç”Ÿçµ‚äº†åˆ¤å®š
 	bool IsEnd(void) const;
 	bool IsEnd(int type) const;
 
-	// ƒuƒŒƒ“ƒh’†‚©‚Ç‚¤‚©
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰ä¸­ã‹ã©ã†ã‹
 	bool IsBlending(void) const;
 
-	// Œ»İ‚ÌƒuƒŒƒ“ƒh—¦‚ğæ“¾
+	// ç¾åœ¨ã®ãƒ–ãƒ¬ãƒ³ãƒ‰ç‡ã‚’å–å¾—
 	float GetBlendRate(void) const;
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“î•ñ‚ğæ“¾
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æƒ…å ±ã‚’å–å¾—
 	const Animation& GetPlayAnim(void) const;
 	const Animation& GetPlayAnim(int type) const;
 
-	// “Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚éƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ç‰¹å®šã®æ™‚é–“ç¯„å›²ã‚’å¾€å¾©ãƒ«ãƒ¼ãƒ—ã™ã‚‹è¨­å®šã‚’è¡Œã†
 	void SetSpecificTime(float state, float end, bool SpecificLoop);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğn‚ß‚éŠÔ‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿä½ç½®ã‚’è¨­å®š
 	void SetStateTime(float state);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğ~‚ß‚éƒtƒ‰ƒO‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æ­¢ã‚ã‚‹ãƒ•ãƒ©ã‚°ã‚’è¨­å®š
 	void SetIsStopFlager(bool isStop);
 
-	// w’èƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶‘¬“x‚ğ•ÏX
+	// æŒ‡å®šã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿé€Ÿåº¦ã‚’å¤‰æ›´
 	void SetSpeed(int type, float speed);
 
-	// w’èƒAƒjƒ[ƒVƒ‡ƒ“‚ÌƒuƒŒƒ“ƒhŠÔ‚ğ•ÏX
+	// æŒ‡å®šã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ãƒ–ãƒ¬ãƒ³ãƒ‰æ™‚é–“ã‚’å¤‰æ›´
 	void SetBlendTime(int type, float blendTime);
 
-	// w’èƒAƒjƒ[ƒVƒ‡ƒ“‚ÌƒuƒŒƒ“ƒhŠÔ‚ğæ“¾
+	// æŒ‡å®šã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ãƒ–ãƒ¬ãƒ³ãƒ‰æ™‚é–“ã‚’å–å¾—
 	float GetBlendTime(int type) const;
+
 private:
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚·‚éƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID
+
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã™ã‚‹ãƒ¢ãƒ‡ãƒ«ã®ãƒãƒ³ãƒ‰ãƒ«ID
 	int modelId_;
 
-	// í—Ş•Ê‚ÌƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^
+	// ç¨®é¡åˆ¥ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿
 	std::map<int, Animation> animations_;
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	int playType_;
 	Animation playAnim_;
 
-	//“Á’è‚ÌŠJnŠÔ
-	float SpState_;
-
-	//“Á’è‚ÌI—¹ŠÔ
-	float SpEnd_;
-
-	//“Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚é
-	bool SpecificLoop_;
-
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒ‹[ƒv‚·‚é‚©‚µ‚È‚¢‚©
-	bool isLoop_;
-
-	// ƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á‚Ì‹¤’Êˆ—
-	void Add(int type, float speed, float blendTime, Animation& animation);
-
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶‚ğŠJn‚·‚é‹¤’Êˆ—
+	// ç‰¹å®šç¯„å›²å¾€å¾©ãƒ«ãƒ¼ãƒ—åˆ¶å¾¡
+	float spStart_;
+	float spEnd_;
+	bool specificLoop_;
 	bool isReversing_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğ~‚ß‚éƒtƒ‰ƒO
+	// ãƒ«ãƒ¼ãƒ—ãƒ»åœæ­¢åˆ¶å¾¡
+	bool isLoop_;
 	bool isStop_;
 
-	// ƒuƒŒƒ“ƒh—pF’¼‘O‚ÉÄ¶‚µ‚Ä‚¢‚½ƒAƒjƒ[ƒVƒ‡ƒ“
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰ç”¨ï¼šç›´å‰ã«å†ç”Ÿã—ã¦ã„ãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	Animation prevAnim_;
 	bool prevIsLoop_;
 
-	// ƒuƒŒƒ“ƒhŠÇ—
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰ç®¡ç†
 	bool isBlending_;
 	float blendRate_;
 	float blendTime_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ŠÔXV‚Ì‹¤’Êˆ—
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç™»éŒ²ã®å…±é€šå‡¦ç†
+	void RegisterAnimation(int type, float speed, float blendTime, Animation& animation);
+
+	// ã‚¢ã‚¿ãƒƒãƒæ¸ˆã¿ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ãƒ‡ã‚¿ãƒƒãƒå…±é€šå‡¦ç†
+	void DetachAnim(Animation& anim);
+
+	// ç‰¹å®šæ™‚é–“ç¯„å›²ã®å¾€å¾©æ›´æ–°å‡¦ç†
+	void UpdateSpecificLoop(float deltaTime);
+
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰ç‡æ›´æ–°ã¨å®Œäº†æ™‚ã®ãƒ‡ã‚¿ãƒƒãƒå‡¦ç†
+	void UpdateBlend(float deltaTime);
+
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æ™‚é–“æ›´æ–°ã®å…±é€šå‡¦ç†
 	void StepAnimation(Animation& anim, bool isLoop, float deltaTime);
+
 };

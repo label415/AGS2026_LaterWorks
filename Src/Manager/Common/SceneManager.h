@@ -24,6 +24,7 @@ public:
 		TITLE,
 		GAME,
 		PAUSE,
+		DEBUG,
 	};
 
 	// 背景色
@@ -60,6 +61,9 @@ public:
 
 	// リソースの破棄
 	void Release(void);
+
+	// 積まれているシーンのデバッグ描画（当たり判定等）を実行する
+	void DrawSceneDebug(void) const;
 
 	// シーン遷移(要求のみ受け付け、Updateの最後に実行する)
 	void ChangeScene(SCENE_ID sceneId);

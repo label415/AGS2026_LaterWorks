@@ -18,6 +18,9 @@ public:
 	// 解放
 	void Release(void)override;
 
+	// 複製済みモデルハンドルのみ解放
+	void ReleaseDuplicates(void);
+
 	// モデルの複製
 	int Duplicate(void);
 

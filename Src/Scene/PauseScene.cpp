@@ -161,4 +161,17 @@ void PauseScene::Draw(void)
 	}
 }
 
+void PauseScene::DrawDebug(void)
+{
+#ifdef _DEBUG
+	for (const auto& box : uiBoxs_)
+	{
+		if (box)
+		{
+			box->Draw();
+		}
+	}
+#endif
+}
+
 void PauseScene::Release(void){}

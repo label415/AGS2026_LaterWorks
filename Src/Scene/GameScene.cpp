@@ -46,9 +46,6 @@ void GameScene::Load(void)
 	enemys_ = std::make_shared<EnemyManager>();
 	enemys_->Load();
 
-	// シャドーマップ読み込み
-	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION, SHADOW_MAP_RESOLUTION);
-
 }
 
 void GameScene::LoadEnd(void)
@@ -62,7 +59,8 @@ void GameScene::LoadEnd(void)
 	// エネミー初期化
 	enemys_->LoadEnd();
 
-	// シャドーマップ初期化
+	// シャドーマップ生成・初期化（非同期フラグ解除後にGPUリソースを作成）
+	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION, SHADOW_MAP_RESOLUTION);
 	shadowMap_->AddShadowMapLight(GetLightDirection());
 	VECTOR playerPos = player_->GetTransform().pos;
 	shadowMap_->AddShadowMapDrawArea(
@@ -156,16 +154,25 @@ void GameScene::Draw(void)
 	// シャドウマップの使用を終了する
 	shadowMap_->EndShadow();
 
+	// 各UI描画
+	if (uiManager_)
+	{
+		uiManager_->Draw();
+	}
+}
+
+void GameScene::DrawDebug(void)
+{
 	// 当たり判定デバッグ描画
 	if (collisionManager_)
 	{
 		collisionManager_->DrawDebug();
 	}
 
-	// 各UI描画
+	// UI当たり判定デバッグ描画
 	if (uiManager_)
 	{
-		uiManager_->Draw();
+		uiManager_->DrawDebug();
 	}
 }
 
@@ -187,19 +194,19 @@ void GameScene::ObjectDraw(void)
 void GameScene::Release(void)
 {
 	// スカイドーム解放
-	skydome_->Release();
+	if (skydome_) skydome_->Release();
 
 	// ステージ解放
-	stage_->Release();
+	if (stage_) stage_->Release();
 
-	//プレイヤー解放
-	player_->Release();
+	// プレイヤー解放
+	if (player_) player_->Release();
 
-	//各エネミー解放
-	enemys_->Release();
+	// 各エネミー解放
+	if (enemys_) enemys_->Release();
 
-	//シャドウマップ解放
-	shadowMap_->Release();
+	// シャドウマップ解放
+	if (shadowMap_) shadowMap_->Release();
 
 	// 衝突管理解放
 	if (collisionManager_)

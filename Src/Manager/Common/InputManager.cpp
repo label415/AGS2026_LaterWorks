@@ -24,6 +24,7 @@ void InputManager::Init(void)
 	Add(KEY_INPUT_L);
 	Add(KEY_INPUT_R);
 	Add(KEY_INPUT_1);
+	Add(KEY_INPUT_2);
 
 	Add(KEY_INPUT_RSHIFT);
 	Add(KEY_INPUT_LSHIFT);

@@ -25,8 +25,9 @@ void Camera::SetBeforeDraw(void)
 	// クリップ距離を設定する
 	SetCameraNearFar(VIEW_NEAR, VIEW_FAR);
 
-	// ポーズ中はカメラのモード別更新を停止する
-	if (SceneManager::GetInstance().GetSceneID() != SceneManager::SCENE_ID::PAUSE)
+	// ポーズ・デバッグ中はカメラのモード別更新を停止する
+	SceneManager::SCENE_ID sceneId = SceneManager::GetInstance().GetSceneID();
+	if (sceneId != SceneManager::SCENE_ID::PAUSE && sceneId != SceneManager::SCENE_ID::DEBUG)
 	{
 		// カメラモードごとの処理
 		switch (mode_)
@@ -434,7 +435,7 @@ void Camera::ProcessMove(void)
 {
 	auto& ins = InputManager::GetInstance();
 
-	// キーボード（方向キー）とパッド（左スティック）の両入力を合成する
+	// キーボードとパッドの両入力を合成する
 	VECTOR keyDir = Utility3D::VECTOR_ZERO;
 	if (ins.IsNew(KEY_INPUT_UP))    { keyDir = VAdd(keyDir, Utility3D::DIR_F); }
 	if (ins.IsNew(KEY_INPUT_DOWN))  { keyDir = VAdd(keyDir, Utility3D::DIR_B); }
@@ -468,10 +469,10 @@ void Camera::ProcessMove(void)
 
 void Camera::SetBeforeDrawFree(void)
 {
-	// カメラ操作(回転)
+	// カメラ操作
 	ProcessRot(false);
 
-	// カメラ操作(移動)
+	// カメラ操作
 	ProcessMove();
 
 	// Y軸
@@ -493,7 +494,7 @@ void Camera::SetBeforeDrawFollow(void)
 		return;
 	}
 
-	// カメラ操作(回転)
+	// カメラ操作
 	ProcessRot(true);
 
 	// 追従対象との相対位置を同期

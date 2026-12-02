@@ -26,13 +26,16 @@ void Stage::Draw(void)
 
 void Stage::InitLoad(void)
 {
-	// モデルのロード
-	transform_.SetModel(resMng_.LoadModelDuplicate(
-		MODEL_STAGE_NAME));
+	// ステージモデルの非同期読み込みのみ開始（Duplicate待ちは行わない）
+	resMng_.Load(MODEL_STAGE_NAME);
 }
 
 void Stage::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルを取得・複製
+	transform_.SetModel(resMng_.LoadModelDuplicate(
+		MODEL_STAGE_NAME));
+
 	// 大きさ、回転、座標の初期化
 	transform_.scl = STAGE_SCALE;
 	transform_.pos = STAGE_POS;

@@ -34,6 +34,9 @@ public:
 	// 描画
 	void Draw(void) override;
 
+	// デバッグ描画
+	void DrawDebug(void) override;
+
 	// 解放
 	void Release(void) override;
 

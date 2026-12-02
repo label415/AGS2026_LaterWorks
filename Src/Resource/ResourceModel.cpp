@@ -22,9 +22,17 @@ void ResourceModel::Release(void)
 	}
 
 	// 複製したモデルハンドルをすべて解放して一覧をクリア
+	ReleaseDuplicates();
+}
+
+void ResourceModel::ReleaseDuplicates(void)
+{
 	for (int id : duplicateModelIds_)
 	{
-		MV1DeleteModel(id);
+		if (id != -1)
+		{
+			MV1DeleteModel(id);
+		}
 	}
 	duplicateModelIds_.clear();
 }

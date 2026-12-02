@@ -1,11 +1,13 @@
 ﻿#include <chrono>
 #include <DxLib.h>
 #include "../../Object/Camera.h"
+#include "../../Scene/DebugScene.h"
 #include "../../Scene/GameScene.h"
 #include "../../Scene/Loading/Loading.h"
 #include "../../Scene/PauseScene.h"
 #include "../../Scene/TitleScene.h"
 #include "EffectManager.h"
+#include "InputManager.h"
 #include "ResourceManager.h"
 #include "SoundManager.h"
 #include "SceneManager.h"
@@ -108,11 +110,21 @@ void SceneManager::Update(void)
 	// ロード中はシーンを更新しない
 	if (load_->GetIsLoading())return;
 
-	// 非同期ロード完了後に1回だけLoadEnd()を実行する
+	// 非同期ロード完了後に1回だけを実行する
 	if (wasLoading && !scenes_.empty() && scenes_.back())
 	{
 		scenes_.back()->LoadEnd();
 	}
+
+#ifdef _DEBUG
+	// 1キーでデバッグシーンを上に重ねる
+	if (sceneId_ != SCENE_ID::DEBUG 
+		&& InputManager::GetInstance().IsTrgDown(KEY_INPUT_1))
+	{
+		PushScene(SCENE_ID::DEBUG);
+		return;
+	}
+#endif
 
 	if (!scenes_.empty())
 	{
@@ -163,6 +175,17 @@ void SceneManager::Release(void)
 	}
 }
 
+void SceneManager::DrawSceneDebug(void) const
+{
+	for (const auto& scene : scenes_)
+	{
+		if (scene)
+		{
+			scene->DrawDebug();
+		}
+	}
+}
+
 std::unique_ptr<SceneBase> SceneManager::CreateScene(SCENE_ID sceneId)
 {
 	// 現在のシーンIDを更新
@@ -177,6 +200,8 @@ std::unique_ptr<SceneBase> SceneManager::CreateScene(SCENE_ID sceneId)
 		return std::make_unique<GameScene>();
 	case SCENE_ID::PAUSE:
 		return std::make_unique<PauseScene>();
+	case SCENE_ID::DEBUG:
+		return std::make_unique<DebugScene>();
 	default:
 		return nullptr;
 	}
@@ -194,7 +219,7 @@ void SceneManager::DoChangeScene(void)
 	scenes_.push_back(CreateScene(nextSceneId_));
 	sceneIds_.push_back(nextSceneId_);
 
-	// 読み込み（非同期ロードのみキューに積み、完了後のLoadEnd()はUpdate側で1回だけ呼ぶ）
+	// 読み込み
 	load_->StartAsyncLoad();
 	scenes_.back()->Load();
 	load_->EndAsyncLoad();

@@ -43,6 +43,19 @@ void UIManager::Draw(void)
 	}
 }
 
+void UIManager::DrawDebug(void) const
+{
+#ifdef _DEBUG
+	for (const auto& ui : uis_)
+	{
+		if (ui)
+		{
+			ui->DrawCollider();
+		}
+	}
+#endif
+}
+
 void UIManager::Release(void)
 {
 	// 管理している全UIの解放処理を実行してからコンテナを空にする

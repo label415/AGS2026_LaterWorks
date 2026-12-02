@@ -81,6 +81,7 @@ void Loading::Release(void)
 void Loading::StartAsyncLoad(void)
 {
 	isLoading_ = true;
+	loadTimer_ = 0;
 
 	// 非同期読み込み開始
 	SetUseASyncLoadFlag(true);

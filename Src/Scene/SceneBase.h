@@ -26,6 +26,9 @@ public:
 	// 描画
 	virtual void Draw(void) = 0;
 
+	// デバッグ描画（当たり判定等）
+	virtual void DrawDebug(void) {}
+
 	// 解放
 	virtual void Release(void) = 0;
 

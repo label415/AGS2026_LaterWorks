@@ -12,11 +12,8 @@ ImageUI::ImageUI(int img, Vector2F pos, Vector2F size, float angle, int alpha)
 
 void ImageUI::Draw(void)
 {
-	// 非表示・画像未読み込み・完全透明時は描画しない
-	if (!active_ || handle_ < 0 || alpha_ <= 0)
-	{
-		return;
-	}
+	// 非表示は描画しない
+	if (!active_)return;
 
 	// 画像の元サイズを取得して中心座標を算出
 	Vector2F imgSize;

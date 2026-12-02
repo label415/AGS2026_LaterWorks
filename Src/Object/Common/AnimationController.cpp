@@ -2,227 +2,187 @@
 #include "../../Manager/Common/SceneManager.h"
 #include "AnimationController.h"
 
+namespace
+{
+	const AnimationController::Animation EMPTY_ANIMATION{};
+}
+
 AnimationController::AnimationController(int modelId)
-	:
-	modelId_(modelId),
-	playType_(-1),
-	playAnim_(),
-	SpState_(0.0f),
-	SpEnd_(0.0f),
-	SpecificLoop_(false),
-	isLoop_(true),
-	isReversing_(false),
-	isStop_(false),
-	prevAnim_(),
-	prevIsLoop_(true),
-	isBlending_(false),
-	blendRate_(1.0f),
-	blendTime_(0.0f)
+	: modelId_(modelId)
+	, playType_(-1)
+	, playAnim_()
+	, spStart_(0.0f)
+	, spEnd_(0.0f)
+	, specificLoop_(false)
+	, isReversing_(false)
+	, isLoop_(true)
+	, isStop_(false)
+	, prevAnim_()
+	, prevIsLoop_(true)
+	, isBlending_(false)
+	, blendRate_(1.0f)
+	, blendTime_(0.0f)
 {
 }
 
-void AnimationController::Add(int type, float speed, const std::wstring path, float blendTime)
+void AnimationController::Add(int type, float speed, const std::wstring& path, float blendTime)
 {
-	// 外部FBXからアニメーションを追加する
 	Animation animation;
 	animation.model = MV1LoadModel(path.c_str());
 	animation.animIndex = -1;
+	animation.isOwned = true;
 
-	Add(type, speed, blendTime, animation);
+	RegisterAnimation(type, speed, blendTime, animation);
 }
 
 void AnimationController::Add(int type, float speed, int handlId, float blendTime)
 {
-	// ハンドルIDからアニメーションを追加する
 	Animation animation;
 	animation.model = handlId;
 	animation.animIndex = -1;
+	animation.isOwned = false;
 
-	Add(type, speed, blendTime, animation);
+	RegisterAnimation(type, speed, blendTime, animation);
 }
 
 void AnimationController::AddInFbx(int type, float speed, int animIndex, float blendTime)
 {
-	// 同じFBX内のアニメーションを準備
 	Animation animation;
 	animation.model = -1;
 	animation.animIndex = animIndex;
+	animation.isOwned = false;
 
-	Add(type, speed, blendTime, animation);
+	RegisterAnimation(type, speed, blendTime, animation);
 }
 
 void AnimationController::Play(int type, bool isLoop, bool isForce)
 {
-	// 指定されたアニメーションが存在しない場合は処理しない
-	if (animations_.find(type) == animations_.end())
+	const auto it = animations_.find(type);
+	if (it == animations_.end())
 	{
 		return;
 	}
 
 	if (!isForce && playType_ == type)
 	{
-		// 同じアニメーションだったら再生を継続する
 		return;
 	}
 
 	// すでにブレンド中なら、一番古いアニメーションを先に外す
-	if (prevAnim_.attachNo != -1)
-	{
-		MV1DetachAnim(modelId_, prevAnim_.attachNo);
-		prevAnim_.attachNo = -1;
-	}
+	DetachAnim(prevAnim_);
 
-	// 登録済みのブレンド時間を使う
-	float useBlendTime = animations_[type].blendTime;
-
-	// ブレンド開始できるか判定
-	if (useBlendTime > 0.0f && playType_ != -1 && playAnim_.attachNo != -1)
+	const Animation& nextAnim = it->second;
+	if (nextAnim.blendTime > 0.0f && playType_ != -1 && playAnim_.attachNo != -1)
 	{
-		// 再生中だったアニメーションを「前のアニメーション」として保持
+		// 再生中だったアニメーションを前アニメとして保持し、クロスフェード開始
 		prevAnim_ = playAnim_;
 		prevIsLoop_ = isLoop_;
 		isBlending_ = true;
 		blendRate_ = 0.0f;
-		blendTime_ = useBlendTime;
+		blendTime_ = nextAnim.blendTime;
 	}
 	else
 	{
-		if (playAnim_.attachNo != -1)
-		{
-			// モデルからアニメーションを外す
-			MV1DetachAnim(modelId_, playAnim_.attachNo);
-		}
+		DetachAnim(playAnim_);
 		isBlending_ = false;
 		blendRate_ = 1.0f;
 		blendTime_ = 0.0f;
 	}
 
-	// アニメーション種別を変更
 	playType_ = type;
-	playAnim_ = animations_[type];
-
-	// 初期化
+	playAnim_ = nextAnim;
 	playAnim_.step = 0.0f;
+	isReversing_ = false;
+	isLoop_ = isLoop;
 
-	// モデルにアニメーションを付ける
+	if (modelId_ == -1)
+	{
+		playAnim_.attachNo = -1;
+		return;
+	}
+
+	// 同一FBX内か別モデルファイルかでアタッチ方法を切り替える
 	if (playAnim_.model == -1)
 	{
-		// モデルと同じファイルからアニメーションをアタッチする
 		playAnim_.attachNo = MV1AttachAnim(modelId_, playAnim_.animIndex);
 	}
 	else
 	{
-		// 別のモデルファイルからアニメーションをアタッチする
-		// DxModelViewerを確認すること(大体0か1)
-		int animIdx = 0;
-		playAnim_.attachNo = MV1AttachAnim(modelId_, animIdx, playAnim_.model);
+		constexpr int EXTERNAL_ANIM_INDEX = 0;
+		playAnim_.attachNo = MV1AttachAnim(modelId_, EXTERNAL_ANIM_INDEX, playAnim_.model);
 	}
 
-	// アニメーション総時間の取得
+	if (playAnim_.attachNo == -1)
+	{
+		return;
+	}
+
 	playAnim_.totalTime = MV1GetAttachAnimTotalTime(modelId_, playAnim_.attachNo);
 	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
 
 	// 初期ブレンド率を設定
-	if (isBlending_)
+	if (isBlending_ && prevAnim_.attachNo != -1)
 	{
 		MV1SetAttachAnimBlendRate(modelId_, prevAnim_.attachNo, 1.0f);
 		MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, 0.0f);
 	}
 	else
 	{
+		isBlending_ = false;
+		blendRate_ = 1.0f;
 		MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, 1.0f);
 	}
-
-	// アニメーションループ
-	isLoop_ = isLoop;
 }
 
 void AnimationController::Update(void)
 {
-	if (isStop_ || playAnim_.attachNo == -1)return;
-	// 経過時間の取得
-	float deltaTime = SceneManager::GetInstance().GetDeltaTime();
-
-	if (SpecificLoop_)
+	if (isStop_ || modelId_ == -1 || playAnim_.attachNo == -1)
 	{
-		// 1. 反転の判定（境界チェック）
-		if (playAnim_.step >= SpEnd_)
-		{
-			playAnim_.step = SpEnd_;
-			isReversing_ = true;  // 端に達したので「逆再生」にする
-		}
-		else if (playAnim_.step <= SpState_)
-		{
-			playAnim_.step = SpState_;
-			isReversing_ = false; // 開始点に戻ったので「通常再生」にする
-		}
+		return;
+	}
 
-		// 2. 現在の方向に基づいてステップを進める/戻す
-		if (isReversing_)
-		{
-			playAnim_.step -= (deltaTime * playAnim_.speed);
-		}
-		else
-		{
-			playAnim_.step += (deltaTime * playAnim_.speed);
-		}
+	const float deltaTime = SceneManager::GetInstance().GetDeltaTime();
 
-		// アニメーション設定
-		MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
+	if (specificLoop_)
+	{
+		UpdateSpecificLoop(deltaTime);
 	}
 	else
 	{
 		StepAnimation(playAnim_, isLoop_, deltaTime);
 	}
 
-	// ブレンド処理
 	if (isBlending_)
 	{
-		// 前のアニメーションも進めながらフェードアウト
-		StepAnimation(prevAnim_, prevIsLoop_, deltaTime);
-
-		// ブレンド率を進める
-		blendRate_ += deltaTime / blendTime_;
-
-		if (blendRate_ >= 1.0f)
-		{
-			// ブレンド完了：前のアニメーションをデタッチ
-			blendRate_ = 1.0f;
-			isBlending_ = false;
-
-			if (prevAnim_.attachNo != -1)
-			{
-				MV1DetachAnim(modelId_, prevAnim_.attachNo);
-				prevAnim_.attachNo = -1;
-			}
-			MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, 1.0f);
-		}
-		else
-		{
-			// 前アニメと新アニメを合成
-			MV1SetAttachAnimBlendRate(modelId_, prevAnim_.attachNo, 1.0f - blendRate_);
-			MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, blendRate_);
-		}
+		UpdateBlend(deltaTime);
 	}
 }
 
 void AnimationController::Release(void)
 {
-	// 外部FBXのモデル(アニメーション)解放
-	for (const std::pair<int, Animation>& pair : animations_)
+	DetachAnim(prevAnim_);
+	DetachAnim(playAnim_);
+
+	// 自前で読み込んだ外部FBXモデルのみ解放（ResourceManager管理ハンドルは触らない）
+	for (const auto& [type, anim] : animations_)
 	{
-		if (pair.second.model != -1)
+		if (anim.isOwned && anim.model != -1)
 		{
-			MV1DeleteModel(pair.second.model);
+			MV1DeleteModel(anim.model);
 		}
 	}
 
-	// 可変長配列をクリアする
 	animations_.clear();
-
 	playType_ = -1;
 	playAnim_ = Animation();
 	prevAnim_ = Animation();
+	spStart_ = 0.0f;
+	spEnd_ = 0.0f;
+	specificLoop_ = false;
+	isReversing_ = false;
+	isLoop_ = true;
+	isStop_ = false;
+	prevIsLoop_ = true;
 	isBlending_ = false;
 	blendRate_ = 1.0f;
 	blendTime_ = 0.0f;
@@ -235,58 +195,29 @@ int AnimationController::GetPlayType(void) const
 
 int AnimationController::GetPlayType(int type) const
 {
-	auto it = animations_.find(type);
-	if (it == animations_.end()) {
+	if (animations_.find(type) == animations_.end())
+	{
 		return -1;
 	}
-
 	return playType_;
 }
 
 bool AnimationController::IsEnd(void) const
 {
-	bool ret = false;
-
-	if (isLoop_)
+	if (isLoop_ || playAnim_.attachNo == -1)
 	{
-		// ループ設定されているなら、
-		// 無条件で終了しないを返す
-		return ret;
+		return false;
 	}
-
-	if (playAnim_.step >= playAnim_.totalTime)
-	{
-		// 再生時間を過ぎたらtrue
-		return true;
-	}
-
-	return ret;
+	return playAnim_.step >= playAnim_.totalTime;
 }
 
 bool AnimationController::IsEnd(int type) const
 {
-	auto it = animations_.find(type);
-	if (it == animations_.end()) {
+	if (playType_ != type || animations_.find(type) == animations_.end())
+	{
 		return false;
 	}
-
-	bool ret = false;
-
-	if (isLoop_)
-	{
-		// ループ設定されているなら、
-		// 無条件で終了しないを返す
-		return ret;
-	}
-
-	if (playAnim_.step >= playAnim_.totalTime)
-	{
-		// 再生時間を過ぎたらtrue
-		return true;
-	}
-
-	return ret;
-
+	return IsEnd();
 }
 
 bool AnimationController::IsBlending(void) const
@@ -306,37 +237,34 @@ const AnimationController::Animation& AnimationController::GetPlayAnim(void) con
 
 const AnimationController::Animation& AnimationController::GetPlayAnim(int type) const
 {
-	// 指定されたアニメーションが存在しない場合は処理しない
-	auto it = animations_.find(type);
-	if (it == animations_.end()) {
-		return Animation();
+	const auto it = animations_.find(type);
+	if (it == animations_.end())
+	{
+		return EMPTY_ANIMATION;
 	}
-	return playAnim_;
+	return (playType_ == type) ? playAnim_ : it->second;
 }
 
 void AnimationController::SetSpecificTime(float state, float end, bool SpecificLoop)
 {
-	// 特定の時間をループするアニメーションを再生
-	SpState_ = state;
-	SpEnd_ = end;
-	SpecificLoop_ = SpecificLoop;
+	spStart_ = state;
+	spEnd_ = end;
+	specificLoop_ = SpecificLoop;
 }
 
 void AnimationController::SetStateTime(float state)
 {
-	// アニメーションを始める時間を設定
 	playAnim_.step = state;
 }
 
 void AnimationController::SetIsStopFlager(bool isStop)
 {
-	// アニメーションを止めるフラグを設定
 	isStop_ = isStop;
 }
 
 void AnimationController::SetSpeed(int type, float speed)
 {
-	auto it = animations_.find(type);
+	const auto it = animations_.find(type);
 	if (it != animations_.end())
 	{
 		it->second.speed = speed;
@@ -349,8 +277,8 @@ void AnimationController::SetSpeed(int type, float speed)
 
 void AnimationController::SetBlendTime(int type, float blendTime)
 {
-	float clamped = (blendTime > 0.0f) ? blendTime : 0.0f;
-	auto it = animations_.find(type);
+	const float clamped = (blendTime > 0.0f) ? blendTime : 0.0f;
+	const auto it = animations_.find(type);
 	if (it != animations_.end())
 	{
 		it->second.blendTime = clamped;
@@ -363,25 +291,69 @@ void AnimationController::SetBlendTime(int type, float blendTime)
 
 float AnimationController::GetBlendTime(int type) const
 {
-	auto it = animations_.find(type);
-	if (it != animations_.end())
+	const auto it = animations_.find(type);
+	if (it == animations_.end())
 	{
-		return it->second.blendTime;
+		return 0.0f;
 	}
-	return 0.0f;
+	return it->second.blendTime;
 }
 
-void AnimationController::Add(int type, float speed, float blendTime, Animation& animation)
+void AnimationController::RegisterAnimation(int type, float speed, float blendTime, Animation& animation)
 {
-	// アニメーション追加の共通処理
 	animation.speed = speed;
 	animation.blendTime = (blendTime > 0.0f) ? blendTime : 0.0f;
+	animations_.try_emplace(type, animation);
+}
 
-	if (animations_.count(type) == 0)
+void AnimationController::DetachAnim(Animation& anim)
+{
+	if (modelId_ != -1 && anim.attachNo != -1)
 	{
-		// 追加
-		animations_.emplace(type, animation);
+		MV1DetachAnim(modelId_, anim.attachNo);
 	}
+	anim.attachNo = -1;
+}
+
+void AnimationController::UpdateSpecificLoop(float deltaTime)
+{
+	if (playAnim_.step >= spEnd_)
+	{
+		playAnim_.step = spEnd_;
+		isReversing_ = true;
+	}
+	else if (playAnim_.step <= spStart_)
+	{
+		playAnim_.step = spStart_;
+		isReversing_ = false;
+	}
+
+	const float stepDelta = deltaTime * playAnim_.speed;
+	playAnim_.step += isReversing_ ? -stepDelta : stepDelta;
+	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
+}
+
+void AnimationController::UpdateBlend(float deltaTime)
+{
+	// 前のアニメーションも進めながらフェードアウト
+	StepAnimation(prevAnim_, prevIsLoop_, deltaTime);
+
+	blendRate_ = (blendTime_ > 0.0f) ? (blendRate_ + deltaTime / blendTime_) : 1.0f;
+
+	if (blendRate_ >= 1.0f)
+	{
+		blendRate_ = 1.0f;
+		isBlending_ = false;
+		DetachAnim(prevAnim_);
+		MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, 1.0f);
+		return;
+	}
+
+	if (prevAnim_.attachNo != -1)
+	{
+		MV1SetAttachAnimBlendRate(modelId_, prevAnim_.attachNo, 1.0f - blendRate_);
+	}
+	MV1SetAttachAnimBlendRate(modelId_, playAnim_.attachNo, blendRate_);
 }
 
 void AnimationController::StepAnimation(Animation& anim, bool isLoop, float deltaTime)
@@ -391,24 +363,11 @@ void AnimationController::StepAnimation(Animation& anim, bool isLoop, float delt
 		return;
 	}
 
-	// 再生
 	anim.step += (deltaTime * anim.speed);
-
-	// アニメーションが終了したら
 	if (anim.step > anim.totalTime)
 	{
-		if (isLoop)
-		{
-			// ループ再生
-			anim.step = 0.0f;
-		}
-		else
-		{
-			// ループしない
-			anim.step = anim.totalTime;
-		}
+		anim.step = isLoop ? 0.0f : anim.totalTime;
 	}
 
-	// アニメーション設定
 	MV1SetAttachAnimTime(modelId_, anim.attachNo, anim.step);
 }

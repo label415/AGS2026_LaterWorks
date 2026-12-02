@@ -26,6 +26,23 @@ namespace
 	constexpr const wchar_t* ANIM_BOSS_ATTACK = L"AnimationBossAttack";
 	constexpr const wchar_t* ANIM_BOSS_COMBO = L"AnimationBossCombo";
 	constexpr const wchar_t* ANIM_BOSS_DAMAGE = L"AnimationBossDamage";
+
+	struct AnimResEntry
+	{
+		EnemyBoss::ANIM_TYPE type;
+		const wchar_t* resName;
+	};
+	constexpr AnimResEntry ANIM_RES_TABLE[] =
+	{
+		{ EnemyBoss::ANIM_TYPE::IDLE,      ANIM_BOSS_IDLE },
+		{ EnemyBoss::ANIM_TYPE::WALK,      ANIM_BOSS_MOVE },
+		{ EnemyBoss::ANIM_TYPE::RUN,       ANIM_BOSS_MOVE },
+		{ EnemyBoss::ANIM_TYPE::LEFT_ROT,  ANIM_BOSS_LEFT_ROT },
+		{ EnemyBoss::ANIM_TYPE::RIGHT_ROT, ANIM_BOSS_RIGHT_ROT },
+		{ EnemyBoss::ANIM_TYPE::ATTACK,    ANIM_BOSS_ATTACK },
+		{ EnemyBoss::ANIM_TYPE::COMBO,     ANIM_BOSS_COMBO },
+		{ EnemyBoss::ANIM_TYPE::DAMAGE,    ANIM_BOSS_DAMAGE },
+	};
 }
 
 EnemyBoss::EnemyBoss(void)
@@ -46,7 +63,10 @@ void EnemyBoss::Release(void)
 #ifdef _DEBUG
 	EditorManager::GetInstance().UnregisterObject("EnemyBoss");
 #endif
-	states_->Release();
+	if (states_)
+	{
+		states_->Release();
+	}
 	CharactorBase::Release();
 }
 
@@ -55,7 +75,12 @@ void EnemyBoss::InitLoad(void)
 	// JSONデータを格納クラスへ読み込む
 	data_.LoadFromJson(GetJsonData());
 
-	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_ENEMY_BOSS_NAME));
+	// ボスモデルとアニメーションの非同期読み込みのみ開始（Duplicate待ちは行わない）
+	resMng_.Load(MODEL_ENEMY_BOSS_NAME);
+	for (const auto& entry : ANIM_RES_TABLE)
+	{
+		resMng_.Load(entry.resName);
+	}
 
 	// 武器登録
 	weapons_->Add(WeaponBase::WEAPON_TYPE::SWORD, transform_, 49);
@@ -65,6 +90,9 @@ void EnemyBoss::InitLoad(void)
 
 void EnemyBoss::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルを取得・複製
+	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_ENEMY_BOSS_NAME));
+
 	const auto& trans = data_.GetTransform();
 	transform_.pos = trans.position;
 	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
@@ -106,30 +134,13 @@ void EnemyBoss::InitAnimation(void)
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
 	const auto& animations = data_.GetAnimations();
 
-	struct AnimResEntry
-	{
-		ANIM_TYPE type;
-		const wchar_t* resName;
-	};
-	static constexpr AnimResEntry ANIM_RES_TABLE[] =
-	{
-		{ ANIM_TYPE::IDLE,      ANIM_BOSS_IDLE },
-		{ ANIM_TYPE::WALK,      ANIM_BOSS_MOVE },
-		{ ANIM_TYPE::RUN,       ANIM_BOSS_MOVE },
-		{ ANIM_TYPE::LEFT_ROT,  ANIM_BOSS_LEFT_ROT },
-		{ ANIM_TYPE::RIGHT_ROT, ANIM_BOSS_RIGHT_ROT },
-		{ ANIM_TYPE::ATTACK,    ANIM_BOSS_ATTACK },
-		{ ANIM_TYPE::COMBO,     ANIM_BOSS_COMBO },
-		{ ANIM_TYPE::DAMAGE,    ANIM_BOSS_DAMAGE },
-	};
-
 	for (const auto& entry : ANIM_RES_TABLE)
 	{
 		const auto& param = animations.at(entry.type);
 		animationController_->Add(
 			static_cast<int>(entry.type),
 			param.speed,
-			resMng_.LoadModelDuplicate(entry.resName),
+			resMng_.Load(entry.resName).handleId_,
 			param.blendTime);
 	}
 
@@ -226,7 +237,7 @@ void EnemyBoss::UpdateProcess(void)
 {
 	SetBlackboard();
 
-	// 意思決定(次の状態へ遷移)
+	// 意思決定
 	int nextState = bossAi_.DecideNextState(blackBoard_);
 	if (nextState != BossAl::INVALID_STATE)
 	{

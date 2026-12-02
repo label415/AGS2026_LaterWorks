@@ -31,11 +31,8 @@ void FontUI::Update(void)
 
 void FontUI::Draw(void)
 {
-	// 非表示・空文字列・完全透明時は描画しない
-	if (!active_ || text_.empty() || alpha_ <= 0)
-	{
-		return;
-	}
+	// 非表示は描画しない
+	if (!active_)return;
 
 	// 揃え位置に応じたX座標補正
 	Vector2F drawPos = pos_;

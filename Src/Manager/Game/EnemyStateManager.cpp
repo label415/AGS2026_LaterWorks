@@ -17,6 +17,7 @@ void EnemyStateManager::AddState(int stateId, std::unique_ptr<StateBase<EnemyBos
 void EnemyStateManager::Update(void)
 {
 	if (currentState_ == nullptr) return;
+
 	// 更新処理
 	currentState_->Update(enemyBoss_);
 }
@@ -24,17 +25,18 @@ void EnemyStateManager::Update(void)
 void EnemyStateManager::UpdatePost(void)
 {
 	if (currentState_ == nullptr) return;
+
 	// 更新後処理
 	currentState_->UpdatePost(enemyBoss_);
 }
 
 void EnemyStateManager::Release(void)
 {
-	if (currentState_ != nullptr)
-	{
-		currentState_->EndState(enemyBoss_);
-		currentState_ = nullptr;
-	}
+	if (currentState_ == nullptr) return;
+
+	currentState_->EndState(enemyBoss_);
+	currentState_ = nullptr;
+
 	states_.clear();
 }
 
@@ -44,7 +46,7 @@ void EnemyStateManager::ChangerState(int state)
 	if (state_ == state)return;
 
 	// 終了時の処理
-	if(currentState_ != nullptr)
+	if (currentState_)
 	{
 		currentState_->EndState(enemyBoss_);
 	}

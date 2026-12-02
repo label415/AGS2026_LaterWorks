@@ -3,13 +3,16 @@
 #include "../Manager/Common/SceneManager.h"
 #include "DebugScene.h"
 
-DebugScene::DebugScene(void)
-{
-}
+DebugScene::DebugScene(void){}
 
 void DebugScene::Load(void){}
 
-void DebugScene::LoadEnd(void){}
+void DebugScene::LoadEnd(void)
+{
+	// ImGui操作のためマウスカーソルを表示・自由移動モードにする
+	auto& ins = InputManager::GetInstance();
+	ins.SetMouseFlage(true);
+}
 
 void DebugScene::Update(void)
 {
@@ -29,9 +32,19 @@ void DebugScene::Update(void)
 void DebugScene::Draw(void)
 {
 #ifdef _DEBUG
+	// 重ねているシーンの当たり判定を描画
+	if (EditorManager::GetInstance().GetIsDrawCollider())
+	{
+		sceMng_.DrawSceneDebug();
+	}
+
 	// 統合エディタのGUI更新・描画
 	EditorManager::GetInstance().UpdateGui();
 #endif
 }
 
-void DebugScene::Release(void){}
+void DebugScene::Release(void)
+{
+	// デバッグシーン前のマウスモードに戻す
+	InputManager::GetInstance().SetMouseFlage(false);
+}

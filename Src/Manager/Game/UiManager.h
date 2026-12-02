@@ -29,6 +29,9 @@ public:
 	// 登録中の全UIを描画する
 	void Draw(void);
 
+	// 登録中の全UIの当たり判定を描画する
+	void DrawDebug(void) const;
+
 	// 登録中の全UIを解放・破棄する
 	void Release(void);
 

@@ -37,6 +37,9 @@ public:
 	// 描画
 	void Draw(void) override;
 
+	// デバッグ描画
+	void DrawDebug(void) override;
+
 	// オブジェクト描画
 	void ObjectDraw(void);
 

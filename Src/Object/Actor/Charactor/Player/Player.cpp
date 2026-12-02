@@ -36,6 +36,26 @@ namespace
 	constexpr const wchar_t* ANIM_PLAYER_UP_NAME = L"AnimationPlayerUp";
 	constexpr const wchar_t* ANIM_PLAYER_RECOVERY_NAME = L"AnimationPlayerRecovery";
 	constexpr const wchar_t* JSON_PLAYER_DATA_NAME = L"PlayerData";
+
+	struct AnimResEntry
+	{
+		Player::ANIM_TYPE type;
+		const wchar_t* resName;
+	};
+
+	constexpr  AnimResEntry ANIM_RES_TABLE[] =
+	{
+		{ Player::ANIM_TYPE::IDLE,     ANIM_PLAYER_IDLE_NAME },
+		{ Player::ANIM_TYPE::RUN,      ANIM_PLAYER_MOVE_NAME },
+		{ Player::ANIM_TYPE::FAST_RUN, ANIM_PLAYER_MOVE_NAME },
+		{ Player::ANIM_TYPE::ATTACK_1, ANIM_PLAYER_ATTACK_1_NAME },
+		{ Player::ANIM_TYPE::ATTACK_2, ANIM_PLAYER_ATTACK_2_NAME },
+		{ Player::ANIM_TYPE::ATTACK_3, ANIM_PLAYER_ATTACK_3_NAME },
+		{ Player::ANIM_TYPE::EVASION,  ANIM_PLAYER_EVASION_NAME },
+		{ Player::ANIM_TYPE::DOWN,     ANIM_PLAYER_DOWN_NAME },
+		{ Player::ANIM_TYPE::UP,       ANIM_PLAYER_UP_NAME },
+		{ Player::ANIM_TYPE::RECOVERY, ANIM_PLAYER_RECOVERY_NAME },
+	};
 }
 
 Player::Player(void)
@@ -80,14 +100,21 @@ void Player::InitLoad(void)
 	stamina_ = status.maxStamina;
 	recoveryBottleCount_ = status.initialRecoveryBottleCount;
 
-	// プレイヤーモデル
-	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_PLAYER_NAME));
+	// プレイヤーモデルとアニメーションの非同期読み込みのみ開始（Duplicate待ちは行わない）
+	resMng_.Load(MODEL_PLAYER_NAME);
+	for (const auto& entry : ANIM_RES_TABLE)
+	{
+		resMng_.Load(entry.resName);
+	}
 
 	InitWeapon();
 }
 
 void Player::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルを取得・複製
+	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_PLAYER_NAME));
+
 	const auto& trans = data_.GetTransform();
 	transform_.pos = trans.position;
 	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
@@ -129,32 +156,13 @@ void Player::InitAnimation(void)
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
 	const auto& animations = data_.GetAnimations();
 
-	struct AnimResEntry
-	{
-		ANIM_TYPE type;
-		const wchar_t* resName;
-	};
-	static constexpr AnimResEntry ANIM_RES_TABLE[] =
-	{
-		{ ANIM_TYPE::IDLE,     ANIM_PLAYER_IDLE_NAME },
-		{ ANIM_TYPE::RUN,      ANIM_PLAYER_MOVE_NAME },
-		{ ANIM_TYPE::FAST_RUN, ANIM_PLAYER_MOVE_NAME },
-		{ ANIM_TYPE::ATTACK_1, ANIM_PLAYER_ATTACK_1_NAME },
-		{ ANIM_TYPE::ATTACK_2, ANIM_PLAYER_ATTACK_2_NAME },
-		{ ANIM_TYPE::ATTACK_3, ANIM_PLAYER_ATTACK_3_NAME },
-		{ ANIM_TYPE::EVASION,  ANIM_PLAYER_EVASION_NAME },
-		{ ANIM_TYPE::DOWN,     ANIM_PLAYER_DOWN_NAME },
-		{ ANIM_TYPE::UP,       ANIM_PLAYER_UP_NAME },
-		{ ANIM_TYPE::RECOVERY, ANIM_PLAYER_RECOVERY_NAME },
-	};
-
 	for (const auto& entry : ANIM_RES_TABLE)
 	{
 		const auto& param = animations.at(entry.type);
 		animationController_->Add(
 			static_cast<int>(entry.type),
 			param.speed,
-			resMng_.LoadModelDuplicate(entry.resName),
+			resMng_.Load(entry.resName).handleId_,
 			param.blendTime);
 	}
 

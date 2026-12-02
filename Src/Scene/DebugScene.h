@@ -5,25 +5,25 @@ class DebugScene :
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	DebugScene(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~DebugScene(void) override = default;
 
-	// “Ç‚İ‚İ  
+	// èª­ã¿è¾¼ã¿  
 	void Load(void)override;
 
-	// “Ç‚İ‚İŒã‚Ì‰Šú‰»  
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–  
 	void LoadEnd(void)override;
 
-	// XV  
+	// æ›´æ–°  
 	void Update(void) override;
 
-	// •`‰æ  
+	// æç”»  
 	void Draw(void) override;
 
-	// ‰ğ•ú  
+	// è§£æ”¾  
 	void Release(void) override;
 
 };

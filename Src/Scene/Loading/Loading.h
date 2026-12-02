@@ -52,7 +52,7 @@ private:
 	static constexpr int FONT_THICKNESS = 20;
 
 	// 最低でもロード画面を表示する時間
-	static constexpr int MIN_LOAD_TIME = 70;
+	static constexpr int MIN_LOAD_TIME = 30;
 
 	// ロード中ドットアニメーション間隔・周期
 	static constexpr int DOT_ANIM_INTERVAL = 20;

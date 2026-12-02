@@ -8,13 +8,15 @@
 
 class ResourceManager : public Singleton<ResourceManager>
 {
+
 	friend class Singleton<ResourceManager>;
+
 public:
 
 	// 初期化
 	void Init(void);
 
-	// 解放(シーン切替時に常駐リソース以外を一旦解放)
+	// 解放
 	void Reset(void);
 
 	// リソースの完全解放

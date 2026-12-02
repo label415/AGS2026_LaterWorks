@@ -30,13 +30,16 @@ void SkyDome::Draw(void)
 
 void SkyDome::InitLoad(void)
 {
-	// スカイドームモデルのロード
-	transform_.SetModel(resMng_.LoadModelDuplicate(
-		MODEL_SKYDOME_NAME));
+	// スカイドームモデルの非同期読み込みのみ開始
+	resMng_.Load(MODEL_SKYDOME_NAME);
 }
 
 void SkyDome::InitTransform(void)
 {
+	// 非同期ロード完了後にモデルを取得・複製
+	transform_.SetModel(resMng_.LoadModelDuplicate(
+		MODEL_SKYDOME_NAME));
+
 	// スカイドームの大きさ、回転、座標の初期化
 	transform_.scl = { 100.0f, 100.0f, 100.0f };
 	transform_.quaRot = Quaternion::Identity();

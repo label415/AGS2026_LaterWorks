@@ -16,9 +16,13 @@ void WeaponManager::Add(
 	WeaponBase::WEAPON_TYPE weaponType,
 	const Transform& followTransform, int followFrameId)
 {
-	std::unique_ptr<WeaponBase> newWeapon =
-		CreateWeapon(weaponType, followTransform, followFrameId);
+	// 武器生成
+	std::unique_ptr<WeaponBase> newWeapon = CreateWeapon(weaponType, followTransform, followFrameId);
+
+	// 生成に失敗した場合は追加しない
 	if (!newWeapon) return;
+
+	// 武器を管理配列に追加
 	weapons_.push_back(std::move(newWeapon));
 }
 
