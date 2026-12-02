@@ -1,12 +1,12 @@
 ﻿#pragma once
 #include <string>
-#include "../Application.h"
 #include "../Object/Common/Collider2D/ColliderBox2D.h"
 #include "SceneBase.h"
 
 class PauseScene :public SceneBase
 {
 public:
+
 	// 選択リスト
 	enum class LIST
 	{
@@ -20,7 +20,7 @@ public:
 	PauseScene(void);
 
 	// デストラクタ
-	~PauseScene(void) override;
+	~PauseScene(void) override = default;
 
 	// 読み込み
 	void Load(void)override {}
@@ -30,9 +30,6 @@ public:
 
 	// 更新
 	void Update(void) override;
-
-	// GUI更新
-	void UpdateGui(void) override;
 
 	// 描画
 	void Draw(void) override;
@@ -45,7 +42,9 @@ public:
 
 	// 生存フラグの取得
 	bool GetIsAlive(void) const { return isPauseScene_; }
+
 private:
+
 	// フォント座標調整値
 	static constexpr float FONT_ADJUST_X = 2.0f;
 	static constexpr float FONT_ADJUST_Y = 90.0f;

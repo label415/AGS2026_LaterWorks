@@ -9,7 +9,7 @@ public:
 	ResourceImage(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceImage(void)override = default;
+	~ResourceImage(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

@@ -2,7 +2,6 @@
 #include <DxLib.h>
 #include <memory>
 #include <vector>
-#include "../../../Utility/AsoUtility.h"
 
 class Transform;
 
@@ -43,7 +42,7 @@ public:
 		int patrTag = 0);
 
 	// デストラクタ
-	virtual ~ColliderBase(void);
+	virtual ~ColliderBase(void) = default;
 
 	// 描画
 	void Draw(void);

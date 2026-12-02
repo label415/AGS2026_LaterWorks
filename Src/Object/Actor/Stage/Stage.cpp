@@ -1,7 +1,5 @@
 ﻿#include "../../../Manager/Common/ResourceManager.h"
-#include "../../../Manager/Common/SceneManager.h"
 #include "../../Common/Collider/ColliderModel.h"
-#include "../../Common/Collider/ColliderSphere.h"
 #include "Stage.h"
 
 // リソース名

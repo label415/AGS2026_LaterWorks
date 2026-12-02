@@ -1,38 +1,37 @@
 #pragma once
-#include "../../Common/Transform.h"
 #include "../ActorBase.h"
 
 class SkyDome :public ActorBase
 {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	SkyDome(void){}
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~SkyDome(void){}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~SkyDome(void) override = default;
 
-	// XV
+	// æ›´æ–°
 	void Update(void)override;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void)override;
 protected:
-	// ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	void InitLoad(void)override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
 	void InitTransform(void)override;
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
 	void InitCollider(void)override{}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
 	void InitAnimation(void)override{}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
 	void InitPost(void)override;
 
-	// Õ“Ë‚ÌXV
+	// è¡çªæ™‚ã®æ›´æ–°
 	void UpdateHitCollider(void)override{}
 };
 

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "UIBase.h"
 
-class ImgUI : public UIBase
+class ImageUI : public UIBase
 {
 public:
 
@@ -9,10 +9,10 @@ public:
 	static constexpr int MAX_ALPHA = 255;
 
 	// コンストラクタ
-	ImgUI(int img, Vector2F pos, Vector2F size, float angle = 0.0f, int alpha = MAX_ALPHA);
+	ImageUI(int img, Vector2F pos, Vector2F size, float angle = 0.0f, int alpha = MAX_ALPHA);
 
 	// デストラクタ
-	~ImgUI(void)override = default;
+	~ImageUI(void) override = default;
 
 	// 更新
 	void Update(void)override {}

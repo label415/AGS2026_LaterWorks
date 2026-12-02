@@ -1,15 +1,11 @@
 ﻿#include <DxLib.h>
-#include "../Application.h"
 #include "../Common/ShadowMap.h"
-#include "../Manager/Common/EditorManager.h"
 #include "../Manager/Common/EffectManager.h"
 #include "../Manager/Common/InputManager.h"
-#include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Manager/Common/SoundManager.h"
 #include "../Manager/Game/CollisionManager.h"
 #include "../Manager/Game/EnemyManager.h"
-#include "../Manager/Game/UiManager.h"
 #include "../Manager/Game/WeaponManager.h"
 #include "../Object/Actor/Charactor/CharactorBase.h"
 #include "../Object/Actor/Charactor/Player/Player.h"
@@ -24,12 +20,11 @@ GameScene::GameScene(void)
 {
 }
 
-GameScene::~GameScene(void) {}
-
 void GameScene::Load(void)
 {
-	// 衝突管理の生成
+	// 衝突管理・UI管理の生成
 	collisionManager_ = std::make_unique<CollisionManager>();
+	uiManager_ = std::make_unique<UIManager>();
 
 	// カメラのインスタンス取得
 	camera_ = SceneManager::GetInstance().GetCamera();
@@ -128,6 +123,12 @@ void GameScene::Update(void)
 	// プレイヤー更新
 	player_->Update();
 
+	// UI更新
+	if (uiManager_)
+	{
+		uiManager_->Update();
+	}
+
 	// シャドーマップ更新
 	shadowMap_->AddShadowMapLight(GetLightDirection());
 	VECTOR playerPos = player_->GetTransform().pos;
@@ -156,10 +157,16 @@ void GameScene::Draw(void)
 	shadowMap_->EndShadow();
 
 	// 当たり判定デバッグ描画
-	collisionManager_->DrawDebug();
+	if (collisionManager_)
+	{
+		collisionManager_->DrawDebug();
+	}
 
 	// 各UI描画
-	uiManager_->Draw();
+	if (uiManager_)
+	{
+		uiManager_->Draw();
+	}
 }
 
 void GameScene::ObjectDraw(void)
@@ -195,7 +202,16 @@ void GameScene::Release(void)
 	shadowMap_->Release();
 
 	// 衝突管理解放
-	collisionManager_->Release();
+	if (collisionManager_)
+	{
+		collisionManager_->Release();
+	}
+
+	// UI管理解放
+	if (uiManager_)
+	{
+		uiManager_->Release();
+	}
 }
 
 void GameScene::RegisterGameUIs(void)

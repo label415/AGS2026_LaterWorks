@@ -11,8 +11,6 @@ WeaponSword::WeaponSword(WEAPON_TYPE type, const Transform& followTransform, int
 {
 }
 
-WeaponSword::~WeaponSword(void) {}
-
 void WeaponSword::InitLoad(void)
 {
 	transform_.SetModel(resMng_.Load(MODEL_WEAPON_SWORD_NAME).handleId_);

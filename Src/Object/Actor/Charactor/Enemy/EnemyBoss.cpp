@@ -1,13 +1,11 @@
 ﻿#include "../../../../Libs/ImGui/imgui.h"
 #include "../../../../Manager/Common/EditorManager.h"
-#include "../../../../Manager/Common/InputManager.h"
 #include "../../../../Manager/Common/ResourceManager.h"
 #include "../../../../Manager/Common/SceneManager.h"
-#include "../../../../Manager/Common/SoundManager.h"
 #include "../../../../Manager/Game/EnemyStateManager.h"
 #include "../../../../Manager/Game/WeaponManager.h"
-#include "../../../../Utility/AsoUtility.h"
-#include "../../../Camera.h"
+#include "../../../../Utility/CommonUtility.h"
+#include "../../../../Utility/Utility3D.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"
 #include "../../Weapon/WeaponBase.h"
@@ -35,10 +33,6 @@ EnemyBoss::EnemyBoss(void)
 	, states_(nullptr)
 	, blackBoard_()
 	, targetState_(nullptr)
-{
-}
-
-EnemyBoss::~EnemyBoss(void)
 {
 }
 
@@ -73,10 +67,10 @@ void EnemyBoss::InitTransform(void)
 {
 	const auto& trans = data_.GetTransform();
 	transform_.pos = trans.position;
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
+	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans.rotation.y), AsoUtility::AXIS_Y);
+		CommonUtility::Deg2Rad(trans.rotation.y), Utility3D::AXIS_Y);
 	transform_.Update();
 }
 
@@ -167,9 +161,9 @@ void EnemyBoss::ApplyJson(void)
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
+	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans.rotation.y), AsoUtility::AXIS_Y);
+		CommonUtility::Deg2Rad(trans.rotation.y), Utility3D::AXIS_Y);
 	transform_.Update();
 
 	// コライダー反映
@@ -246,8 +240,8 @@ void EnemyBoss::UpdateProcess(void)
 	states_->Update();
 
 	// 移動量減少
-	movePow_ = AsoUtility::Lerp(
-		movePow_, AsoUtility::VECTOR_ZERO
+	movePow_ = Utility3D::Lerp(
+		movePow_, Utility3D::VECTOR_ZERO
 		, data_.GetMovement().movePowDecrease);
 }
 
@@ -308,15 +302,15 @@ void EnemyBoss::SetBlackboard(void)
 	if (targetPos_ != nullptr)
 	{
 		blackBoard_.distance = static_cast<float>(
-			AsoUtility::Distance(*targetPos_, transform_.pos));
+			Utility3D::Distance(*targetPos_, transform_.pos));
 		blackBoard_.angleToPlayer = static_cast<float>(
-			AsoUtility::GetAconf(*targetPos_, transform_.pos, transform_.GetForward()));
+			Utility3D::AngleDeg(*targetPos_, transform_.pos, transform_.GetForward()));
 	}
 
 	// 残りHP割合を更新
 	float maxHp = data_.GetStatus().maxHp;
 	blackBoard_.hpRate = (maxHp > 0.0f) 
-		? AsoUtility::Clamp(hp_ / maxHp, 0.0f, 1.0f) : 0.0f;
+		? CommonUtility::Clamp(hp_ / maxHp, 0.0f, 1.0f) : 0.0f;
 
 	// 現在の状態ID・経過時間・行動完了フラグを更新
 	if (states_ != nullptr)
@@ -358,5 +352,5 @@ void EnemyBoss::SetTargetDir(void)
 	// 追尾対象の方向を設定
 	VECTOR dir = VSub(*targetPos_, transform_.pos);
 	dir.y = 0.0f;
-	moveDir_ = AsoUtility::VNormalize(dir);
+	moveDir_ = Utility3D::VNormalize(dir);
 }

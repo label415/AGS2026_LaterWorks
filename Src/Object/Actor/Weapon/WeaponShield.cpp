@@ -11,8 +11,6 @@ WeaponShield::WeaponShield(WEAPON_TYPE type, const Transform& followTransform, i
 {
 }
 
-WeaponShield::~WeaponShield(void) {}
-
 void WeaponShield::InitLoad(void)
 {
 	transform_.SetModel(resMng_.Load(MODEL_WEAPON_SHIELD_NAME).handleId_);

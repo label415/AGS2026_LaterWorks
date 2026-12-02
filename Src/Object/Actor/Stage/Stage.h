@@ -1,7 +1,6 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "../../Common/Transform.h"
 #include "../ActorBase.h"
 
 class ColliderModel;
@@ -9,54 +8,54 @@ class ColliderModel;
 class Stage :public ActorBase
 {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Stage(void){}
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~Stage(void){}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Stage(void) override = default;
 
-	// XV
+	// æ›´æ–°
 	void Update(void)override;
 
-	//•`‰æˆ—
+	//æç”»å‡¦ç†
 	void Draw(void)override;
 protected:
-	// ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	void InitLoad(void)override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
 	void InitTransform(void)override;
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
 	void InitCollider(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
 	void InitAnimation(void)override{}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
 	void InitPost(void)override{}
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
 	void UpdateHitCollider(void)override{}
 private:
-	// ƒXƒe[ƒWƒ‚ƒfƒ‹À•W
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«åº§æ¨™
 	static constexpr VECTOR STAGE_POS = { 0.0f, -100.0f, 0.0f };
-	// ƒXƒe[ƒWƒ‚ƒfƒ‹‘å‚«‚³
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«å¤§ãã•
 	static constexpr VECTOR STAGE_SCALE = { 1.0f, 1.0f, 1.0f };
 
-	// œŠOƒtƒŒ[ƒ€–¼Ì
+	// é™¤å¤–ãƒ•ãƒ¬ãƒ¼ãƒ åç§°
 	const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground", };
 
-	// ‘ÎÛƒtƒŒ[ƒ€
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ 
 	const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Ground", L"Rocka" };
 
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ì•s“§–¾“x—¦
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ä¸é€æ˜åº¦ç‡
 	std::vector<int> frameOpacityRate_;
 
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ì•s“§–¾“x—¦‚ğİ’è
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ä¸é€æ˜åº¦ç‡ã‚’è¨­å®š
 	void RateFrameIds(const std::wstring& name);
 
-	// ‘ÎÛƒtƒŒ[ƒ€‚©‚Ç‚¤‚©‚ğ”»’è
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 	bool IsRateFrame(int frameIdx) const;
 };
 

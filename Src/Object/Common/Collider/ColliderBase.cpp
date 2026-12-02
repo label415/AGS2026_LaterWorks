@@ -12,9 +12,6 @@ ColliderBase::ColliderBase(
 	follow_(follow), isCollier_(true), isAction_(false)
 {
 }
-ColliderBase::~ColliderBase(void)
-{
-}
 void ColliderBase::Draw(void)
 {
 	int color = COLOR_INVALID;
@@ -41,8 +38,13 @@ void ColliderBase::ClearHitCollider(void)
 
 VECTOR ColliderBase::GetRotPos(const VECTOR& localPos) const
 {
-	// �Ǐ]����̉�]�ɍ��킹�Ďw�胍�[�J�����W����]���A
-		// ����W�ɉ����邱�ƂŃ��[���h���W�֕ϊ�
+	if (follow_ == nullptr)
+	{
+		return localPos;
+	}
+
+	// 追従相手の回転に合わせて指定ローカル座標を回転し、
+	// 基準座標に加えることでワールド座標へ変換
 	VECTOR localRotPos = follow_->quaRot.PosAxis(localPos);
 	return VAdd(follow_->pos, localRotPos);
 }

@@ -1,8 +1,6 @@
-﻿#include "../../../../../Manager/Common/InputManager.h"
-#include "../../../../../Manager/Common/ResourceManager.h"
-#include "../../../../../Manager/Common/SceneManager.h"
-#include "../../../../../Manager/Common/SoundManager.h"
-#include "../../../../../Utility/AsoUtility.h"
+﻿#include "../../../../../Manager/Common/SoundManager.h"
+#include "../../../../../Utility/CommonUtility.h"
+#include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"
 #include "PlayerEvasionState.h"
 
@@ -20,7 +18,7 @@ void PlayerEvasionState::StartState(Player& player)
 	lastQrot_ = player.transform_.quaRotLocal;
 	player.transform_.quaRotLocal =
 		Quaternion::Mult(player.transform_.quaRotLocal, Quaternion::AngleAxis(
-			AsoUtility::Deg2RadF(data.GetMovement().avoidanceAngleAxisY), AsoUtility::AXIS_Y));
+			CommonUtility::Deg2Rad(data.GetMovement().avoidanceAngleAxisY), Utility3D::AXIS_Y));
 
 	// 無敵状態にする
 	player.invincibleTimer_ = data.GetStatus().invincibleTime;

@@ -1,8 +1,7 @@
 ﻿#pragma once
+#include "../../../Manager/Game/WeaponManager.h"
 #include "../../Common/AnimationController.h"
 #include "../ActorBase.h"
-
-class WeaponManager;
 
 class CharactorBase : public ActorBase
 {
@@ -12,7 +11,7 @@ public:
     CharactorBase(void);
 
     // デストラクタ
-    ~CharactorBase(void)override = default;
+    ~CharactorBase(void) override = default;
 
     // 更新
     virtual void Update(void) override;

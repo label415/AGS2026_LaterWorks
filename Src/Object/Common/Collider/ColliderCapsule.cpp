@@ -1,7 +1,6 @@
 #include <DxLib.h>
-#include "../../../Utility/AsoUtility.h"
+#include "../../../Utility/Utility3D.h"
 #include "../../Common/Transform.h"
-#include "ColliderModel.h"
 #include "ColliderCapsule.h"
 
 ColliderCapsule::ColliderCapsule(
@@ -14,7 +13,7 @@ ColliderCapsule::ColliderCapsule(
 	:
 	ColliderBase(SHAPE::CAPSULE, tag, targetTags, follow, patrTag),
 	data_{ localPosTop, localPosDown, radius },
-	center_(AsoUtility::VECTOR_ZERO)
+	center_(Utility3D::VECTOR_ZERO)
 {
 }
 
@@ -27,11 +26,9 @@ ColliderCapsule::ColliderCapsule(
 	:
 	ColliderBase(SHAPE::CAPSULE, tag, targetTags, follow, patrTag),
 	data_(data),
-	center_(AsoUtility::VECTOR_ZERO)
+	center_(Utility3D::VECTOR_ZERO)
 {
 }
-
-ColliderCapsule::~ColliderCapsule(void) {}
 
 void ColliderCapsule::SetData(const Data& data)
 {
@@ -90,7 +87,7 @@ float ColliderCapsule::GetHeight(void) const
 
 VECTOR& ColliderCapsule::GetCenter(void)
 {
-	// ã‰º‚ÌÀ•W‚©‚ç’†SÀ•W‚ğŒvZ
+	// ä¸Šä¸‹ã®åº§æ¨™ã‹ã‚‰ä¸­å¿ƒåº§æ¨™ã‚’è¨ˆç®—
 	VECTOR top = GetPosTop();
 	VECTOR down = GetPosDown();
 	VECTOR diff = VSub(top, down);
@@ -100,42 +97,47 @@ VECTOR& ColliderCapsule::GetCenter(void)
 
 void ColliderCapsule::DrawDebug(int color)
 {
-	// ã‚Ì‹…‘Ì
+	// ä¸Šã®çƒä½“
 	VECTOR pos1 = GetPosTop();
 	DrawSphere3D(pos1, data_.radius, 5, color, color, false);
 
-	// ‰º‚Ì‹…‘Ì
+	// ä¸‹ã®çƒä½“
 	VECTOR pos2 = GetPosDown();
 	DrawSphere3D(pos2, data_.radius, 5, color, color, false);
 
-	// ‹…‘Ì‚ğŒq‚®ü
+	// ã‚«ãƒ—ã‚»ãƒ«ã®ä¸­å¿ƒ
+	DrawSphere3D(GetCenter(), 5.0f, 10, color, color, true);
+
+	if (follow_ == nullptr)
+	{
+		return;
+	}
+
+	// çƒä½“ã‚’ç¹‹ãç·š
 	VECTOR dir;
 	VECTOR s;
 	VECTOR e;
-	// ‹…‘Ì‚ğŒq‚®ü(X+)
+	// çƒä½“ã‚’ç¹‹ãç·š(X+)
 	dir = follow_->GetRight();
 	s = VAdd(pos1, VScale(dir, data_.radius));
 	e = VAdd(pos2, VScale(dir, data_.radius));
 	DrawLine3D(s, e, color);
 
-	// ‹…‘Ì‚ğŒq‚®ü(X-)
+	// çƒä½“ã‚’ç¹‹ãç·š(X-)
 	dir = follow_->GetLeft();
 	s = VAdd(pos1, VScale(dir, data_.radius));
 	e = VAdd(pos2, VScale(dir, data_.radius));
 	DrawLine3D(s, e, color);
 
-	// ‹…‘Ì‚ğŒq‚®ü(Z+)
+	// çƒä½“ã‚’ç¹‹ãç·š(Z+)
 	dir = follow_->GetForward();
 	s = VAdd(pos1, VScale(dir, data_.radius));
 	e = VAdd(pos2, VScale(dir, data_.radius));
 	DrawLine3D(s, e, color);
 
-	// ‹…‘Ì‚ğŒq‚®ü(Z-)
+	// çƒä½“ã‚’ç¹‹ãç·š(Z-)
 	dir = follow_->GetBack();
 	s = VAdd(pos1, VScale(dir, data_.radius));
 	e = VAdd(pos2, VScale(dir, data_.radius));
 	DrawLine3D(s, e, color);
-
-	// ƒJƒvƒZƒ‹‚Ì’†S
-	DrawSphere3D(GetCenter(), 5.0f, 10, color, color, true);
 }

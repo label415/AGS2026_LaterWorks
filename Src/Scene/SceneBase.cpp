@@ -11,6 +11,3 @@ SceneBase::SceneBase(void)
 {
 }
 
-SceneBase::~SceneBase(void)
-{
-}

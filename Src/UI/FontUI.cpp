@@ -1,47 +1,21 @@
 ﻿#include <algorithm>
 #include <DxLib.h>
-#include "../Utility/AsoUtility.h"
+#include "../Manager/Common/ResourceManager.h"
+#include "../Utility/CommonUtility.h"
+#include "../Utility/Utility2D.h"
 #include "FontUI.h"
-
-FontUI::FontUI(
-	const std::wstring& text,
-	Vector2F pos,
-	int fontSize,
-	int fontThickness,
-	int color,
-	ALIGN align,
-	ResourceManager::SRC fontSrc,
-	int alpha)
-	: UIBase(-1, pos, { static_cast<float>(fontSize), static_cast<float>(fontThickness) })
-	, text_(text)
-	, color_(color)
-	, align_(align)
-	, alpha_(std::clamp(alpha, 0, MAX_ALPHA))
-	, useResourceFont_(true)
-	, fontSrc_(fontSrc)
-	, fontSize_(fontSize)
-	, fontThickness_(fontThickness)
-	, textGetter_(nullptr)
-{
-	img_ = ResourceManager::GetInstance().LoadFont(fontSrc_, fontSize_, fontThickness_);
-}
 
 FontUI::FontUI(
 	int fontHandle,
 	const std::wstring& text,
-	Vector2F pos,
-	int color,
-	ALIGN align,
-	int alpha)
-	: UIBase(fontHandle, pos, AsoUtility::VECTOR2F_ZERO)
+	Vector2F pos, int color,
+	ALIGN align, int alpha)
+	: UIBase(fontHandle, pos, Utility2D::VECTOR2F_ZERO)
 	, text_(text)
 	, color_(color)
 	, align_(align)
 	, alpha_(std::clamp(alpha, 0, MAX_ALPHA))
 	, useResourceFont_(false)
-	, fontSrc_(ResourceManager::SRC::FONT)
-	, fontSize_(0)
-	, fontThickness_(0)
 	, textGetter_(nullptr)
 {
 }
@@ -63,20 +37,14 @@ void FontUI::Draw(void)
 		return;
 	}
 
-	int fontHandle = ResolveFontHandle();
-	if (fontHandle < 0)
-	{
-		return;
-	}
-
 	// 揃え位置に応じたX座標補正
 	Vector2F drawPos = pos_;
 	if (align_ != ALIGN::LEFT)
 	{
-		int strW = GetDrawStringWidthToHandle(text_.c_str(), -1, fontHandle);
+		int strW = GetDrawStringWidthToHandle(text_.c_str(), -1, handle_);
 		if (align_ == ALIGN::CENTER)
 		{
-			drawPos.x -= static_cast<float>(strW) * AsoUtility::HALF;
+			drawPos.x -= static_cast<float>(strW) * CommonUtility::HALF;
 		}
 		else if (align_ == ALIGN::RIGHT)
 		{
@@ -97,7 +65,7 @@ void FontUI::Draw(void)
 		drawPos.y,
 		text_.c_str(),
 		color_,
-		fontHandle);
+		handle_);
 
 	// ブレンド設定を元に戻す
 	if (useAlpha)
@@ -108,7 +76,8 @@ void FontUI::Draw(void)
 
 void FontUI::Release(void)
 {
-	img_ = -1;
+	handle_ = -1;
+	useResourceFont_ = false;
 	textGetter_ = nullptr;
 	UIBase::Release();
 }
@@ -125,16 +94,4 @@ void FontUI::BindText(std::function<std::wstring(void)> textGetter)
 void FontUI::SetAlpha(int alpha)
 {
 	alpha_ = std::clamp(alpha, 0, MAX_ALPHA);
-}
-
-int FontUI::ResolveFontHandle(void)
-{
-	if (!useResourceFont_)
-	{
-		return img_;
-	}
-
-	// シーン切替でResourceManager::Reset()が呼ばれても再取得できるよう更新する
-	img_ = ResourceManager::GetInstance().LoadFont(fontSrc_, fontSize_, fontThickness_);
-	return img_;
 }

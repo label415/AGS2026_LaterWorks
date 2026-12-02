@@ -10,7 +10,7 @@ public:
 	ResourceModel(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceModel(void)override = default;
+	~ResourceModel(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

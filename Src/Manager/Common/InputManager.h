@@ -177,7 +177,7 @@ private:
 	// コントローラ情報
 	DINPUT_JOYSTATE joyDInState_;
 
-	// コントローラ情報(XBOX)
+	// コントローラ情報
 	XINPUT_STATE joyXInState_;
 
 	// キー情報
@@ -196,7 +196,7 @@ private:
 	float mouseWheelRotVolF_;
 	// マウスボタンの入力状態
 	int mouseInput_;
-	// マウスの有効フラグ（true: UIポインタ / false: 中央固定カメラ回転）
+	// マウスの有効フラグ
 	bool isMouseFlag_;
 	// マウスカーソル表示フラグ
 	bool isMouseDisp_;
@@ -239,7 +239,7 @@ private:
 	InputManager(const InputManager& instance) = delete;
 
 	// デストラクタもprivateにして外部破棄を防止
-	~InputManager(void)override = default;
+	~InputManager(void) override = default;
 
 	// 配列の中からキー情報を取得する
 	const InputManager::Info& Find(int key) const;

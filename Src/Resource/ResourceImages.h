@@ -10,7 +10,7 @@ public:
 	ResourceImages(const std::wstring& path, const Vector2& num, const Vector2& size);
 
 	// デストラクタ
-	~ResourceImages(void)override = default;
+	~ResourceImages(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

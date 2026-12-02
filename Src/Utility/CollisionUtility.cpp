@@ -3,7 +3,8 @@
 #include "../Object/Common/Collider/ColliderModel.h"
 #include "../Object/Common/Collider/ColliderSphere.h"
 #include "../Object/Common/Transform.h"
-#include "AsoUtility.h"
+#include "CommonUtility.h"
+#include "Utility3D.h"
 #include "CollisionUtility.h"
 
 bool CollisionUtility::IsHit(
@@ -168,14 +169,14 @@ VECTOR CollisionUtility::CalcPushCapsuleCapsule(
 	float totalRadius = a.GetRadius() + b.GetRadius();
 
 	// 接触していない場合
-	if (distance >= totalRadius)return AsoUtility::VECTOR_ZERO;
+	if (distance >= totalRadius)return Utility3D::VECTOR_ZERO;
 
 	// 距離がほぼ0の場合
-	if (distance < AsoUtility::EPSILON)
+	if (distance < CommonUtility::EPSILON)
 	{
 		// デフォルト方向を右向きにして、距離を最小値に設定
-		vBA = AsoUtility::DIR_R;
-		distance = AsoUtility::EPSILON;
+		vBA = Utility3D::DIR_R;
+		distance = CommonUtility::EPSILON;
 	}
 
 	// 押し出し量を計算
@@ -299,7 +300,7 @@ bool CollisionUtility::TryGetNearestHitPolyLineModel(
 		isCollision = true;
 
 		// startPosから衝突点までの距離を計算
-		double dist = AsoUtility::Distance(startPos, poly.HitPosition);
+		double dist = Utility3D::Distance(startPos, poly.HitPosition);
 		
 		// startPosに最も近い衝突点を保持
 		if (minDist > dist)
@@ -428,7 +429,7 @@ VECTOR CollisionUtility::CalcPushUpLineModel(
 		{
 			// 衝突物より、下側にいる場合のみ、位置を修正する
 			PushUpPos =
-				VAdd(hit.HitPosition, VScale(AsoUtility::DIR_U, pushDistance));
+				VAdd(hit.HitPosition, VScale(Utility3D::DIR_U, pushDistance));
 		}
 	}
 
@@ -487,7 +488,7 @@ VECTOR CollisionUtility::GetNearestPointOnSegment(
 	float lenSquare = static_cast<float>(VSquareSize(segmentVec));
 	
 	// 線分の長さがほぼ0の場合
-	if (lenSquare < AsoUtility::EPSILON)
+	if (lenSquare < CommonUtility::EPSILON)
 	{
 		// 始点をそのまま返す
 		return startPos;

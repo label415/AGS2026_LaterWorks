@@ -7,7 +7,7 @@ public:
 	ShadowMap(int x, int y);
 
 	// デストラクタ
-	~ShadowMap(void);
+	~ShadowMap(void) = default;
 
 	// シャドウマップの光源を設定
 	void AddShadowMapLight(VECTOR lightPos);

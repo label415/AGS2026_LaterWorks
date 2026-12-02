@@ -9,13 +9,11 @@
 ActorBase::ActorBase(void)
 	: resMng_(ResourceManager::GetInstance())
 	, scnMng_(SceneManager::GetInstance())
+	, effMng_(EffectManager::GetInstance())
+	, sngMng_(SoundManager::GetInstance())
 	, transform_(Transform())
 	, isAlive_(true)
 {}
-
-ActorBase::~ActorBase(void)
-{
-}
 
 void ActorBase::Load(void)
 {

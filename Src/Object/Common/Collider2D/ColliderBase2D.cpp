@@ -8,8 +8,6 @@ ColliderBase2D::ColliderBase2D(SHAPE shape, TAG tag)
 {
 }
 
-ColliderBase2D::~ColliderBase2D(void){}
-
 void ColliderBase2D::Draw(void)
 {
 	// デバッグ用の色を決定

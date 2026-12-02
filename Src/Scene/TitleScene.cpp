@@ -1,9 +1,9 @@
 ﻿#include <DxLib.h>
+#include "../Application.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Manager/Common/SoundManager.h"
-#include "../Utility/AsoUtility.h"
 #include "TitleScene.h"
 
 // リソース名
@@ -20,11 +20,10 @@ namespace
 TitleScene::TitleScene(void)
 	:
 	selectIndex_(0),
-	isHovered(true)
+	isHovered(true),
+	isStickInput_(false)
 {
 }
-
-TitleScene::~TitleScene(void) {}
 
 void TitleScene::Load(void)
 {
@@ -112,10 +111,6 @@ void TitleScene::Update(void)
 			Application::GetInstance().SetIsEnd();
 		}
 	}
-}
-
-void TitleScene::UpdateGui(void)
-{
 }
 
 void TitleScene::Draw(void)

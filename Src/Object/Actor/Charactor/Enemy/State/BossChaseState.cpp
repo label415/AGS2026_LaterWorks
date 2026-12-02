@@ -1,6 +1,6 @@
 #include <DxLib.h>
 #include <math.h>
-#include "../../../../../Utility/AsoUtility.h"
+#include "../../../../../Utility/Utility3D.h"
 #include "../EnemyBoss.h"
 #include "BossChaseState.h"
 
@@ -37,10 +37,10 @@ void BossChaseState::StartState(EnemyBoss& boss)
 	prevAnimStep_ = 0.0f;
 
 	// 移動慣性を止め、現在の水平正面方向を維持する
-	boss.movePow_ = AsoUtility::VECTOR_ZERO;
+	boss.movePow_ = Utility3D::VECTOR_ZERO;
 	VECTOR forward = boss.transform_.GetForward();
 	forward.y = 0.0f;
-	boss.moveDir_ = AsoUtility::VNormalize(forward);
+	boss.moveDir_ = Utility3D::VNormalize(forward);
 }
 
 void BossChaseState::Update(EnemyBoss& boss)
@@ -108,14 +108,14 @@ void BossChaseState::UpdatePost(EnemyBoss& boss)
 
 	// ボーンの実際の回転差分をボスの回転情報(quaRot)へ反映する
 	Quaternion stepRot = Quaternion::AngleAxis(
-		static_cast<double>(deltaYaw), AsoUtility::AXIS_Y);
+		static_cast<double>(deltaYaw), Utility3D::AXIS_Y);
 	boss.transform_.quaRot = Quaternion::Mult(boss.transform_.quaRot, stepRot);
 	boss.transform_.quaRot.Normalize();
 
 	// DelayRotateによる戻り回転を防ぎ、水平の正面方向を同期してモデル行列を更新する
 	VECTOR forward = boss.transform_.GetForward();
 	forward.y = 0.0f;
-	boss.moveDir_ = AsoUtility::VNormalize(forward);
+	boss.moveDir_ = Utility3D::VNormalize(forward);
 	boss.transform_.Update();
 
 	// ボーン側に残っているアニメーションのY軸回転分を打ち消して二重回転を防ぐ
@@ -136,7 +136,7 @@ void BossChaseState::EndState(EnemyBoss& boss)
 
 void BossChaseState::PlayTurnAnimation(EnemyBoss& boss)
 {
-	auto cross = AsoUtility::GetCross(
+	auto cross = Utility3D::Cross(
 		*boss.targetPos_, boss.transform_.pos, boss.transform_.GetForward());
 
 	int nextAnimType = (cross.y >= 0.0f)
@@ -162,11 +162,11 @@ float BossChaseState::GetHipsAnimYaw(EnemyBoss& boss) const
 	MATRIX matHipsWorld = MV1GetFrameLocalWorldMatrix(modelId, hipsFrameNo_);
 
 	// Hipsのローカル前方(+Z)をワールド空間へ変換（回転+スケールのみ）
-	VECTOR dirWorld = VTransformSR(AsoUtility::DIR_F, matHipsWorld);
+	VECTOR dirWorld = VTransformSR(Utility3D::DIR_F, matHipsWorld);
 	dirWorld.y = 0.0f;
 	if (VSize(dirWorld) < 1e-4f)
 	{
-		dirWorld = VTransformSR(AsoUtility::DIR_R, matHipsWorld);
+		dirWorld = VTransformSR(Utility3D::DIR_R, matHipsWorld);
 		dirWorld.y = 0.0f;
 	}
 
@@ -200,7 +200,7 @@ void BossChaseState::CancelHipsAnimYaw(EnemyBoss& boss, float cancelYawRad) cons
 
 	// ワールドY軸まわりの逆回転(-cancelYawRad)をHipsローカル空間の回転へ変換
 	MATRIX matCancelWorldY = Quaternion::AngleAxis(
-		static_cast<double>(-cancelYawRad), AsoUtility::AXIS_Y).ToMatrix();
+		static_cast<double>(-cancelYawRad), Utility3D::AXIS_Y).ToMatrix();
 	MATRIX matCancelLocal = MMult(MMult(matParentRot, matCancelWorldY), matParentRotInv);
 
 	// Hips本来のローカル行列の回転成分に逆回転を合成（位置・スケールは維持）

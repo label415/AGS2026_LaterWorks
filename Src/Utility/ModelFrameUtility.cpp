@@ -1,6 +1,6 @@
 #include "../Object/Common/Transform.h"
-#include "AsoUtility.h"
 #include "MatrixUtility.h"
+#include "Utility3D.h"
 #include "ModelFrameUtility.h"
 
 void ModelFrameUtility::GetFrameWorldMatrix(
@@ -34,7 +34,7 @@ void ModelFrameUtility::SetFrameWorldMatrix(
 	VECTOR parentScl = MGetSize(parentWorldMat);
 	if (parentScl.x == 0.0f || parentScl.y == 0.0f || parentScl.z == 0.0f)
 	{
-		parentScl = AsoUtility::VECTOR_ONE;
+		parentScl = Utility3D::VECTOR_ONE;
 
 	}
 	MATRIX parentRotMat = MGetRotElem(parentWorldMat);

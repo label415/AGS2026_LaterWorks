@@ -1,5 +1,4 @@
 ﻿#pragma once  
-#include "../Application.h"
 #include "../Object/Common/Collider2D/ColliderBox2D.h"
 #include "SceneBase.h"
 
@@ -21,7 +20,7 @@ public:
 	TitleScene(void);
 
 	// デストラクタ  
-	~TitleScene(void) override;
+	~TitleScene(void) override = default;
 
 	// 読み込み  
 	void Load(void)override;
@@ -31,9 +30,6 @@ public:
 
 	// 更新  
 	void Update(void) override;
-
-	// GUI更新
-	void UpdateGui(void) override;
 
 	// 描画  
 	void Draw(void) override;

@@ -1,6 +1,5 @@
 ﻿#pragma once
 #include <DxLib.h>
-#include <memory>
 #include <vector>
 
 class ColliderSphere;

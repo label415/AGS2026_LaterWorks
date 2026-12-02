@@ -13,7 +13,7 @@ public:
 	ResourceJson(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceJson(void)override = default;
+	~ResourceJson(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

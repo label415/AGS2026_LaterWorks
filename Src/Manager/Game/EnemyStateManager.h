@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <functional>
 #include <map>
 #include <memory>
 #include "../../Object/Actor/Charactor/StateBase.h"
@@ -14,7 +13,7 @@ public:
 	EnemyStateManager(EnemyBoss& enemyBoss);
 
 	// デストラクタ
-	~EnemyStateManager(void);
+	~EnemyStateManager(void) = default;
 
 	// 登録
 	void AddState(int stateId, std::unique_ptr<StateBase<EnemyBoss>> state);

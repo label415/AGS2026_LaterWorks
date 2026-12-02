@@ -1,6 +1,7 @@
 ﻿#include "../../../Manager/Common/ResourceManager.h"
-#include "../../../Utility/AsoUtility.h"
+#include "../../../Utility/CommonUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
+#include "../../../Utility/Utility3D.h"
 #include "../../Common/Collider/ColliderCapsule.h"
 #include "../../Common/Transform.h"
 #include "WeaponBase.h"
@@ -14,13 +15,11 @@ WeaponBase::WeaponBase(WEAPON_TYPE type, const Transform& followTransform, int f
 	: weapontype_(type)
 	, followTransform_(followTransform)
 	, followFrameId_(followFrameId)
-	, localPos_(AsoUtility::VECTOR_ZERO)
-	, localRot_(AsoUtility::VECTOR_ZERO)
+	, localPos_(Utility3D::VECTOR_ZERO)
+	, localRot_(Utility3D::VECTOR_ZERO)
 {
 	isAlive_ = false;
 }
-
-WeaponBase::~WeaponBase(void) {}
 
 Json& WeaponBase::GetData(void) const
 {
@@ -39,16 +38,16 @@ Json& WeaponBase::GetData(void) const
 void WeaponBase::InitTransform(void)
 {
 	const auto& trans = GetData()["transform"];
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans["scale"].get<float>());
+	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans["scale"].get<float>());
 	transform_.quaRot = Quaternion();
 	transform_.quaRotLocal = Quaternion();
-	transform_.pos = AsoUtility::VECTOR_ZERO;
+	transform_.pos = Utility3D::VECTOR_ZERO;
 	localPos_ = trans["localPos"];
 	VECTOR rotDeg = trans["localRot"];
 	localRot_ = {
-		AsoUtility::Deg2RadF(rotDeg.x),
-		AsoUtility::Deg2RadF(rotDeg.y),
-		AsoUtility::Deg2RadF(rotDeg.z)
+		CommonUtility::Deg2Rad(rotDeg.x),
+		CommonUtility::Deg2Rad(rotDeg.y),
+		CommonUtility::Deg2Rad(rotDeg.z)
 	};
 }
 

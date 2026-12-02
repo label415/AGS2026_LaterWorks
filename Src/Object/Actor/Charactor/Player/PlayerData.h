@@ -120,7 +120,7 @@ public:
 	PlayerData(void);
 
 	// デストラクタ
-	~PlayerData(void);
+	~PlayerData(void) = default;
 
 	// JSONからデータを読み込んで格納する
 	void LoadFromJson(const Json& json);

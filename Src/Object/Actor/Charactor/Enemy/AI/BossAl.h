@@ -22,7 +22,7 @@ public:
 	BossAl(void);
 
 	// デストラクタ
-	~BossAl(void);
+	~BossAl(void) = default;
 
 	// ボスの全遷移条件ルールを登録・初期化する
 	void Init(void);

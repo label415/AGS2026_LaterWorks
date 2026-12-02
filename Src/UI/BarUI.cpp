@@ -2,7 +2,7 @@
 #include <cmath>
 #include <DxLib.h>
 #include "../Manager/Common/SceneManager.h"
-#include "../Utility/AsoUtility.h"
+#include "../Utility/CommonUtility.h"
 #include "BarUI.h"
 
 BarUI::BarUI(
@@ -20,13 +20,13 @@ BarUI::BarUI(
 
 void BarUI::Update(void)
 {
-	// ƒ‚ƒfƒ‹‚ªƒoƒCƒ“ƒh‚³‚ê‚Ä‚¢‚ê‚ÎÅV‚ÌŠ„‡‚ğæ“¾‚µ‚Ä–Ú•WŠ„‡‚ğXV
+	// ãƒ¢ãƒ‡ãƒ«ãŒãƒã‚¤ãƒ³ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æœ€æ–°ã®å‰²åˆã‚’å–å¾—ã—ã¦ç›®æ¨™å‰²åˆã‚’æ›´æ–°
 	if (rateGetter_)
 	{
 		SetRate(rateGetter_());
 	}
 
-	// •\¦Š„‡‚ğ–Ú•WŠ„‡‚ÖŠŠ‚ç‚©‚É•âŠÔ‚³‚¹‚é
+	// è¡¨ç¤ºå‰²åˆã‚’ç›®æ¨™å‰²åˆã¸æ»‘ã‚‰ã‹ã«è£œé–“ã•ã›ã‚‹
 	float diff = targetRate_ - displayRate_;
 	if (std::fabsf(diff) <= SNAP_EPSILON)
 	{
@@ -35,15 +35,15 @@ void BarUI::Update(void)
 	}
 
 	float t = (std::min)(1.0f, INTERP_SPEED * SceneManager::GetInstance().GetDeltaTime());
-	displayRate_ = AsoUtility::Lerp(displayRate_, targetRate_, t);
+	displayRate_ = CommonUtility::Lerp(displayRate_, targetRate_, t);
 }
 
 void BarUI::Draw(void)
 {
-	// ”ñ•\¦‚Í•`‰æ‚µ‚È‚¢
+	// éè¡¨ç¤ºæ™‚ã¯æç”»ã—ãªã„
 	if (!active_)return;
 
-	// ”wŒi˜g‚Ì•`‰æ
+	// èƒŒæ™¯æ ã®æç”»
 	if (frameImg_ >= 0)
 	{
 		DrawRotaGraphF(
@@ -52,9 +52,12 @@ void BarUI::Draw(void)
 			frameImg_, true);
 	}
 
-	// ƒo[‰æ‘œ‚ÌŒ³ƒTƒCƒY‚ğæ“¾
+	// ãƒãƒ¼ç”»åƒãŒæœªè¨­å®šæ™‚ã¯æœ¬ä½“ã‚’æç”»ã—ãªã„
+	if (handle_ < 0)return;
+
+	// ãƒãƒ¼ç”»åƒã®å…ƒã‚µã‚¤ã‚ºã‚’å–å¾—
 	Vector2 srcSize;
-	GetGraphSize(img_, &srcSize.x, &srcSize.y);
+	GetGraphSize(handle_, &srcSize.x, &srcSize.y);
 	Vector2F imgSize = srcSize;
 
 	float realHalfWidth = imgSize.x / size_.x;
@@ -65,20 +68,20 @@ void BarUI::Draw(void)
 	float bottom = pos_.y + realHalfHeight;
 
 	int srcWidth = static_cast<int>(imgSize.x * displayRate_);
-	float currentBarRight = left + (realHalfWidth * AsoUtility::DOUBLE * displayRate_);
+	float currentBarRight = left + (realHalfWidth * CommonUtility::DOUBLE * displayRate_);
 
-	// •\¦Š„‡‚É‰‚¶‚½ƒo[–{‘Ì‚ÌLk•`‰æ
+	// è¡¨ç¤ºå‰²åˆã«å¿œã˜ãŸãƒãƒ¼æœ¬ä½“ã®ä¼¸ç¸®æç”»
 	DrawRectExtendGraphF(
 		left, top,
 		currentBarRight, bottom,
 		0, 0,
 		srcWidth, srcSize.y,
-		img_, true);
+		handle_, true);
 }
 
 void BarUI::BindRate(std::function<float(void)> rateGetter)
 {
-	// ƒ‚ƒfƒ‹‘¤‚ÌŠ„‡æ“¾ŠÖ”‚ğ“o˜^‚µA‰‰ñ•\¦Š„‡‚ğ‘¦“¯Šú‚·‚é
+	// ãƒ¢ãƒ‡ãƒ«å´ã®å‰²åˆå–å¾—é–¢æ•°ã‚’ç™»éŒ²ã—ã€åˆå›è¡¨ç¤ºå‰²åˆã‚’å³æ™‚åŒæœŸã™ã‚‹
 	rateGetter_ = std::move(rateGetter);
 	if (rateGetter_)
 	{
@@ -89,6 +92,6 @@ void BarUI::BindRate(std::function<float(void)> rateGetter)
 
 void BarUI::SetRate(float rate)
 {
-	// –Ú•WŠ„‡‚ğ”ÍˆÍ‚Éû‚ß‚Äİ’è‚·‚é
+	// ç›®æ¨™å‰²åˆã‚’ç¯„å›²ã«åã‚ã¦è¨­å®šã™ã‚‹
 	targetRate_ = std::clamp(rate, 0.0f, 1.0f);
 }

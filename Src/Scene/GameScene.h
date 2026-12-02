@@ -1,19 +1,19 @@
 ﻿#pragma once
 #include <memory>
+#include "../Common/ShadowMap.h"
+#include "../Manager/Game/CollisionManager.h"
+#include "../Manager/Game/UiManager.h"
+#include "../Object/Actor/Stage/SkyDome.h"
+#include "../Object/Actor/Stage/Stage.h"
 #include "SceneBase.h"
 
-class SkyDome;
-class Stage;
 class Player;
 class Camera;
 class EnemyManager;
 class EnemyBase;
 class ColliderCapsule;
-class ShadowMap;
 class ActorBase;
 class CharactorBase;
-class CollisionManager;
-class UIManager;
 
 class GameScene : public SceneBase
 {
@@ -23,7 +23,7 @@ public:
 	GameScene(void);
 
 	// デストラクタ
-	~GameScene(void) override;
+	~GameScene(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

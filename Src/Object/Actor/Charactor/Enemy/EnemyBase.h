@@ -1,6 +1,5 @@
 #pragma once
 #include <DxLib.h>
-#include <functional>
 #include "../CharactorBase.h"
 #include "EnemyData.h"
 
@@ -21,7 +20,7 @@ public:
     EnemyBase(void);
 
     // デストラクタ
-    virtual ~EnemyBase(void) override;
+    ~EnemyBase(void) override = default;
 
     // 描画
     virtual void Draw(void) override;

@@ -1,9 +1,5 @@
 ﻿#include "../../../../../Manager/Common/EffectManager.h"
-#include "../../../../../Manager/Common/InputManager.h"
-#include "../../../../../Manager/Common/ResourceManager.h"
-#include "../../../../../Manager/Common/SceneManager.h"
 #include "../../../../../Manager/Common/SoundManager.h"
-#include "../../../../../Utility/AsoUtility.h"
 #include "../Player.h"
 #include "PlayerDamageState.h"
 

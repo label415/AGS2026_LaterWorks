@@ -7,8 +7,6 @@
 #include "Manager/Common/ResourceManager.h"
 #include "Manager/Common/SceneManager.h"
 #include "Manager/Common/SoundManager.h"
-#include "Manager/Game/CollisionManager.h"
-#include "Manager/Game/UiManager.h"
 #include "Application.h"
 
 // ファイルパス
@@ -119,6 +117,7 @@ bool Application::Release(void)
 	EditorManager::GetInstance().Destroy();
 	SceneManager::GetInstance().Destroy();
 	SoundManager::GetInstance().Destroy();
+	EffectManager::GetInstance().EndEffekseer();
 	EffectManager::GetInstance().Destroy();
 	ResourceManager::GetInstance().Destroy();
 	ImGuiWrapper::GetInstance().Destroy();
@@ -133,8 +132,7 @@ bool Application::Release(void)
 }
 
 Application::Application(void)
-	:
-	isGameEnd_(false)
+	: isGameEnd_(false)
 {
 }
 

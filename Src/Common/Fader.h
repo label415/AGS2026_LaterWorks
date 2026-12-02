@@ -15,7 +15,7 @@ public:
 	Fader(void);
 
 	// デストラクタ
-	~Fader(void);
+	~Fader(void) = default;
 
 	// 状態の取得
 	STATE GetState(void) const { return state_; }

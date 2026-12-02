@@ -14,7 +14,7 @@ public:
 	ResourceFont(const std::wstring& path, const std::wstring& fontName = DEFAULT_FONT_NAME);
 
 	// デストラクタ
-	~ResourceFont(void)override = default;
+	~ResourceFont(void) override = default;
 
 	// フォントリソース読み込み
 	void Load(void)override;

@@ -7,16 +7,13 @@
 #include "../../../../Manager/Common/ResourceManager.h"
 #include "../../../../Manager/Common/SceneManager.h"
 #include "../../../../Manager/Common/SoundManager.h"
-#include "../../../../Manager/Game/UiManager.h"
 #include "../../../../Manager/Game/WeaponManager.h"
-#include "../../../../Utility/AsoUtility.h"
 #include "../../../../Utility/CollisionUtility.h"
-#include "../../../../Utility/MatrixUtility.h"
+#include "../../../../Utility/CommonUtility.h"
+#include "../../../../Utility/Utility3D.h"
 #include "../../../Camera.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"
-#include "../../../Common/Collider/ColliderModel.h"
-#include "../../../Common/Collider/ColliderSphere.h"
 #include "../../Weapon/WeaponBase.h"
 #include "State/PlayerAttackState.h"
 #include "State/PlayerDamageState.h"
@@ -43,19 +40,17 @@ namespace
 
 Player::Player(void)
 	: CharactorBase()
-	, animLockPos_(AsoUtility::VECTOR_ZERO)
+	, animLockPos_(Utility3D::VECTOR_ZERO)
 	, invincibleTimer_(0.0f)
 	, isComboNext_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
-	, state_(static_cast<int>(STATE::IDLE))
+	, state_(static_cast<int>(STATE::NONE))
 	, stamina_(100.0f)
 	, stCoolTime_(0.0f)
 	, currentState_(nullptr)
 	, recoveryBottleCount_(6)
 {
 }
-
-Player::~Player(void) {}
 
 Json& Player::GetJsonData(void) const
 {
@@ -89,21 +84,16 @@ void Player::InitLoad(void)
 	transform_.SetModel(resMng_.LoadModelDuplicate(MODEL_PLAYER_NAME));
 
 	InitWeapon();
-
-	// プレイヤーUI
-	auto& ui = UiManager::GetInstance();
-	ui.Add(std::make_unique<UiHp>(&hp_, Application::ASPECT_RATIO.x / 4.0f, 20.0f, 2.9f, 4.0f, 0.7f));
-	ui.Add(std::make_unique<UiSt>(&stamina_, Application::ASPECT_RATIO.x / 4.0f, 60.0f, 2.9f, 4.0f, 0.7f));
 }
 
 void Player::InitTransform(void)
 {
 	const auto& trans = data_.GetTransform();
 	transform_.pos = trans.position;
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
+	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans.angleY), AsoUtility::AXIS_Y);
+		CommonUtility::Deg2Rad(trans.angleY), Utility3D::AXIS_Y);
 	transform_.Update();
 }
 
@@ -218,9 +208,9 @@ void Player::ApplyJson(void)
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
+	transform_.scl = VScale(Utility3D::VECTOR_ONE, trans.scale);
 	transform_.quaRotLocal = Quaternion::AngleAxis(
-		AsoUtility::Deg2RadF(trans.angleY), AsoUtility::AXIS_Y);
+		CommonUtility::Deg2Rad(trans.angleY), Utility3D::AXIS_Y);
 	transform_.Update();
 
 	// コライダー反映
@@ -295,7 +285,10 @@ void Player::InitWeapon(void)
 
 void Player::InitState(void)
 {
+	// 既存の状態をクリア
 	states_.clear();
+
+	// 状態クラスのインスタンスを生成してマップに登録
 	states_.emplace(static_cast<int>(STATE::IDLE), std::make_unique<PlayerIdleState>());
 	states_.emplace(static_cast<int>(STATE::MOVE), std::make_unique<PlayerMoveState>());
 	states_.emplace(static_cast<int>(STATE::ATTACK), std::make_unique<PlayerAttackState>());
@@ -303,8 +296,8 @@ void Player::InitState(void)
 	states_.emplace(static_cast<int>(STATE::DAMAGE), std::make_unique<PlayerDamageState>());
 	states_.emplace(static_cast<int>(STATE::RECOVERY), std::make_unique<PlayerRecoveryState>());
 
-	currentState_ = states_.at(state_).get();
-	currentState_->StartState(*this);
+	// 初期状態を設定
+	ChangeState(static_cast<int>(STATE::IDLE));
 }
 
 void Player::UpdateProcess(void)
@@ -313,8 +306,8 @@ void Player::UpdateProcess(void)
 	ProcessVinclible();
 	ProcessStaminaRecovery();
 
-	movePow_ = AsoUtility::Lerp(
-		movePow_, AsoUtility::VECTOR_ZERO, data_.GetMovement().movePowDecrease);
+	movePow_ = Utility3D::Lerp(
+		movePow_, Utility3D::VECTOR_ZERO, data_.GetMovement().movePowDecrease);
 
 	const auto& es = data_.GetEffectAndSound();
 	SetFrameUserLocalPos(es.lockPos1, es.lockFrameNo);
@@ -326,7 +319,7 @@ void Player::UpdateProcessPost(void)
 
 	VECTOR targetDir = GetTargetDir();
 	float targetAngleY = atan2f(targetDir.x, targetDir.z);
-	Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
+	Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, Utility3D::AXIS_Y);
 	transform_.quaRot = Quaternion::Slerp(
 		transform_.quaRot, targetRot, data_.GetMovement().rotTargetSlerpRate);
 }
@@ -386,7 +379,12 @@ void Player::UpdateHitCollider(void)
 void Player::ChangeState(int state)
 {
 	if (state_ == state) return;
-	currentState_->EndState(*this);
+
+	if(currentState_)
+	{
+		currentState_->EndState(*this);
+	}
+
 	state_ = state;
 	currentState_ = states_.at(state_).get();
 	currentState_->StartState(*this);
@@ -394,14 +392,14 @@ void Player::ChangeState(int state)
 
 VECTOR Player::GetInputMoveDir(void)
 {
-	VECTOR dir = AsoUtility::VECTOR_ZERO;
+	VECTOR dir = Utility3D::VECTOR_ZERO;
 	auto& ins = InputManager::GetInstance();
 
 	InputManager::JOYPAD_IN_STATE padState =
 		ins.GetJPadInputState(InputManager::JOYPAD_NO::PAD1);
 	VECTOR padDir = ins.GetDirectionXZAKey(padState.AKeyLX, padState.AKeyLY);
 
-	if (!AsoUtility::EqualsVZero(padDir))
+	if (!Utility3D::EqualsVZero(padDir))
 	{
 		dir = padDir;
 	}
@@ -412,31 +410,31 @@ VECTOR Player::GetInputMoveDir(void)
 		bool isLeft = ins.IsNew(KEY_INPUT_A);
 		bool isRight = ins.IsNew(KEY_INPUT_D);
 
-		if (isUp) { dir = AsoUtility::DIR_F; }
-		if (isLeft) { dir = AsoUtility::DIR_L; }
-		if (isDown) { dir = AsoUtility::DIR_B; }
-		if (isRight) { dir = AsoUtility::DIR_R; }
+		if (isUp) { dir = Utility3D::DIR_F; }
+		if (isLeft) { dir = Utility3D::DIR_L; }
+		if (isDown) { dir = Utility3D::DIR_B; }
+		if (isRight) { dir = Utility3D::DIR_R; }
 
-		if (isUp && isLeft) { dir = VAdd(AsoUtility::DIR_F, AsoUtility::DIR_L); }
-		if (isUp && isRight) { dir = VAdd(AsoUtility::DIR_F, AsoUtility::DIR_R); }
-		if (isDown && isLeft) { dir = VAdd(AsoUtility::DIR_B, AsoUtility::DIR_L); }
-		if (isDown && isRight) { dir = VAdd(AsoUtility::DIR_B, AsoUtility::DIR_R); }
+		if (isUp && isLeft) { dir = VAdd(Utility3D::DIR_F, Utility3D::DIR_L); }
+		if (isUp && isRight) { dir = VAdd(Utility3D::DIR_F, Utility3D::DIR_R); }
+		if (isDown && isLeft) { dir = VAdd(Utility3D::DIR_B, Utility3D::DIR_L); }
+		if (isDown && isRight) { dir = VAdd(Utility3D::DIR_B, Utility3D::DIR_R); }
 
-		if (!AsoUtility::EqualsVZero(dir)) {
+		if (!Utility3D::EqualsVZero(dir)) {
 			dir = VNorm(dir);
 		}
 	}
 
-	if (AsoUtility::EqualsVZero(dir))
+	if (Utility3D::EqualsVZero(dir))
 	{
-		return AsoUtility::VECTOR_ZERO;
+		return Utility3D::VECTOR_ZERO;
 	}
 
 	if (targetPos_ != nullptr)
 	{
 		VECTOR targetDir = GetTargetDir();
 		float targetAngleY = atan2f(targetDir.x, targetDir.z);
-		Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
+		Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, Utility3D::AXIS_Y);
 		return Quaternion::PosAxis(targetRot, dir);
 	}
 
@@ -503,7 +501,7 @@ Player::STATE Player::GetNextStateByInput(void)
 		if ((this->*entry.isInput)()) return entry.nextState;
 	}
 
-	if (!AsoUtility::EqualsVZero(GetInputMoveDir())) return STATE::MOVE;
+	if (!Utility3D::EqualsVZero(GetInputMoveDir())) return STATE::MOVE;
 	return STATE::IDLE;
 }
 

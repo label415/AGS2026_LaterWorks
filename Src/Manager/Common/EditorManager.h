@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 #include "../../Template/Singleton.h"
-#include "ResourceManager.h"
+#include "../../Utility/JsonUtility.h"
 
 class EditorManager : public Singleton<EditorManager>
 {
@@ -76,7 +76,7 @@ private:
 	EditorManager(void);
 
 	// デストラクタ
-	~EditorManager(void) = default;
+	~EditorManager(void) override = default;
 
 	// JSONデータを直接ImGuiウィジェットとして再帰描画・編集する(変更があればtrue)
 	bool DrawJsonEditor(Json& json);

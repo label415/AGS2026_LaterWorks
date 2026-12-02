@@ -1,14 +1,7 @@
-﻿#include <fstream>
-#include <string>
-#include "../../Application.h"
-#include "../../Object/Actor/Charactor/Enemy/EnemyBoss.h"
-#include "../../Object/Common/Collider/ColliderBase.h"
-#include "../../Utility/AsoUtility.h"
+﻿#include "../../Object/Actor/Charactor/Enemy/EnemyBoss.h"
 #include "EnemyManager.h"
 
 EnemyManager::EnemyManager(void){}
-
-EnemyManager::~EnemyManager(void){}
 
 void EnemyManager::Load(void)
 {

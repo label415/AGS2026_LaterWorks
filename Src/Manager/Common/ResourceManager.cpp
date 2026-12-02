@@ -2,13 +2,11 @@
 #include <DxLib.h>
 #include <fstream>
 #include <unordered_map>
-#include <vector>
 #include "../../Application.h"
 #include "../../Libs/nlohmann/json.hpp"
 #include "../../Resource/ResourceEffect.h"
 #include "../../Resource/ResourceFont.h"
 #include "../../Resource/ResourceImage.h"
-#include "../../Resource/ResourceImages.h"
 #include "../../Resource/ResourceJson.h"
 #include "../../Resource/ResourceModel.h"
 #include "../../Resource/ResourceSound.h"

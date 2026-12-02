@@ -1,9 +1,7 @@
 ﻿#include "../../../Application.h"
-#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
-#include "../../../Manager/Game/WeaponManager.h"
-#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/CollisionUtility.h"
+#include "../../../Utility/Utility3D.h"
 #include "../../Common/Collider/ColliderCapsule.h"
 #include "../../Common/Collider/ColliderLine.h"
 #include "../../Common/Collider/ColliderModel.h"
@@ -16,11 +14,11 @@ CharactorBase::CharactorBase(void)
 	, hp_(DEFAULT_MAX_HP)
 	, maxHp_(DEFAULT_MAX_HP)
 	, animationController_(nullptr)
-	, weapons_(nullptr)
-	, moveDir_(AsoUtility::VECTOR_ZERO)
-	, movePow_(AsoUtility::VECTOR_ZERO)
-	, prevPos_(AsoUtility::VECTOR_ZERO)
-	, jumpPow_(AsoUtility::VECTOR_ZERO)
+	, weapons_(std::make_unique<WeaponManager>())
+	, moveDir_(Utility3D::VECTOR_ZERO)
+	, movePow_(Utility3D::VECTOR_ZERO)
+	, prevPos_(Utility3D::VECTOR_ZERO)
+	, jumpPow_(Utility3D::VECTOR_ZERO)
 	, moveSpeed_(0.0f)
 	, stepJump_(0.0f)
 	, isJump_(false)
@@ -51,13 +49,19 @@ void CharactorBase::Update(void)
 	transform_.Update();
 
 	// アニメーション再生
-	animationController_->Update();
+	if (animationController_)
+	{
+		animationController_->Update();
+	}
 
 	// 各キャラクターごとの更新後処理
 	UpdateProcessPost();
 
 	// 各武器更新
-	weapons_->Update();
+	if (weapons_)
+	{
+		weapons_->Update();
+	}
 }
 
 void CharactorBase::Draw(void)
@@ -66,7 +70,10 @@ void CharactorBase::Draw(void)
 	ActorBase::Draw();
 
 	// 各武器描画
-	weapons_->Draw();
+	if (weapons_)
+	{
+		weapons_->Draw();
+	}
 }
 
 void CharactorBase::Release(void)
@@ -75,14 +82,25 @@ void CharactorBase::Release(void)
 	transform_.Release();
 
 	// 各ポインタ変数開放
-	animationController_->Release();
+	if (animationController_)
+	{
+		animationController_->Release();
+	}
 
 	// 各武器解放
-	weapons_->Release();
+	if (weapons_)
+	{
+		weapons_->Release();
+	}
 }
 
 VECTOR CharactorBase::GetTargetDir(void)
 {
+	if (targetPos_ == nullptr)
+	{
+		return Utility3D::VECTOR_ZERO;
+	}
+
 	//自分と相手のベクトルを計算
 	VECTOR targetVec = VSub(*targetPos_, transform_.pos);
 	//ベクトルを正規化
@@ -95,7 +113,7 @@ VECTOR CharactorBase::GetTargetDir(void)
 
 void CharactorBase::DelayRotate(void)
 {
-	if (AsoUtility::EqualsVZero(moveDir_)) return;
+	if (Utility3D::EqualsVZero(moveDir_)) return;
 
 	// 移動方向から回転に変換する
 	Quaternion goalRot = Quaternion::LookRotation(moveDir_);
@@ -107,7 +125,7 @@ void CharactorBase::DelayRotate(void)
 void CharactorBase::CalcGravityPow(void)
 {
 	// 重力方向
-	VECTOR dirGravity = AsoUtility::DIR_D;
+	VECTOR dirGravity = Utility3D::DIR_D;
 	// 重力の強さ
 	float gravityPow = Application::GetInstance().GetGravityPow() *
 		scnMng_.GetDeltaTime();
@@ -143,7 +161,7 @@ void CharactorBase::Collision(void)
 void CharactorBase::CollisionGravity(void)
 {
 	// 落下中しか判定しない
-	if (!(VDot(AsoUtility::DIR_D, jumpPow_) > FALL_DOT_THRESHOLD))return;
+	if (!(VDot(Utility3D::DIR_D, jumpPow_) > FALL_DOT_THRESHOLD))return;
 
 	int lineType = static_cast<int>(ColliderBase::SHAPE::LINE);
 	if (ownColliders_.count(lineType) == 0) return;
@@ -159,11 +177,14 @@ void CharactorBase::CollisionGravity(void)
 
 		for (const auto& hit : col->GetHitColliders())
 		{
-			if (hit.lock()->GetIsCollier()
-				&& hit.lock()->GetTag() == ColliderBase::TAG::STAGE)
+			auto hitCol = hit.lock();
+			if (!hitCol) continue;
+
+			if (hitCol->GetIsCollier()
+				&& hitCol->GetTag() == ColliderBase::TAG::STAGE)
 			{
 				std::shared_ptr<ColliderModel> colliderModel =
-					std::dynamic_pointer_cast<ColliderModel>(hit.lock());
+					std::dynamic_pointer_cast<ColliderModel>(hitCol);
 				if (colliderModel == nullptr) continue;
 
 				// 地面押し上げ処理
@@ -174,7 +195,7 @@ void CharactorBase::CollisionGravity(void)
 						false, true);
 
 				isJump_ = false;
-				jumpPow_ = AsoUtility::VECTOR_ZERO;
+				jumpPow_ = Utility3D::VECTOR_ZERO;
 				stepJump_ = 0.0f;
 			}
 		}
@@ -197,11 +218,12 @@ void CharactorBase::CollisionCapsule(void)
 
 		for (const auto& hit : col->GetHitColliders())
 		{
+			auto hitCol = hit.lock();
 			// モデル以外は処理を飛ばす  
-			if (hit.lock()->GetShape() != ColliderBase::SHAPE::MODEL) continue;
+			if (!hitCol || hitCol->GetShape() != ColliderBase::SHAPE::MODEL) continue;
 
 			std::shared_ptr<ColliderModel> colliderModel =
-				std::dynamic_pointer_cast<ColliderModel>(hit.lock());
+				std::dynamic_pointer_cast<ColliderModel>(hitCol);
 			if (colliderModel == nullptr) continue;
 
 			transform_.pos =

@@ -1,68 +1,71 @@
-#pragma once
+ï»¿#pragma once
+#include <memory>
+#include <DxLib.h>
 #include "../../Template/Vector2Template.h"
+
+class FontUI;
 
 class Loading
 {
-private:
-	// Å’á‚Å‚àƒ[ƒh‰æ–Ê‚ğ•\¦‚·‚éŠÔ
-	static constexpr int MIN_LOAD_TIME = 70;
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	Loading();
 
-	//ƒfƒXƒgƒ‰ƒNƒ^
-	~Loading();
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	Loading(void);
 
-	// ƒ[ƒh
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Loading(void);
+
+	// ãƒ­ãƒ¼ãƒ‰
 	void Load(void);
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
-	//‰ğ•ú
+	// è§£æ”¾
 	void Release(void);
 
-	// ƒ[ƒh‰æ–Ê‚Ì•\¦ŠJn
-	void StartLoading(void);
-
-	// ”ñ“¯Šúƒ[ƒh‚ÌŠJnEI—¹
+	// éåŒæœŸãƒ­ãƒ¼ãƒ‰ã®é–‹å§‹
 	void StartAsyncLoad(void);
+
+	// éåŒæœŸãƒ­ãƒ¼ãƒ‰ã®çµ‚äº†
 	void EndAsyncLoad(void);
 
-	// ƒ[ƒh’†‚©‚ğ•Ô‚·
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã‹ã‚’è¿”ã™
 	bool GetIsLoading(void) const { return isLoading_; }
 
-	// ƒ[ƒh‚ªI‚í‚Á‚½‚©•Ô‚·
-	bool GetIsLoadEnd(void) const { return isLoadEnd_; }
 private:
-	// ƒtƒHƒ“ƒg–¼
-	static constexpr const wchar_t* FONT_NAME = L"KazukiReiwa";
-	//•\¦‚·‚éƒtƒHƒ“ƒg
+
+	// è¡¨ç¤ºã™ã‚‹ãƒ•ã‚©ãƒ³ãƒˆ
 	static constexpr const wchar_t* LOADING_TEXT = L"Loading";
 
-	// ƒtƒHƒ“ƒgÀ•W’²®’l
-	static constexpr float FONT_ADJUST_X = 200.0f;
-	static constexpr float FONT_ADJUST_Y = 70.0f;
-	// ƒtƒHƒ“ƒg‚ÌƒTƒCƒY
-	static constexpr float FONT_SIZE = 40.0f;
-	// ƒtƒHƒ“ƒg‚Ì‘¾‚³
-	static constexpr float FONT_THICKNESS = 20.0f;
-	// ƒtƒHƒ“ƒg‚ÌF
+	// ãƒ•ã‚©ãƒ³ãƒˆåº§æ¨™èª¿æ•´å€¤
+	static constexpr Vector2F FONT_ADJUST = { 200.0f, 70.0f };
+
+	// ãƒ•ã‚©ãƒ³ãƒˆã®è‰²
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// Œ»İƒ[ƒh’†‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
-	bool isLoading_;
+	// ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚ºãƒ»å¤ªã•
+	static constexpr int FONT_SIZE = 40;
+	static constexpr int FONT_THICKNESS = 20;
 
-	// ƒ[ƒh‚ªI‚í‚Á‚½ƒtƒŒ[ƒ€‚¾‚¯—§‚Âƒtƒ‰ƒO
-	bool isLoadEnd_;
+	// æœ€ä½ã§ã‚‚ãƒ­ãƒ¼ãƒ‰ç”»é¢ã‚’è¡¨ç¤ºã™ã‚‹æ™‚é–“
+	static constexpr int MIN_LOAD_TIME = 70;
 
-	// Å’á‚Å‚àƒ[ƒh‰æ–Ê‚ğ•\¦‚·‚éŠÔ‚Ì”ÍˆÍ
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ãƒ‰ãƒƒãƒˆã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³é–“éš”ãƒ»å‘¨æœŸ
+	static constexpr int DOT_ANIM_INTERVAL = 20;
+	static constexpr int DOT_ANIM_CYCLE = 4;
+
+	// æœ€ä½ã§ã‚‚ãƒ­ãƒ¼ãƒ‰ç”»é¢ã‚’è¡¨ç¤ºã™ã‚‹æ™‚é–“ã®ç¯„å›²
 	int loadTimer_;
 
-	//ƒ|[ƒYƒtƒHƒ“ƒg
-	int pauseFont_;
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã®åˆ¤å®šç”¨
+	bool isLoading_;
+
+	// ãƒ­ãƒ¼ãƒ‰æ–‡å­—åˆ—UI
+	std::unique_ptr<FontUI> fontUI_;
+
 };
 

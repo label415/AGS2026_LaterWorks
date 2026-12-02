@@ -11,7 +11,7 @@ public:
 	WeaponManager(void);
 
 	// デストラクタ
-	~WeaponManager(void);
+	~WeaponManager(void) = default;
 
 	// 登録
 	void Add(WeaponBase::WEAPON_TYPE weaponType,

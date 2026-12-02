@@ -1,4 +1,5 @@
 ﻿#include <algorithm>
+#include "../Utility/Utility2D.h"
 #include "BillboardUI.h"
 
 BillboardUI::BillboardUI(
@@ -9,7 +10,7 @@ BillboardUI::BillboardUI(
 	float angle,
 	bool disableZBuffer,
 	int alpha)
-	: UIBase(img, AsoUtility::VECTOR2F_ZERO, { size, size })
+	: UIBase(img, Utility2D::VECTOR2F_ZERO, { size, size })
 	, worldPos_(worldPos)
 	, center_(center)
 	, billboardSize_(size)
@@ -39,7 +40,7 @@ void BillboardUI::Update(void)
 void BillboardUI::Draw(void)
 {
 	// 非表示・画像未読み込み・完全透明時は描画しない
-	if (!active_ || img_ < 0 || alpha_ <= 0)
+	if (!active_ || handle_ < 0 || alpha_ <= 0)
 	{
 		return;
 	}
@@ -63,7 +64,7 @@ void BillboardUI::Draw(void)
 		center_.y,
 		billboardSize_,
 		angle_,
-		img_,
+		handle_,
 		true);
 
 	if (disableZBuffer_)

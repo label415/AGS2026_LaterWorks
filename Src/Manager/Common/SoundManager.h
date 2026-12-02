@@ -92,7 +92,7 @@ private:
     SoundManager(const SoundManager& instance) = delete;
 
     // デストラクタ
-    ~SoundManager(void)override = default;
+    ~SoundManager(void) override = default;
 
     // サウンドIDごとの管理マップ
     std::map<SOUND_ID, SoundInfo> sounds_;

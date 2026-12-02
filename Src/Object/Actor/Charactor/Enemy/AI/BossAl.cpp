@@ -17,10 +17,6 @@ BossAl::BossAl(void)
 {
 }
 
-BossAl::~BossAl(void)
-{
-}
-
 void BossAl::Init(void)
 {
 	// Ä‰Šú‰»‚É”õ‚¦‚ÄŠù‘¶ƒ‹[ƒ‹‚ðƒNƒŠƒA

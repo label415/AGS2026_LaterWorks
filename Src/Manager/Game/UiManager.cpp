@@ -1,6 +1,6 @@
 ﻿#include "../../UI/BillboardUI.h"
 #include "../../UI/FontUI.h"
-#include "../../UI/ImgUI.h"
+#include "../../UI/ImageUI.h"
 #include "../../UI/UIBase.h"
 #include "UiManager.h"
 
@@ -91,9 +91,9 @@ void UIManager::SetAlpha(int id, int alpha)
 {
 	// 指定IDのUIが透過度設定に対応していれば透過度を更新する
 	UIBase* ui = FindUI(id);
-	if (auto* imgUI = dynamic_cast<ImgUI*>(ui))
+	if (auto* imageUI = dynamic_cast<ImageUI*>(ui))
 	{
-		imgUI->SetAlpha(alpha);
+		imageUI->SetAlpha(alpha);
 	}
 	else if (auto* fontUI = dynamic_cast<FontUI*>(ui))
 	{

@@ -9,7 +9,7 @@ public:
 	ResourceSound(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceSound(void)override = default;
+	~ResourceSound(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

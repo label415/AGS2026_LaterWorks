@@ -37,7 +37,7 @@ private:
 	ImGuiWrapper(const ImGuiWrapper&) = delete;
 
 	// デストラクタも同様
-	~ImGuiWrapper(void)override = default;
+	~ImGuiWrapper(void) override = default;
 
 	// マウス入力の更新
 	void UpdateInputMouse(void);

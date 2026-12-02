@@ -33,7 +33,7 @@ public:
 		int patrTag = 0);
 
 	// デストラクタ
-	~ColliderCapsule(void);
+	~ColliderCapsule(void) override = default;
 
 	// データ構造体の設定・取得
 	void SetData(const Data& data);

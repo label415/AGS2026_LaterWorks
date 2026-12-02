@@ -1,6 +1,7 @@
 #include <DxLib.h>
 #include <math.h>
-#include "../Utility/AsoUtility.h"
+#include "../Utility/CommonUtility.h"
+#include "../Utility/Utility3D.h"
 #include "Quaternion.h"
 
 Quaternion::Quaternion(void)
@@ -35,9 +36,9 @@ Quaternion Quaternion::Euler(double radX, double radY, double radZ)
 {
 	Quaternion ret = Quaternion();
 
-	radX = AsoUtility::RadIn2PI(radX);
-	radY = AsoUtility::RadIn2PI(radY);
-	radZ = AsoUtility::RadIn2PI(radZ);
+	radX = CommonUtility::RadIn2PI(radX);
+	radY = CommonUtility::RadIn2PI(radY);
+	radZ = CommonUtility::RadIn2PI(radZ);
 
 	double cosZ = cos(radZ / 2.0f);
 	double sinZ = sin(radZ / 2.0f);
@@ -204,8 +205,8 @@ Quaternion Quaternion::LookRotation(const VECTOR& dir)
 
 Quaternion Quaternion::LookRotation(const VECTOR& dir, const VECTOR& up)
 {
-	VECTOR norDir = AsoUtility::VNormalize(dir);
-	VECTOR right = AsoUtility::VNormalize(VCross(up, norDir));
+	VECTOR norDir = Utility3D::VNormalize(dir);
+	VECTOR right = Utility3D::VNormalize(VCross(up, norDir));
 	VECTOR crossUp = VCross(norDir, right);
 	auto m00 = right.x;
 	auto m01 = right.y;
@@ -325,32 +326,32 @@ VECTOR Quaternion::GetDir(VECTOR dir) const
 
 VECTOR Quaternion::GetForward(void) const
 {
-	return GetDir(AsoUtility::DIR_F);
+	return GetDir(Utility3D::DIR_F);
 }
 
 VECTOR Quaternion::GetBack(void) const
 {
-	return GetDir(AsoUtility::DIR_B);
+	return GetDir(Utility3D::DIR_B);
 }
 
 VECTOR Quaternion::GetRight(void) const
 {
-	return GetDir(AsoUtility::DIR_R);
+	return GetDir(Utility3D::DIR_R);
 }
 
 VECTOR Quaternion::GetLeft(void) const
 {
-	return GetDir(AsoUtility::DIR_L);
+	return GetDir(Utility3D::DIR_L);
 }
 
 VECTOR Quaternion::GetUp(void) const
 {
-	return GetDir(AsoUtility::DIR_U);
+	return GetDir(Utility3D::DIR_U);
 }
 
 VECTOR Quaternion::GetDown(void) const
 {
-	return GetDir(AsoUtility::DIR_D);
+	return GetDir(Utility3D::DIR_D);
 }
 
 double Quaternion::Dot(const Quaternion& q1, const Quaternion& q2)
@@ -412,21 +413,21 @@ inline float NORM(float a, float b, float c, float d) {
 Quaternion Quaternion::FromToRotation(const VECTOR& fromDir, const VECTOR& toDir)
 {
 	VECTOR axis = VCross(fromDir, toDir);
-	double angle = AsoUtility::AngleDeg(fromDir, toDir);
+	double angle = Utility3D::AngleDeg(fromDir, toDir);
 	if (angle >= 179.9196)
 	{
-		auto r = VCross(fromDir, AsoUtility::DIR_R);
+		auto r = VCross(fromDir, Utility3D::DIR_R);
 		axis = VCross(r, fromDir);
 		//if (axis.sqrMagnitude < 0.000001f)
 		float len = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
 		if (len < 0.000001f)
 		{
-			axis = AsoUtility::DIR_U;
+			axis = Utility3D::DIR_U;
 		}
 	}
 
-	axis = AsoUtility::VNormalize(axis);
-	return Quaternion::AngleAxis(AsoUtility::Deg2RadD(angle), axis);
+	axis = Utility3D::VNormalize(axis);
+	return Quaternion::AngleAxis(CommonUtility::Deg2Rad(angle), axis);
 }
 
 Quaternion Quaternion::RotateTowards(const Quaternion& from, const Quaternion& to, float maxDegreesDelta)
@@ -462,7 +463,6 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 	{
 		return a;
 	}
-
 
 	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.xyz(), b.xyz());
 

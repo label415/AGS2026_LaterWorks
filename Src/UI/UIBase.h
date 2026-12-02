@@ -29,10 +29,10 @@ public:
 	void SetActive(bool active) { active_ = active; }
 
 	// 画像ハンドル設定
-	void SetImg(int img) { img_ = img; }
+	void SetImg(int img) { handle_ = img; }
 
 	// 画像ハンドル取得
-	int GetImg(void) const { return img_; }
+	int GetImg(void) const { return handle_; }
 
 	// 座標設定
 	void SetPos(Vector2F pos) { pos_ = pos; }
@@ -61,7 +61,7 @@ public:
 protected:
 
 	// 画像のハンドルID
-	int img_;
+	int handle_;
 
 	// 座標
 	Vector2F pos_;

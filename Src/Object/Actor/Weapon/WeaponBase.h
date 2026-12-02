@@ -23,7 +23,7 @@ public:
 	WeaponBase(WEAPON_TYPE type, const Transform& followTransform, int followFrameId);
 
 	// デストラクタ
-	virtual ~WeaponBase(void) override;
+	~WeaponBase(void) override = default;
 
 	// 更新
 	virtual void Update(void) override;

@@ -9,7 +9,7 @@ class WeaponSaw : public WeaponBase
 {
 public:
 	WeaponSaw(WEAPON_TYPE type, const Transform& followTransform, int followFrameId);
-	~WeaponSaw(void) override {}
+	~WeaponSaw(void) override = default;
 
 	void Update(void) override;
 	void ApplyJson(void) override;

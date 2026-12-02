@@ -26,10 +26,6 @@ PlayerData::PlayerData(void)
 {
 }
 
-PlayerData::~PlayerData(void)
-{
-}
-
 void PlayerData::LoadFromJson(const Json& json)
 {
 	if (!json.is_object()) return;

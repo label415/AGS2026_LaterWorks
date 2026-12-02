@@ -1,10 +1,9 @@
 ﻿#pragma once
-#include <map>
 #include <memory>
 #include <vector>
 #include "../Common/Quaternion.h"
 #include "../Template/Vector2Template.h"
-#include "../Utility/AsoUtility.h"
+#include "../Utility/CommonUtility.h"
 #include "Actor/ActorBase.h"
 
 class ColliderCapsule;
@@ -27,7 +26,7 @@ public:
 	Camera(void);
 
 	// デストラクタ
-	~Camera(void)override = default;
+	~Camera(void) override = default;
 
 	// 更新
 	void Update(void)override {}
@@ -109,11 +108,11 @@ private:
 
 	// カメラの回転量（キーボード・パッド）
 	static constexpr float ROT_POW_DEG = 2.0f;
-	static constexpr float ROT_POW_RAD = ROT_POW_DEG * AsoUtility::DEG2RAD;
+	static constexpr float ROT_POW_RAD = ROT_POW_DEG * CommonUtility::DEG2RAD;
 
 	// カメラの回転量（マウス）
 	static constexpr float MROT_POW_DEG = 0.1f;
-	static constexpr float MROT_POW_RAD = MROT_POW_DEG * AsoUtility::DEG2RAD;
+	static constexpr float MROT_POW_RAD = MROT_POW_DEG * CommonUtility::DEG2RAD;
 
 	// カメラの移動スピード
 	static constexpr float SPEED = 20.0f;
@@ -133,8 +132,8 @@ private:
 	static constexpr VECTOR LOCKON_TARGET_LOCAL_POS = { 0.0f, 100.0f, 0.0f };
 
 	// カメラのX回転上限度角
-	static constexpr float LIMIT_X_UP_RAD = 60.0f * AsoUtility::DEG2RAD;
-	static constexpr float LIMIT_X_DW_RAD = 40.0f * AsoUtility::DEG2RAD;
+	static constexpr float LIMIT_X_UP_RAD = 60.0f * CommonUtility::DEG2RAD;
+	static constexpr float LIMIT_X_DW_RAD = 40.0f * CommonUtility::DEG2RAD;
 
 	// ロックオン切り替え方向
 	enum class SWITCH_DIR {

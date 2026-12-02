@@ -7,8 +7,6 @@ ShadowMap::ShadowMap(int x, int y)
 	shadowId_ = MakeShadowMap(x, y);
 }
 
-ShadowMap::~ShadowMap(void){}
-
 void ShadowMap::AddShadowMapLight(VECTOR lightPos)
 {
 	// シャドウマップの光源を設定

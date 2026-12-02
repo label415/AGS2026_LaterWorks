@@ -104,7 +104,7 @@ private:
 	EffectManager(const EffectManager& instance) = delete;
 
 	// デストラクタもprivateにして外部破棄を防止
-	~EffectManager(void)override = default;
+	~EffectManager(void) override = default;
 
 	// Effekseer 本体の初期化
 	void InitEffekseer(void);

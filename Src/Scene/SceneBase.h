@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <memory>
 
 class ResourceManager;
 class SceneManager;
@@ -13,7 +12,7 @@ public:
 	SceneBase(void);
 
 	// デストラクタ
-	virtual ~SceneBase(void) = 0;
+	virtual ~SceneBase(void) = default;
 
 	// 読み込み
 	virtual void Load(void) = 0;
@@ -23,9 +22,6 @@ public:
 
 	// 更新
 	virtual void Update(void) = 0;
-
-	// GUI更新
-	virtual void UpdateGui(void) = 0;
 
 	// 描画
 	virtual void Draw(void) = 0;

@@ -27,7 +27,7 @@ public:
 		const Data& data, int patrTag = 0);
 
 	// デストラクタ
-	~ColliderLine(void) override;
+	~ColliderLine(void) override = default;
 
 	// データ構造体の設定・取得
 	void SetData(const Data& data);

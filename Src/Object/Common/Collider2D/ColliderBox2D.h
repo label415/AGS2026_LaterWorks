@@ -8,30 +8,30 @@ class Transform;
 class ColliderBox2D : public ColliderBase2D
 {
 public:
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderBox2D(
 		TAG tag, const Vector2F& pos,
 		float width, float height);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ColliderBox2D(void) override;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ColliderBox2D(void) override = default;
 
-	// ‹«ŠEÀ•W‚ÌŽæ“¾
+	// å¢ƒç•Œåº§æ¨™ã®å–å¾—
 	float Left(void)   const { return boxPos_.x; }
 	float Right(void)  const { return boxPos_.x + boxWidth_; }
 	float Top(void)    const { return boxPos_.y; }
 	float Bottom(void) const { return boxPos_.y + boxHeight_; }
 
-	// “_‚ªŠÜ‚Ü‚ê‚Ä‚¢‚é‚©”»’è
-	bool Contains(float px, float py) const
+	// ç‚¹ãŒå«ã¾ã‚Œã¦ã„ã‚‹ã‹åˆ¤å®š
+	bool Contains(float px, float py) const override
 	{
 		return (px >= boxPos_.x && px <= Right() && py >= boxPos_.y && py <= Bottom());
 	}
 protected:
-	// ƒfƒoƒbƒO—p•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
 	void DrawDebug(int color) override;
 private:
-	//ƒ{ƒbƒNƒX‚Ìã‰º‚ÌÀ•W
+	//ãƒœãƒƒã‚¯ã‚¹ã®ä¸Šä¸‹ã®åº§æ¨™
 	Vector2F boxPos_;
 	float boxWidth_;
 	float boxHeight_;

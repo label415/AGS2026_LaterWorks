@@ -3,8 +3,8 @@
 #include <memory>
 #include <vector>
 #include "../../Template/Vector2Template.h"
+#include "../../UI/UIBase.h"
 
-class UIBase;
 class ColliderBase2D;
 
 class UIManager

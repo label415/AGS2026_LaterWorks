@@ -49,7 +49,7 @@
     <ClCompile Include="Src\UI\BarUI.cpp" />
     <ClCompile Include="Src\UI\BillboardUI.cpp" />
     <ClCompile Include="Src\UI\FontUI.cpp" />
-    <ClCompile Include="Src\UI\ImgUI.cpp" />
+    <ClCompile Include="Src\UI\ImageUI.cpp" />
     <ClCompile Include="Src\UI\UIBase.cpp" />
     <ClCompile Include="Src\Manager\Game\CollisionManager.cpp" />
     <ClCompile Include="Src\Object\Common\Collider2D\ColliderBase2D.cpp" />
@@ -92,8 +92,10 @@
     <ClCompile Include="Src\Scene\GameScene.cpp" />
     <ClCompile Include="Src\Scene\SceneBase.cpp" />
     <ClCompile Include="Src\Scene\TitleScene.cpp" />
-    <ClCompile Include="Src\Utility\AsoUtility.cpp" />
+    <ClCompile Include="Src\Utility\CommonUtility.cpp" />
     <ClCompile Include="Src\Utility\MatrixUtility.cpp" />
+    <ClCompile Include="Src\Utility\Utility2D.cpp" />
+    <ClCompile Include="Src\Utility\Utility3D.cpp" />
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponSaw.cpp" />
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponGan.cpp" />
@@ -214,7 +216,7 @@
     <ClInclude Include="Src\UI\BarUI.h" />
     <ClInclude Include="Src\UI\BillboardUI.h" />
     <ClInclude Include="Src\UI\FontUI.h" />
-    <ClInclude Include="Src\UI\ImgUI.h" />
+    <ClInclude Include="Src\UI\ImageUI.h" />
     <ClInclude Include="Src\UI\UIBase.h" />
     <ClInclude Include="Src\Manager\Game\CollisionManager.h" />
     <ClInclude Include="Src\Object\Common\Collider2D\ColliderBase2D.h" />
@@ -259,9 +261,11 @@
     <ClInclude Include="Src\Scene\GameScene.h" />
     <ClInclude Include="Src\Scene\SceneBase.h" />
     <ClInclude Include="Src\Scene\TitleScene.h" />
-    <ClInclude Include="Src\Utility\AsoUtility.h" />
+    <ClInclude Include="Src\Utility\CommonUtility.h" />
     <ClInclude Include="Src\Utility\JsonUtility.h" />
     <ClInclude Include="Src\Utility\MatrixUtility.h" />
+    <ClInclude Include="Src\Utility\Utility2D.h" />
+    <ClInclude Include="Src\Utility\Utility3D.h" />
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponBase.h" />
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponSaw.h" />
     <ClInclude Include="Src\Template\Vector2Template.h" />

@@ -18,7 +18,7 @@ public:
 	ActorBase(void);
 
 	// デストラクタ
-	virtual ~ActorBase(void);
+	virtual ~ActorBase(void) = default;
 
 	//読み込み
 	void Load(void);
@@ -59,6 +59,8 @@ protected:
 	// シングルトン参照
 	ResourceManager& resMng_;
 	SceneManager& scnMng_;
+	EffectManager& effMng_;
+	SoundManager& sngMng_;
 
 	// モデル制御の基本情報
 	Transform transform_;

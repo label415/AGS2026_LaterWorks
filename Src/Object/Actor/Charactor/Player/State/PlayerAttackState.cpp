@@ -1,9 +1,6 @@
-﻿#include "../../../../../Manager/Common/InputManager.h"
-#include "../../../../../Manager/Common/ResourceManager.h"
-#include "../../../../../Manager/Common/SceneManager.h"
-#include "../../../../../Manager/Common/SoundManager.h"
+﻿#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Manager/Game/WeaponManager.h"
-#include "../../../../../Utility/AsoUtility.h"
+#include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"
 #include "PlayerAttackState.h"
 
@@ -30,14 +27,14 @@ void PlayerAttackState::Update(Player& player)
 	if (comboData.moveSpeed > 0.0f && currentStep < comboData.stepCollisionStart)
 	{
 		VECTOR inputDir = player.GetInputMoveDir();
-		if (AsoUtility::EqualsVZero(inputDir)) return;
+		if (Utility3D::EqualsVZero(inputDir)) return;
 
 		float targetAngleY = atan2f(inputDir.x, inputDir.z);
-		player.transform_.quaRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
+		player.transform_.quaRot = Quaternion::AngleAxis(targetAngleY, Utility3D::AXIS_Y);
 
 		VECTOR forward = player.transform_.GetForward();
 		VECTOR targetPos = VAdd(player.transform_.pos, VScale(forward, comboData.moveSpeed));
-		player.transform_.pos = AsoUtility::Lerp(
+		player.transform_.pos = Utility3D::Lerp(
 			player.transform_.pos, targetPos, data.GetMovement().attackStepLerpRate);
 	}
 

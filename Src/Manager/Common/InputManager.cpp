@@ -1,7 +1,6 @@
 ﻿#include <algorithm>
-#include <string>
 #include "../../Application.h"
-#include "../../Utility/AsoUtility.h"
+#include "../../Utility/Utility2D.h"
 #include "InputManager.h"
 
 void InputManager::Init(void)
@@ -66,7 +65,7 @@ void InputManager::Init(void)
 	constexpr Vector2 center = Application::HALF_SCREEN_SIZE;
 	SetMousePoint(center.x, center.y);
 	mousePos_ = center;
-	mouseMoveDist_ = AsoUtility::VECTOR2_ZERO;
+	mouseMoveDist_ = Utility2D::VECTOR2_ZERO;
 	SetMouseDispFlag(isMouseFlag_);
 }
 
@@ -98,7 +97,7 @@ void InputManager::Update(void)
 	else
 	{
 		constexpr Vector2 center = Application::HALF_SCREEN_SIZE;
-		Vector2 currentPos = AsoUtility::VECTOR2_ZERO;
+		Vector2 currentPos = Utility2D::VECTOR2_ZERO;
 		GetMousePoint(&currentPos.x, &currentPos.y);
 		mouseMoveDist_ = { currentPos.x - center.x, currentPos.y - center.y };
 		SetMousePoint(center.x, center.y);
@@ -170,7 +169,6 @@ InputManager::InputManager(void)
 	, isMouseFlag_(true)
 	, isMouseDisp_(true)
 {
-	// 各メンバ変数を初期化リストで既定値に設定
 }
 
 const InputManager::Info& InputManager::Find(int key) const
@@ -289,7 +287,7 @@ void InputManager::SetMouseFlage(bool isFlag)
 
 	// モードと移動量を更新
 	isMouseFlag_ = isFlag;
-	mouseMoveDist_ = AsoUtility::VECTOR2_ZERO;
+	mouseMoveDist_ = Utility2D::VECTOR2_ZERO;
 
 	// カメラ相対移動モード時は画面中央へ基準座標をリセット、UIポインタモード時は現在座標を再取得
 	if (!isMouseFlag_)

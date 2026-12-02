@@ -1,7 +1,8 @@
 ﻿#pragma once
 #include <DxLib.h>
 #include <functional>
-#include "../Utility/AsoUtility.h"
+#include "../Utility/CommonUtility.h"
+#include "../Utility/Utility3D.h"
 #include "UIBase.h"
 
 class BillboardUI : public UIBase
@@ -12,12 +13,12 @@ public:
 	static constexpr int MAX_ALPHA = 255;
 
 	// デフォルトUV中心座標
-	static constexpr Vector2F DEFAULT_CENTER = { AsoUtility::HALF, AsoUtility::HALF };
+	static constexpr Vector2F DEFAULT_CENTER = { CommonUtility::HALF, CommonUtility::HALF };
 
 	// コンストラクタ
 	BillboardUI(
 		int img,
-		const VECTOR& worldPos = AsoUtility::VECTOR_ZERO,
+		const VECTOR& worldPos = Utility3D::VECTOR_ZERO,
 		float size = 1.0f,
 		Vector2F center = DEFAULT_CENTER,
 		float angle = 0.0f,
@@ -25,7 +26,7 @@ public:
 		int alpha = MAX_ALPHA);
 
 	// デストラクタ
-	~BillboardUI(void)override = default;
+	~BillboardUI(void) override = default;
 
 	// 更新
 	void Update(void)override;

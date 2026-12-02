@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include <functional>
 #include <string>
-#include "../Manager/Common/ResourceManager.h"
 #include "UIBase.h"
 
 class FontUI : public UIBase
@@ -22,18 +21,10 @@ public:
 	// 最大透過度
 	static constexpr int MAX_ALPHA = 255;
 
-	// コンストラクタ（リソースからサイズ・太さ指定で生成）
-	FontUI(
-		const std::wstring& text,
-		Vector2F pos,
-		int fontSize,
-		int fontThickness,
-		int color = DEFAULT_COLOR,
-		ALIGN align = ALIGN::LEFT,
-		ResourceManager::SRC fontSrc = ResourceManager::SRC::FONT,
-		int alpha = MAX_ALPHA);
+	// デフォルトフォントリソースキー
+	static constexpr const wchar_t* DEFAULT_FONT_KEY = L"KazukiReiwa";
 
-	// コンストラクタ（既存フォントハンドルを指定して生成）
+	// コンストラクタ
 	FontUI(
 		int fontHandle,
 		const std::wstring& text,
@@ -43,7 +34,7 @@ public:
 		int alpha = MAX_ALPHA);
 
 	// デストラクタ
-	~FontUI(void)override = default;
+	~FontUI(void) override = default;
 
 	// 更新
 	void Update(void)override;
@@ -81,6 +72,9 @@ public:
 	// 透過度取得
 	int GetAlpha(void) const { return alpha_; }
 
+	// フォントハンドル取得
+	int GetFontHandle(void) const { return handle_; }
+
 private:
 
 	// 描画文字列
@@ -98,19 +92,11 @@ private:
 	// リソース管理からフォントを取得するか
 	bool useResourceFont_;
 
-	// フォントリソース種別
-	ResourceManager::SRC fontSrc_;
+	// フォントリソースキー
+	std::wstring fontSrc_;
 
-	// フォントサイズ
-	int fontSize_;
-
-	// フォント太さ
-	int fontThickness_;
 
 	// 文字列取得コールバック
 	std::function<std::wstring(void)> textGetter_;
-
-	// 使用するフォントハンドルを取得する
-	int ResolveFontHandle(void);
 
 };

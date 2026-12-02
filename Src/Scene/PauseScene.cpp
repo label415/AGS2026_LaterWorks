@@ -1,10 +1,8 @@
 ﻿#include <DxLib.h>
+#include "../Application.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SceneManager.h"
-#include "../Manager/Common/SoundManager.h"
-#include "../Object/Camera.h"
-#include "../Utility/AsoUtility.h"
 #include "PauseScene.h"
 
 // リソース名
@@ -23,8 +21,6 @@ PauseScene::PauseScene(void)
 	isPauseScene_(false)
 {
 }
-
-PauseScene::~PauseScene(void){}
 
 void PauseScene::LoadEnd(void)
 {
@@ -107,10 +103,6 @@ void PauseScene::Update(void)
 			Application::GetInstance().SetIsEnd();
 		}
 	}
-}
-
-void PauseScene::UpdateGui(void)
-{
 }
 
 void PauseScene::Draw(void)

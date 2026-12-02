@@ -1,24 +1,22 @@
 ﻿#include <algorithm>
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
-#include "../Application.h"
-#include "../Libs/ImGui/imgui.h"
 #include "../Manager/Common/InputManager.h"
-#include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Utility/CollisionUtility.h"
+#include "../Utility/Utility2D.h"
+#include "../Utility/Utility3D.h"
 #include "Common/Collider/ColliderCapsule.h"
 #include "Common/Collider/ColliderModel.h"
 #include "Common/Collider/ColliderSphere.h"
-#include "Common/Transform.h"
 #include "Camera.h"
 
 Camera::Camera(void)
 	: mode_(MODE::NONE)
-	, angles_(AsoUtility::VECTOR_ZERO)
+	, angles_(Utility3D::VECTOR_ZERO)
 	, rotY_(Quaternion::Identity())
-	, fixationPos_(AsoUtility::VECTOR_ZERO)
-	, prevStick_(AsoUtility::VECTOR2F_ZERO)
+	, fixationPos_(Utility3D::VECTOR_ZERO)
+	, prevStick_(Utility2D::VECTOR2F_ZERO)
 {
 }
 
@@ -85,7 +83,7 @@ void Camera::InitCollider(void)
 		ColliderBase::TAG::CAMERA,
 		targetTags,
 		&transform_,
-		AsoUtility::VECTOR_ZERO,
+		Utility3D::VECTOR_ZERO,
 		COL_SPHERE_RADIUS
 	);
 
@@ -154,7 +152,7 @@ std::weak_ptr<ColliderCapsule> Camera::FindLockOnTarget(SWITCH_DIR switchDir) co
 	// 基準位置・カメラ前方・最大許容視野角および探索距離を初期化
 	const VECTOR& playerPos = follow->GetTransform().pos;
 	VECTOR camForward = VNorm(GetForward());
-	float maxAngleRad = AsoUtility::Deg2RadF(LOCKON_VIEW_ANGLE);
+	float maxAngleRad = CommonUtility::Deg2Rad(LOCKON_VIEW_ANGLE);
 	float diffMin = (switchDir == SWITCH_DIR::UP) ? FLT_MAX : MAX_LOCKON_DIFF;
 
 	auto currentTarget = targetCollider_.lock();
@@ -352,7 +350,7 @@ void Camera::SetDefault(void)
 	transform_.quaRot = Quaternion::Identity();
 
 	// 注視点
-	fixationPos_ = AsoUtility::VECTOR_ZERO;
+	fixationPos_ = Utility3D::VECTOR_ZERO;
 
 	// ロックオン情報をクリア
 	// (前のシーンの敵を指したままにならないように)
@@ -370,19 +368,19 @@ void Camera::SyncFollow(void)
 	VECTOR pos = follow->GetTransform().pos;
 
 	// Y軸 + X軸
-	rotY_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
-	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
+	rotY_ = Quaternion::AngleAxis(angles_.y, Utility3D::AXIS_Y);
+	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, Utility3D::AXIS_X));
 
 	VECTOR localPos;
 	// 注視点
 	localPos = transform_.quaRot.PosAxis(FOLLOW_TARGET_LOCAL_POS);
 	VECTOR nextTargetPos = VAdd(pos, localPos);
-	fixationPos_ = AsoUtility::Lerp(transform_.pos, nextTargetPos, CAMERA_FOLLOW_RATE);
+	fixationPos_ = Utility3D::Lerp(transform_.pos, nextTargetPos, CAMERA_FOLLOW_RATE);
 
 	// カメラ位置
 	localPos = transform_.quaRot.PosAxis(FOLLOW_CAMERA_LOCAL_POS);
 	VECTOR nextCameraPos = VAdd(pos, localPos);
-	transform_.pos = AsoUtility::Lerp(transform_.pos, nextCameraPos, CAMERA_FOLLOW_RATE);
+	transform_.pos = Utility3D::Lerp(transform_.pos, nextCameraPos, CAMERA_FOLLOW_RATE);
 }
 
 void Camera::SyncLockOn(void)
@@ -410,18 +408,18 @@ void Camera::SyncLockOn(void)
 	}
 
 	// 回転を角度から生成
-	rotY_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
-	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
+	rotY_ = Quaternion::AngleAxis(angles_.y, Utility3D::AXIS_Y);
+	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, Utility3D::AXIS_X));
 
 	// 注視点
 	VECTOR basePos = transform_.quaRot.PosAxis(LOCKON_TARGET_LOCAL_POS);
 	VECTOR nextFixationPos = VAdd(followPos, VAdd(basePos, VScale(toTarget, CAMERA_LOCKON_RATE)));
-	fixationPos_ = AsoUtility::Lerp(fixationPos_, nextFixationPos, CAMERA_LOCKON_RATE);
+	fixationPos_ = Utility3D::Lerp(fixationPos_, nextFixationPos, CAMERA_LOCKON_RATE);
 
 	// カメラ位置
 	VECTOR localPos = transform_.quaRot.PosAxis(LOCKON_CAMERA_LOCAL_POS);
 	VECTOR nextCameraPos = VAdd(followPos, localPos);
-	transform_.pos = AsoUtility::Lerp(transform_.pos, nextCameraPos, CAMERA_LOCKON_RATE);
+	transform_.pos = Utility3D::Lerp(transform_.pos, nextCameraPos, CAMERA_LOCKON_RATE);
 }
 
 void Camera::ProcessRot(bool isLimit)
@@ -437,24 +435,24 @@ void Camera::ProcessMove(void)
 	auto& ins = InputManager::GetInstance();
 
 	// キーボード（方向キー）とパッド（左スティック）の両入力を合成する
-	VECTOR keyDir = AsoUtility::VECTOR_ZERO;
-	if (ins.IsNew(KEY_INPUT_UP))    { keyDir = VAdd(keyDir, AsoUtility::DIR_F); }
-	if (ins.IsNew(KEY_INPUT_DOWN))  { keyDir = VAdd(keyDir, AsoUtility::DIR_B); }
-	if (ins.IsNew(KEY_INPUT_LEFT))  { keyDir = VAdd(keyDir, AsoUtility::DIR_L); }
-	if (ins.IsNew(KEY_INPUT_RIGHT)) { keyDir = VAdd(keyDir, AsoUtility::DIR_R); }
+	VECTOR keyDir = Utility3D::VECTOR_ZERO;
+	if (ins.IsNew(KEY_INPUT_UP))    { keyDir = VAdd(keyDir, Utility3D::DIR_F); }
+	if (ins.IsNew(KEY_INPUT_DOWN))  { keyDir = VAdd(keyDir, Utility3D::DIR_B); }
+	if (ins.IsNew(KEY_INPUT_LEFT))  { keyDir = VAdd(keyDir, Utility3D::DIR_L); }
+	if (ins.IsNew(KEY_INPUT_RIGHT)) { keyDir = VAdd(keyDir, Utility3D::DIR_R); }
 
 	InputManager::JOYPAD_IN_STATE padState =
 		ins.GetJPadInputState(InputManager::JOYPAD_NO::PAD1);
 	VECTOR padDir = ins.GetDirectionXZAKey(padState.AKeyLX, padState.AKeyLY);
 
 	VECTOR moveDir = VAdd(keyDir, padDir);
-	if (!AsoUtility::EqualsVZero(moveDir))
+	if (!Utility3D::EqualsVZero(moveDir))
 	{
 		moveDir = VNorm(moveDir);
 	}
 
 	// 移動処理
-	if (!AsoUtility::EqualsVZero(moveDir))
+	if (!Utility3D::EqualsVZero(moveDir))
 	{
 		// 現在の向きからの進行方向を取得
 		VECTOR direction = VNorm(transform_.quaRot.PosAxis(moveDir));
@@ -477,10 +475,10 @@ void Camera::SetBeforeDrawFree(void)
 	ProcessMove();
 
 	// Y軸
-	rotY_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
+	rotY_ = Quaternion::AngleAxis(angles_.y, Utility3D::AXIS_Y);
 
 	// Y軸 + X軸
-	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
+	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, Utility3D::AXIS_X));
 
 	// 注視点更新
 	fixationPos_ = VAdd(transform_.pos, transform_.quaRot.PosAxis(FOLLOW_TARGET_LOCAL_POS));

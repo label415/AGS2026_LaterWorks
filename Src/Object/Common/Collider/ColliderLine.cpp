@@ -1,6 +1,5 @@
 #include <DxLib.h>
 #include "../../Common/Transform.h"
-#include "ColliderModel.h"
 #include "ColliderLine.h"
 
 ColliderLine::ColliderLine(
@@ -20,8 +19,6 @@ ColliderLine::ColliderLine(
 	data_(data)
 {
 }
-
-ColliderLine::~ColliderLine(void) {}
 
 void ColliderLine::SetData(const Data& data)
 {

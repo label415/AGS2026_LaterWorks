@@ -1,14 +1,11 @@
 ﻿#include <chrono>
 #include <DxLib.h>
-#include "../../Application.h"
-#include "../../Common/Fader.h"
 #include "../../Object/Camera.h"
 #include "../../Scene/GameScene.h"
 #include "../../Scene/Loading/Loading.h"
 #include "../../Scene/PauseScene.h"
 #include "../../Scene/TitleScene.h"
 #include "EffectManager.h"
-#include "InputManager.h"
 #include "ResourceManager.h"
 #include "SoundManager.h"
 #include "SceneManager.h"

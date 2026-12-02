@@ -1,5 +1,6 @@
 ﻿#include "../../../Manager/Common/ResourceManager.h"
-#include "../../../Utility/AsoUtility.h"
+#include "../../../Utility/CommonUtility.h"
+#include "../../../Utility/Utility3D.h"
 #include "SkyDome.h"
 
 // リソース名
@@ -13,7 +14,7 @@ void SkyDome::Update(void)
 {
 	// スカイドームをゆっくり回転させる
 	transform_.quaRot = Quaternion::Mult(transform_.quaRot,
-		Quaternion::AngleAxis(AsoUtility::Deg2RadF(-0.01f), AsoUtility::AXIS_Y));
+		Quaternion::AngleAxis(CommonUtility::Deg2Rad(-0.01f), Utility3D::AXIS_Y));
 
 	// モデル制御更新
 	transform_.Update();
@@ -42,7 +43,7 @@ void SkyDome::InitTransform(void)
 	transform_.quaRotLocal = Quaternion::Identity();
 	transform_.quaRotLocal =
 		Quaternion::Mult(transform_.quaRotLocal,
-			Quaternion::AngleAxis(AsoUtility::Deg2RadF(180.0f), AsoUtility::AXIS_Y));
+			Quaternion::AngleAxis(CommonUtility::Deg2Rad(180.0f), Utility3D::AXIS_Y));
 	transform_.pos = { 0.0f, 0.0f, 0.0f };
 	transform_.Update();
 }

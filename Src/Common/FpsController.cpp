@@ -1,6 +1,4 @@
 #include <DxLib.h>
-#include <string>
-#include <thread>
 #include "FpsController.h"
 
 FpsController::FpsController(int fixedFps)
@@ -18,8 +16,6 @@ FpsController::FpsController(int fixedFps)
     // DxLib‚Ì‚’¼“¯Šú‘Ò‚¿‚ğ–³Œø‰»
     SetWaitVSyncFlag(false);
 }
-
-FpsController::~FpsController(void){}
 
 void FpsController::Wait()
 {

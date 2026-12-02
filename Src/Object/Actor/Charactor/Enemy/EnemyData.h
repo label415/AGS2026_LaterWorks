@@ -72,7 +72,7 @@ public:
 	EnemyData(void);
 
 	// デストラクタ
-	~EnemyData(void);
+	~EnemyData(void) = default;
 
 	// JSONからデータを読み込んで格納する
 	void LoadFromJson(const Json& json);

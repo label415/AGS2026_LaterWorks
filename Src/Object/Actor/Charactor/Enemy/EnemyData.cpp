@@ -26,10 +26,6 @@ EnemyData::EnemyData(void)
 {
 }
 
-EnemyData::~EnemyData(void)
-{
-}
-
 void EnemyData::LoadFromJson(const Json& json)
 {
 	if (!json.is_object()) return;

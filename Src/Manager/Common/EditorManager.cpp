@@ -1,5 +1,6 @@
 ﻿#include <algorithm>
 #include "../../Libs/ImGui/imgui.h"
+#include "ResourceManager.h"
 #include "SceneManager.h"
 #include "EditorManager.h"
 

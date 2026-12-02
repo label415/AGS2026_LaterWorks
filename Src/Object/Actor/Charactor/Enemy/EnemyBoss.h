@@ -1,10 +1,9 @@
 #pragma once
+#include "../../../../Manager/Game/EnemyStateManager.h"
 #include "../../../../Utility/JsonUtility.h"
 #include "AI/BossAl.h"
 #include "AI/EnemyBlackboard.h"
 #include "EnemyBase.h"
-
-class EnemyStateManager;
 
 class EnemyBoss : public EnemyBase
 {
@@ -18,10 +17,10 @@ public:
 
 	static constexpr float FOV_HALF_ANGLE = 20.0f;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“í•Ê
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥
 	using ANIM_TYPE = EnemyData::ANIM_TYPE;
 
-	// ƒGƒlƒ~[ó‘Ô
+	// ã‚¨ãƒãƒŸãƒ¼çŠ¶æ…‹
 	enum class STATE
 	{
 		IDLE,
@@ -32,7 +31,7 @@ public:
 		DIE
 	};
 
-	// UŒ‚ƒRƒ“ƒ{§Œä
+	// æ”»æ’ƒã‚³ãƒ³ãƒœåˆ¶å¾¡
 	struct ATTACK_COMBO
 	{
 		ANIM_TYPE animType = ANIM_TYPE::IDLE;
@@ -47,80 +46,80 @@ public:
 		bool IsValidInterrupt(float s) const { return s > stepInterrupt; }
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	EnemyBoss(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	virtual ~EnemyBoss(void) override;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~EnemyBoss(void) override = default;
 
-	// ƒŠƒ\[ƒX‰ğ•ú
+	// ãƒªã‚½ãƒ¼ã‚¹è§£æ”¾
 	void Release(void) override;
 
-	// ƒ‰ƒ“ƒ^ƒCƒ€—pGUI•`‰æ
+	// ãƒ©ãƒ³ã‚¿ã‚¤ãƒ ç”¨GUIæç”»
 	void UpdateGui(void) override;
 
-	// EnemyData.json‚Ö‚Ì’¼ÚQÆ‚ğæ“¾
+	// EnemyData.jsonã¸ã®ç›´æ¥å‚ç…§ã‚’å–å¾—
 	Json& GetJsonData(void) const;
 
-	// ƒuƒ‰ƒbƒNƒ{[ƒh‚ğæ“¾
+	// ãƒ–ãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ‰ã‚’å–å¾—
 	EnemyBlackboard& GetBlackboard(void) { return blackBoard_; }
 	const EnemyBlackboard& GetBlackboard(void) const { return blackBoard_; }
 
-	// ’Ç”ö‘ÎÛ(ƒvƒŒƒCƒ„[)‚Ìó‘ÔQÆ‚ğİ’è
+	// è¿½å°¾å¯¾è±¡(ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼)ã®çŠ¶æ…‹å‚ç…§ã‚’è¨­å®š
 	void SetTargetState(const int* targetState) { targetState_ = targetState; }
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	void InitLoad(void) override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ìƒgƒ‰ƒ“ƒXƒtƒH[ƒ€‰Šú‰»
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ åˆæœŸåŒ–
 	void InitTransform(void) override;
 
-	// ƒRƒ‰ƒCƒ_[iü•ªEƒJƒvƒZƒ‹j‚Ì‰Šú‰»
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ï¼ˆç·šåˆ†ãƒ»ã‚«ãƒ—ã‚»ãƒ«ï¼‰ã®åˆæœŸåŒ–
 	void InitCollider(void) override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒRƒ“ƒgƒ[ƒ‰[‚Ì\’z‚ÆƒAƒjƒ[ƒVƒ‡ƒ““o˜^
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã®æ§‹ç¯‰ã¨ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç™»éŒ²
 	void InitAnimation(void) override;
 
-	// ƒ[ƒhŒã‚Ì‰Šú‰»
+	// ãƒ­ãƒ¼ãƒ‰å¾Œã®åˆæœŸåŒ–
 	void InitPost(void) override;
 
-	// åXVˆ—
+	// ä¸»æ›´æ–°å‡¦ç†
 	void UpdateProcess(void) override;
 
-	// XVŒã‚ÌŒãˆ—
+	// æ›´æ–°å¾Œã®å¾Œå‡¦ç†
 	void UpdateProcessPost(void) override;
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
 	void UpdateHitCollider(void) override;
 
 private:
 
-	// ‰ß‹‚ÌƒvƒŒƒCƒ„[ó‘Ô—š—ğ‚ÌÅ‘å•Û”
+	// éå»ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼çŠ¶æ…‹å±¥æ­´ã®æœ€å¤§ä¿æŒæ•°
 	static constexpr size_t MAX_PLAYER_STATE_HISTORY = 10;
 
-	// ƒXƒe[ƒgŠÇ—
+	// ã‚¹ãƒ†ãƒ¼ãƒˆç®¡ç†
 	std::unique_ptr<EnemyStateManager> states_;
 
-	// AI”»’fŞ—¿
+	// AIåˆ¤æ–­ææ–™
 	EnemyBlackboard blackBoard_;
 
-	// ˆÓvŒˆ’èˆ—
+	// æ„æ€æ±ºå®šå‡¦ç†
 	BossAl bossAi_;
 
-	// ’Ç”ö‘ÎÛ(ƒvƒŒƒCƒ„[)‚Ìó‘Ôƒ|ƒCƒ“ƒ^
+	// è¿½å°¾å¯¾è±¡(ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼)ã®çŠ¶æ…‹ãƒã‚¤ãƒ³ã‚¿
 	const int* targetState_;
 
-	// JSON‚Ì•ÏX‚ğTransformEƒRƒ‰ƒCƒ_[EƒAƒjƒ‘¬“x‚É‘¦”½‰f‚·‚é
+	// JSONã®å¤‰æ›´ã‚’Transformãƒ»ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ»ã‚¢ãƒ‹ãƒ¡é€Ÿåº¦ã«å³æ™‚åæ˜ ã™ã‚‹
 	void ApplyJson(void);
 
-	// ƒXƒe[ƒg‰Šú‰»
+	// ã‚¹ãƒ†ãƒ¼ãƒˆåˆæœŸåŒ–
 	void InitState(void);
 
-	// ƒuƒ‰ƒbƒNƒ{[ƒhXV
+	// ãƒ–ãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ‰æ›´æ–°
 	void SetBlackboard(void);
 
-	// ’Ç”ö•ûŒüæ“¾
+	// è¿½å°¾æ–¹å‘å–å¾—
 	void SetTargetDir(void);
 };

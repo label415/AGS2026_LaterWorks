@@ -9,10 +9,6 @@ EnemyStateManager::EnemyStateManager(EnemyBoss& enemyBoss)
 	states_.clear();
 }
 
-EnemyStateManager::~EnemyStateManager(void)
-{
-}
-
 void EnemyStateManager::AddState(int stateId, std::unique_ptr<StateBase<EnemyBoss>> state)
 {
 	states_.emplace(stateId, std::move(state));

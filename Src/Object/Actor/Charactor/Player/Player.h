@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <functional>
 #include "../../../../Utility/JsonUtility.h"
 #include "../CharactorBase.h"
 #include "../StateBase.h"
@@ -28,6 +27,7 @@ public:
 	// プレイヤー状態
 	enum class STATE
 	{
+		NONE,
 		IDLE,
 		MOVE,
 		ATTACK,
@@ -70,7 +70,7 @@ public:
 	Player(void);
 
 	// デストラクタ
-	~Player(void);
+	~Player(void) override = default;
 
 	// ランタイム用GUI描画(現在座標・現在HP確認等)
 	void UpdateGui(void) override;

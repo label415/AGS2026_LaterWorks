@@ -1,10 +1,8 @@
 ﻿#include "../../Object/Actor/Weapon/WeaponBase.h"
-#include "../../Object/Actor/Weapon/WeaponGan.h"
 #include "../../Object/Actor/Weapon/WeaponSaw.h"
 #include "../../Object/Actor/Weapon/WeaponShield.h"
 #include "../../Object/Actor/Weapon/WeaponSword.h"
 #include "../Common/EditorManager.h"
-#include "../Common/ResourceManager.h"
 #include "WeaponManager.h"
 
 namespace
@@ -12,13 +10,7 @@ namespace
 	constexpr const wchar_t* JSON_WEAPON_DATA_NAME = L"WeaponData";
 }
 
-WeaponManager::WeaponManager(void)
-{
-}
-
-WeaponManager::~WeaponManager(void)
-{
-}
+WeaponManager::WeaponManager(void){}
 
 void WeaponManager::Add(
 	WeaponBase::WEAPON_TYPE weaponType,

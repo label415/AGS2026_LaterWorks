@@ -11,7 +11,7 @@ public:
     FpsController(int fixedFps);
 
     // デストラクタ
-    ~FpsController(void);
+    ~FpsController(void) = default;
 
     // 1フレームごとのFPS制御
     // ( ScreenFlip後に呼ぶこと ）

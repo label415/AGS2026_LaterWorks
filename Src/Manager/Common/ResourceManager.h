@@ -60,7 +60,7 @@ private:
 	ResourceManager(const ResourceManager& manager) = delete;
 
 	// デストラクタ
-	~ResourceManager(void)override = default;
+	~ResourceManager(void) override = default;
 
 	// 内部ロード
 	ResourceBase& _Load(std::wstring src);

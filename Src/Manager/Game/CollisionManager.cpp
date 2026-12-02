@@ -4,6 +4,7 @@
 #include "../../Object/Common/Collider/ColliderModel.h"
 #include "../../Object/Common/Collider/ColliderSphere.h"
 #include "../../Object/Common/Transform.h"
+#include "../../Utility/CollisionUtility.h"
 #include "CollisionManager.h"
 
 CollisionManager::CollisionManager(void)

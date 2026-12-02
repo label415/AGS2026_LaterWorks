@@ -9,7 +9,7 @@ public:
 	DebugScene(void);
 
 	// デストラクタ
-	~DebugScene(void) override;
+	~DebugScene(void) override = default;
 
 	// 読み込み  
 	void Load(void)override;
@@ -20,17 +20,11 @@ public:
 	// 更新  
 	void Update(void) override;
 
-	// GUI更新
-	void UpdateGui(void) override;
-
 	// 描画  
 	void Draw(void) override;
 
 	// 解放  
 	void Release(void) override;
-
-private:
-
 
 };
 

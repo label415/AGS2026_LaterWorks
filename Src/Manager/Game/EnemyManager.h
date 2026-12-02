@@ -13,7 +13,7 @@ public:
 	EnemyManager(void);
 
 	// デストラクタ
-	~EnemyManager(void);
+	~EnemyManager(void) = default;
 
 	// 読み込み
 	void Load(void);

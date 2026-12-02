@@ -10,8 +10,6 @@ Fader::Fader(void)
 	isEnd_(true)
 {}
 
-Fader::~Fader(void){}
-
 void Fader::SetFade(STATE state)
 {
 	state_ = state;

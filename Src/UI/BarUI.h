@@ -13,7 +13,7 @@ public:
 		float frameScl = 1.0f, float initRate = 1.0f);
 
 	// デストラクタ
-	~BarUI(void)override = default;
+	~BarUI(void) override = default;
 
 	// 更新
 	void Update(void)override;

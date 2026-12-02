@@ -21,10 +21,6 @@ AnimationController::AnimationController(int modelId)
 {
 }
 
-AnimationController::~AnimationController(void)
-{
-}
-
 void AnimationController::Add(int type, float speed, const std::wstring path, float blendTime)
 {
 	// 外部FBXからアニメーションを追加する

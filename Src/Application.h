@@ -1,15 +1,17 @@
 ﻿#pragma once
 #include <memory>
 #include <string>
+#include "Common/FpsController.h"
 #include "Template/Singleton.h"
 #include "Template/Vector2Template.h"
 
-class FpsController;
-
 class Application : public Singleton<Application>
 {
+
 	friend class Singleton<Application>;
+
 public:
+
 	// スクリーンサイズ
 	static constexpr int SCREEN_SIZE = 100;
 
@@ -58,7 +60,9 @@ public:
 
 	// ゲーム終了フラグ設定
 	void SetIsEnd(void);
+
 private:
+
 	// FPSコントローラー
 	std::unique_ptr<FpsController> fpsController_;
 
@@ -73,5 +77,6 @@ private:
 	Application(const Application& instance) = default;
 
 	// デストラクタも同様
-	~Application(void) = default;
+	~Application(void) override = default;
+
 };

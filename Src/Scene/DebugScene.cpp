@@ -1,5 +1,4 @@
-﻿#include "../Libs/ImGuiWrapper.h"
-#include "../Manager/Common/EditorManager.h"
+﻿#include "../Manager/Common/EditorManager.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "DebugScene.h"
@@ -8,17 +7,9 @@ DebugScene::DebugScene(void)
 {
 }
 
-DebugScene::~DebugScene(void)
-{
-}
+void DebugScene::Load(void){}
 
-void DebugScene::Load(void)
-{
-}
-
-void DebugScene::LoadEnd(void)
-{
-}
+void DebugScene::LoadEnd(void){}
 
 void DebugScene::Update(void)
 {
@@ -35,7 +26,7 @@ void DebugScene::Update(void)
 	}
 }
 
-void DebugScene::UpdateGui(void)
+void DebugScene::Draw(void)
 {
 #ifdef _DEBUG
 	// 統合エディタのGUI更新・描画
@@ -43,11 +34,4 @@ void DebugScene::UpdateGui(void)
 #endif
 }
 
-void DebugScene::Draw(void)
-{
-	// コライダーのデバッグ描画は CollisionManager を所有する GameScene 側で行う
-}
-
-void DebugScene::Release(void)
-{
-}
+void DebugScene::Release(void){}

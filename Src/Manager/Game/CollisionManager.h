@@ -1,8 +1,7 @@
 ﻿#pragma once
-#include <functional>
+#include <DxLib.h>
 #include <memory>
 #include <vector>
-#include "../../Utility/CollisionUtility.h"
 
 class ActorBase;
 class ColliderBase;

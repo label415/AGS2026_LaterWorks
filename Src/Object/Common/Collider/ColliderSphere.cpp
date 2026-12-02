@@ -1,5 +1,4 @@
 #include "../../Common/Transform.h"
-#include "ColliderModel.h"
 #include "ColliderSphere.h"
 
 ColliderSphere::ColliderSphere(
@@ -25,8 +24,6 @@ ColliderSphere::ColliderSphere(
 	data_(data)
 {
 }
-
-ColliderSphere::~ColliderSphere(void) {}
 
 void ColliderSphere::DrawDebug(int color)
 {

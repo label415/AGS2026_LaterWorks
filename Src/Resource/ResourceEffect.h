@@ -9,7 +9,7 @@ public:
 	ResourceEffect(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceEffect(void)override = default;
+	~ResourceEffect(void) override = default;
 
 	// 読み込み
 	void Load(void)override;

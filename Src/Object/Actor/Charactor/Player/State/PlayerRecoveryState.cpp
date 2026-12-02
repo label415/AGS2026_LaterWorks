@@ -1,9 +1,6 @@
 ﻿#include "../../../../../Manager/Common/EffectManager.h"
-#include "../../../../../Manager/Common/InputManager.h"
-#include "../../../../../Manager/Common/ResourceManager.h"
-#include "../../../../../Manager/Common/SceneManager.h"
 #include "../../../../../Manager/Common/SoundManager.h"
-#include "../../../../../Utility/AsoUtility.h"
+#include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"
 #include "PlayerRecoveryState.h"
 
@@ -21,8 +18,8 @@ void PlayerRecoveryState::StartState(Player& player)
 	VECTOR effectPos =
 		MV1GetFramePosition(player.transform_.modelId, es.hitEffectFrameNo);
 	VECTOR effectScale =
-		VScale(AsoUtility::VECTOR_ONE, es.effectRecoveryScale);
-	VECTOR effectRot = AsoUtility::VECTOR_ZERO;
+		VScale(Utility3D::VECTOR_ONE, es.effectRecoveryScale);
+	VECTOR effectRot = Utility3D::VECTOR_ZERO;
 	player.effMng_.PlayEffect(
 		EffectManager::EFFECT_ID::HP_ABSOLUTE,
 		effectPos, effectRot, effectScale);

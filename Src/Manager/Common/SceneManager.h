@@ -4,7 +4,6 @@
 #include <memory>
 #include <vector>
 #include "../../Template/Singleton.h"
-#include "../../Template/Vector2Template.h"
 
 class SceneBase;
 class Fader;
@@ -117,7 +116,7 @@ private:
 	SceneManager(const SceneManager& instance) = delete;
 
 	// デストラクタ
-	~SceneManager(void)override = default;
+	~SceneManager(void) override = default;
 
 	// 指定されたシーンIDのインスタンスを生成する
 	std::unique_ptr<SceneBase> CreateScene(SCENE_ID sceneId);
