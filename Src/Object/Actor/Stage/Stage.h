@@ -8,6 +8,7 @@ class ColliderModel;
 class Stage :public ActorBase
 {
 public:
+
 	// コンストラクタ
 	Stage(void){}
 
@@ -19,7 +20,9 @@ public:
 
 	//描画処理
 	void Draw(void)override;
+
 protected:
+
 	// リソースロード
 	void InitLoad(void)override;
 
@@ -37,17 +40,19 @@ protected:
 
 	// 当たり判定衝突時の更新処理
 	void UpdateHitCollider(void)override{}
+
 private:
+
 	// ステージモデル座標
 	static constexpr VECTOR STAGE_POS = { 0.0f, -100.0f, 0.0f };
 	// ステージモデル大きさ
 	static constexpr VECTOR STAGE_SCALE = { 1.0f, 1.0f, 1.0f };
 
 	// 除外フレーム名称
-	const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground", };
+	const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"", };
 
 	// 対象フレーム
-	const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Ground", L"Rocka" };
+	const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Wall", L"Rock" };
 
 	// 対象フレームの不透明度率
 	std::vector<int> frameOpacityRate_;
@@ -57,5 +62,6 @@ private:
 
 	// 対象フレームかどうかを判定
 	bool IsRateFrame(int frameIdx) const;
+
 };
 

@@ -75,7 +75,7 @@ void EnemyBoss::InitLoad(void)
 	// JSONデータを格納クラスへ読み込む
 	data_.LoadFromJson(GetJsonData());
 
-	// ボスモデルとアニメーションの非同期読み込みのみ開始（Duplicate待ちは行わない）
+	// ボスモデルとアニメーションの非同期読み込みのみ開始
 	resMng_.Load(MODEL_ENEMY_BOSS_NAME);
 	for (const auto& entry : ANIM_RES_TABLE)
 	{
@@ -292,6 +292,7 @@ void EnemyBoss::InitState(void)
 	// 旋回
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::CHSDR), std::make_unique<BossChaseState>());
+
 	// 攻撃
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::ATTACK)

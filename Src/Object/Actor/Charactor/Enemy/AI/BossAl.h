@@ -4,7 +4,7 @@
 #include <vector>
 #include "EnemyBlackboard.h"
 
-// ボスエネミーの意思決定(状態遷移ルールの一括管理・評価)を行うAIクラス
+// ボスエネミーの意思決定
 class BossAl
 {
 public:
@@ -27,35 +27,33 @@ public:
 	// ボスの全遷移条件ルールを登録・初期化する
 	void Init(void);
 
-	// ブラックボードを優先度順に評価し、次に遷移すべき状態IDを返す(遷移不要ならINVALID_STATE)
+	// ブラックボードを優先度順に評価し、次に遷移すべき状態IDを返す
 	int DecideNextState(const EnemyBlackboard& bb) const;
 
-	// --- 条件式の合成ヘルパー ---
 
-	// 2つの条件式をAND合成する(両方trueのときtrue)
+	// 2つの条件式をAND合成する
 	static Condition And(const Condition& a, const Condition& b);
 
-	// 2つの条件式をOR合成する(どちらか一方がtrueのときtrue)
+	// 2つの条件式をOR合成する
 	static Condition Or(const Condition& a, const Condition& b);
 
-	// 条件式の真偽を反転する(NOT)
+	// 条件式の真偽を反転する
 	static Condition Not(const Condition& a);
 
-	// --- 再利用可能な共通条件パーツ ---
 
-	// 対象がボスの正面視野角(±halfAngleDeg度)以内にいるか
+	// 対象がボスの正面視野角以内にいるか
 	static Condition IsInFov(float halfAngleDeg);
 
-	// 対象がボスの正面視野角(±halfAngleDeg度)より外にいるか
+	// 対象がボスの正面視野角より外にいるか
 	static Condition IsOutOfFov(float halfAngleDeg);
 
-	// 対象との距離が指定値(dist)以下か
+	// 対象との距離が指定値以下か
 	static Condition IsDistLessEq(float dist);
 
-	// 対象との距離が指定値(dist)より大きいか
+	// 対象との距離が指定値より大きいか
 	static Condition IsDistGreater(float dist);
 
-	// 対象との距離が指定範囲(minDist～maxDist)内か
+	// 対象との距離が指定範囲内か
 	static Condition IsDistInRange(float minDist, float maxDist);
 
 	// 残りHP割合(0.0～1.0)が指定値(rate)以下か
@@ -78,11 +76,11 @@ private:
 	// 1件分の状態遷移ルール
 	struct TransitionRule
 	{
-		// 遷移元の状態ID(ANY_STATEなら全状態から評価)
+		// 遷移元の状態ID
 		int fromState = ANY_STATE;
 		// 遷移先の状態ID
 		int toState = INVALID_STATE;
-		// 優先度(値が大きいルールほど先に評価される)
+		// 優先度
 		int priority = 0;
 		// 遷移を発火させる条件式
 		Condition condition;

@@ -354,7 +354,6 @@ void Camera::SetDefault(void)
 	fixationPos_ = Utility3D::VECTOR_ZERO;
 
 	// ロックオン情報をクリア
-	// (前のシーンの敵を指したままにならないように)
 	targetColliders_.clear();
 	targetCollider_.reset();
 }

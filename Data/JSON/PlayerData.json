@@ -58,7 +58,7 @@
     "line": {
       "endPos": {
         "x": 0.0,
-        "y": -10.0,
+        "y": -15.0,
         "z": 0.0
       },
       "startPos": {
@@ -120,7 +120,7 @@
     "lockFrameNo": 1,
     "lockPos1": {
       "x": 0.0,
-      "y": 78.0,
+      "y": 60.0,
       "z": 0.0
     },
     "recoveryTriggerStep": 10.0,

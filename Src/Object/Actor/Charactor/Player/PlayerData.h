@@ -73,7 +73,7 @@ public:
 		float effectRecoveryScale = 10.0f;
 		int hitEffectFrameNo = 2;
 		int lockFrameNo = 1;
-		VECTOR lockPos1 = { 0.0f, 78.0f, 0.0f };
+		VECTOR lockPos1 = { 0.0f, 60.0f, 0.0f };
 		float recoveryTriggerStep = 10.0f;
 		int seVolume = 50;
 		float upLockPosYAdd = 0.7f;

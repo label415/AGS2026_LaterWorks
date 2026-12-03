@@ -18,9 +18,14 @@ public:
 		RUN,
 		LEFT_ROT,
 		RIGHT_ROT,
-		ATTACK,
-		COMBO,
+		ONE_HAND_ATTACK,
+		ONE_HAND_CONMO,
+		TWO_HAND_ATTACK,
+		TWO_HAND_CONMO,
+		FLINCHING,
+		GUARD,
 		DAMAGE,
+		DIE
 	};
 
 	// トランスフォームデータ

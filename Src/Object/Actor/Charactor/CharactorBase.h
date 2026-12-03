@@ -57,7 +57,7 @@ protected:
     // 落下判定の内積しきい値
     static constexpr float FALL_DOT_THRESHOLD = 0.9f;
     // 地面押し上げオフセット量
-    static constexpr float GROUND_PUSH_UP_OFFSET = 2.0f;
+    static constexpr float GROUND_PUSH_UP_OFFSET = 1.0f;
 
     //アニメーションコントローラ
     std::unique_ptr<AnimationController> animationController_;

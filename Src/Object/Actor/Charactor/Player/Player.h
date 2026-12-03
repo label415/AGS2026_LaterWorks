@@ -107,7 +107,7 @@ protected:
 	// 大きさ、回転、座標のトランスフォーム初期化
 	void InitTransform(void) override;
 
-	// コライダー（線分・カプセル）の初期化
+	// コライダーの初期化
 	void InitCollider(void) override;
 
 	// アニメーションコントローラーの構築とアニメーション登録

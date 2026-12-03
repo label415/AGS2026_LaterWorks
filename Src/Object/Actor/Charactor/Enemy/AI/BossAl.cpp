@@ -42,8 +42,7 @@ void BossAl::Init(void)
 	auto isRunStart       = IsDistGreater(DIST_RUN_START);                            // 走り開始距離外
 	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ATTACK))); // 正面＆射程内＆CT完了
 
-	// --- 1. 終了・復帰条件(高い優先度で確実に待機へ戻す) ---
-	// 旋回中：対象を正面(視野角内)にとらえたら待機へ戻る
+	// 旋回中：対象を正面にとらえたら待機へ戻る
 	AddTransition(ST_CHASE, ST_IDLE, 70, isInFov);
 
 	// 歩き・走り中：十分近づいたら待機へ戻る
@@ -52,27 +51,27 @@ void BossAl::Init(void)
 	// 攻撃中：攻撃モーション等の行動が完了したら待機へ戻る
 	AddTransition(ST_ATTACK, ST_IDLE, 80, isActionFinished);
 
-	// --- 2. 視野角外への対応(旋回) ---
 	// 待機中：対象が視野角の外にいるなら旋回へ遷移して正面に向き直す
 	AddTransition(ST_IDLE, ST_CHASE, 60, isOutFov);
 
-	// --- 3. 移動速度(歩き⇔走り)の切り替え ---
 	// 歩き中：正面かつ対象がさらに離れたら走りへ切り替え
 	AddTransition(ST_WALK, ST_RUN, 40, And(isInFov, isRunStart));
+
 	// 走り中：正面かつある程度近づいたら歩きへ落とす
 	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
 
-	// --- 4. 待機からの接近開始 ---
-	// 待機中：正面かつ遠距離なら走りへ(歩きより高優先度)
+	// 待機中：正面かつ遠距離なら走りへ
 	AddTransition(ST_IDLE, ST_RUN, 35, And(isInFov, isRunStart));
+
 	// 待機中：正面かつ中距離なら歩きへ
 	AddTransition(ST_IDLE, ST_WALK, 30, And(isInFov, isWalkStart));
 
-	// --- 5. 攻撃・死亡の遷移 ---
 	// 待機・歩き・走り中：攻撃可能条件を満たしたら攻撃へ遷移
 	AddTransition({ ST_IDLE, ST_WALK, ST_RUN }, ST_ATTACK, 50, canAttack);
+
 	// 全状態から最優先：HPが0以下になったら死亡へ割り込み遷移
 	AddTransition(ANY_STATE, ST_DIE, 100, isDead);
+
 	(void)canAttack;
 	(void)isDead;
 	(void)ST_DIE;
@@ -136,8 +135,6 @@ void BossAl::AddTransition(
 		});
 }
 
-// --- 条件式の合成ヘルパー ---
-
 BossAl::Condition BossAl::And(const Condition& a, const Condition& b)
 {
 	// 両方の条件が成立したときのみtrueを返す新しい条件式を生成
@@ -155,8 +152,6 @@ BossAl::Condition BossAl::Not(const Condition& a)
 	// 条件の結果を反転して返す新しい条件式を生成
 	return [a](const EnemyBlackboard& bb) { return !a(bb); };
 }
-
-// --- 再利用可能な共通条件パーツ ---
 
 BossAl::Condition BossAl::IsInFov(float halfAngleDeg)
 {
