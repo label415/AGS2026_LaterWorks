@@ -1,15 +1,10 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../Utility/Utility2D.h"
 #include "BillboardUI.h"
 
 BillboardUI::BillboardUI(
-	int img,
-	const VECTOR& worldPos,
-	float size,
-	Vector2F center,
-	float angle,
-	bool disableZBuffer,
-	int alpha)
+	int img, const VECTOR& worldPos, float size,
+	Vector2F center,float angle, bool disableZBuffer, int alpha)
 	: UIBase(img, Utility2D::VECTOR2F_ZERO, { size, size })
 	, worldPos_(worldPos)
 	, center_(center)

@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <memory>
-#include <string>
 #include "../../Resource/ResourceBase.h"
 #include "../../Resource/ResourceJson.h"
 #include "../../Template/Singleton.h"

@@ -1,6 +1,4 @@
-﻿#include <algorithm>
-#include <DxLib.h>
-#include <EffekseerForDXLib.h>
+﻿#include "pch.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Utility/CollisionUtility.h"

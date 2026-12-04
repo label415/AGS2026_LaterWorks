@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <string>
 #include "../Object/Common/Collider2D/ColliderBox2D.h"
 #include "SceneBase.h"
 

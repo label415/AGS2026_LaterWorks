@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "ColliderBox2D.h"
 
 ColliderBox2D::ColliderBox2D(TAG tag, const Vector2F& pos, float width, float height)

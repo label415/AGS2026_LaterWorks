@@ -1,1 +1,2 @@
-﻿#include "WeaponGan.h"
+﻿#include "pch.h"
+#include "WeaponGan.h"

@@ -1,7 +1,4 @@
 #pragma once
-#include <DxLib.h>
-#include <map>
-#include <vector>
 #include "../../../../Utility/JsonUtility.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"

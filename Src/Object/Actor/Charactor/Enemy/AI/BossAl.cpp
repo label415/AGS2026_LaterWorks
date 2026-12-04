@@ -1,21 +1,19 @@
-#include <algorithm>
+#include "pch.h"
 #include "../EnemyBoss.h"
 #include "BossAl.h"
 
 namespace
 {
 	// 行動判定に使用する距離閾値
-	// ※開始距離と終了距離に差(ヒステリシス)を設け、境界付近での状態往復(チャタリング)を防ぐ
 	constexpr float DIST_ATTACK_RANGE = 250.0f; // 攻撃を開始する距離
 	constexpr float DIST_WALK_STOP    = 350.0f; // 接近を終了して待機へ戻る距離
 	constexpr float DIST_WALK_START   = 450.0f; // 待機から歩き接近を開始する距離
 	constexpr float DIST_RUN_STOP     = 650.0f; // 走りから歩きへ速度を落とす距離
 	constexpr float DIST_RUN_START    = 800.0f; // 遠距離のため走り接近へ切り替える距離
+	constexpr float TIME_WAIT_AND_SEE = 2.5f;   // 横移動の様子見を行う時間(秒)
 }
 
-BossAl::BossAl(void)
-{
-}
+BossAl::BossAl(void){}
 
 void BossAl::Init(void)
 {
@@ -23,12 +21,19 @@ void BossAl::Init(void)
 	rules_.clear();
 
 	// 状態IDをローカル定数にまとめて可読性を上げる
-	constexpr int ST_IDLE   = static_cast<int>(EnemyBoss::STATE::IDLE);
-	constexpr int ST_WALK   = static_cast<int>(EnemyBoss::STATE::WALK);
-	constexpr int ST_RUN    = static_cast<int>(EnemyBoss::STATE::RUN);
-	constexpr int ST_CHASE  = static_cast<int>(EnemyBoss::STATE::CHSDR);
-	constexpr int ST_ATTACK = static_cast<int>(EnemyBoss::STATE::ATTACK);
-	constexpr int ST_DIE    = static_cast<int>(EnemyBoss::STATE::DIE);
+	constexpr int ST_IDLE            = static_cast<int>(EnemyBoss::STATE::IDLE);
+	constexpr int ST_WALK            = static_cast<int>(EnemyBoss::STATE::WALK);
+	constexpr int ST_RUN             = static_cast<int>(EnemyBoss::STATE::RUN);
+	constexpr int ST_CHASE           = static_cast<int>(EnemyBoss::STATE::CHSDR);
+	constexpr int ST_WAIT_AND_SEE    = static_cast<int>(EnemyBoss::STATE::WAIT_AND_SEE);
+	constexpr int ST_ONE_HAND_ATTACK = static_cast<int>(EnemyBoss::STATE::ONE_HAND_ATTACK);
+	constexpr int ST_ONE_HAND_COMBO  = static_cast<int>(EnemyBoss::STATE::ONE_HAND_CONMO);
+	constexpr int ST_TWO_HAND_ATTACK = static_cast<int>(EnemyBoss::STATE::TWO_HAND_ATTACK);
+	constexpr int ST_TWO_HAND_COMBO  = static_cast<int>(EnemyBoss::STATE::TWO_HAND_CONMO);
+	constexpr int ST_FLINCHING       = static_cast<int>(EnemyBoss::STATE::FLINCHING);
+	constexpr int ST_GUARD           = static_cast<int>(EnemyBoss::STATE::GUARD);
+	constexpr int ST_DAMAGE          = static_cast<int>(EnemyBoss::STATE::DAMAGE);
+	constexpr int ST_DIE             = static_cast<int>(EnemyBoss::STATE::DIE);
 
 	// --- 再利用する共通条件式を作成 ---
 	auto isDead           = IsDead();                                                 // HPが0以下
@@ -40,41 +45,51 @@ void BossAl::Init(void)
 	auto isWalkStart      = IsDistGreater(DIST_WALK_START);                           // 歩き開始距離外
 	auto isRunStop        = IsDistLessEq(DIST_RUN_STOP);                              // 走り解除距離内
 	auto isRunStart       = IsDistGreater(DIST_RUN_START);                            // 走り開始距離外
-	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ATTACK))); // 正面＆射程内＆CT完了
+	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ONE_HAND_ATTACK))); // 正面＆射程内＆CT完了
 
-	// 旋回中：対象を正面にとらえたら待機へ戻る
-	AddTransition(ST_CHASE, ST_IDLE, 70, isInFov);
-
-	// 歩き・走り中：十分近づいたら待機へ戻る
-	AddTransition({ ST_WALK, ST_RUN }, ST_IDLE, 65, isWalkStop);
-
-	// 攻撃中：攻撃モーション等の行動が完了したら待機へ戻る
-	AddTransition(ST_ATTACK, ST_IDLE, 80, isActionFinished);
-
-	// 待機中：対象が視野角の外にいるなら旋回へ遷移して正面に向き直す
-	AddTransition(ST_IDLE, ST_CHASE, 60, isOutFov);
-
-	// 歩き中：正面かつ対象がさらに離れたら走りへ切り替え
-	AddTransition(ST_WALK, ST_RUN, 40, And(isInFov, isRunStart));
-
-	// 走り中：正面かつある程度近づいたら歩きへ落とす
-	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
-
-	// 待機中：正面かつ遠距離なら走りへ
-	AddTransition(ST_IDLE, ST_RUN, 35, And(isInFov, isRunStart));
-
-	// 待機中：正面かつ中距離なら歩きへ
-	AddTransition(ST_IDLE, ST_WALK, 30, And(isInFov, isWalkStart));
-
-	// 待機・歩き・走り中：攻撃可能条件を満たしたら攻撃へ遷移
-	AddTransition({ ST_IDLE, ST_WALK, ST_RUN }, ST_ATTACK, 50, canAttack);
-
-	// 全状態から最優先：HPが0以下になったら死亡へ割り込み遷移
+	// HPが0以下になったら死亡へ割り込み遷移
 	AddTransition(ANY_STATE, ST_DIE, 100, isDead);
 
-	(void)canAttack;
-	(void)isDead;
-	(void)ST_DIE;
+	// 待機・歩き・走り・様子見中：攻撃可能条件を満たしたら攻撃へ遷移
+	AddTransition({ ST_IDLE, ST_WALK, ST_RUN, ST_WAIT_AND_SEE }, ST_ONE_HAND_ATTACK, 50, canAttack);
+
+	// 攻撃・リアクション中：行動が完了したら待機へ戻る
+	AddTransition({ ST_ONE_HAND_ATTACK, ST_ONE_HAND_COMBO, ST_TWO_HAND_ATTACK
+		, ST_TWO_HAND_COMBO, ST_FLINCHING, ST_GUARD, ST_DAMAGE }, ST_IDLE, 80, isActionFinished);
+
+	/// 待機中
+	// 正面かつ遠距離なら走りへ
+	AddTransition(ST_IDLE, ST_RUN, 35, And(isInFov, isRunStart));
+	// 正面かつ中距離なら歩きへ
+	AddTransition(ST_IDLE, ST_WALK, 30, And(isInFov, isWalkStart));
+	// 正面かつ様子見距離内なら横移動の様子見へ
+	AddTransition(ST_IDLE, ST_WAIT_AND_SEE, 25, And(isInFov, IsDistInRange(DIST_ATTACK_RANGE, DIST_WALK_START)));
+	// 対象が視野角の外にいるなら旋回へ遷移して正面に向き直す
+	AddTransition(ST_IDLE, ST_CHASE, 60, isOutFov);
+
+	/// 旋回中
+	// 対象を正面にとらえたら待機へ戻る
+	AddTransition(ST_CHASE, ST_IDLE, 70, isInFov);
+
+	/// 歩き中
+	// 正面かつ対象がさらに離れたら走りへ切り替え
+	AddTransition(ST_WALK, ST_RUN, 40, And(isInFov, isRunStart));
+	// 十分近づいたら横移動へ切り替え
+	AddTransition(ST_WALK, ST_WAIT_AND_SEE, 45, And(isInFov, isWalkStop));
+
+	/// 走り中
+	// 正面かつある程度近づいたら歩きへ落とす
+	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
+
+	/// 横移動中
+	// 対象が視野角の外に出たら旋回へ
+	AddTransition(ST_WAIT_AND_SEE, ST_CHASE, 60, isOutFov);
+	// 遠距離に離れたら走りへ
+	AddTransition(ST_WAIT_AND_SEE, ST_RUN, 40, And(isInFov, isRunStart));
+	// 距離が開いたら歩き接近へ
+	AddTransition(ST_WAIT_AND_SEE, ST_WALK, 35, And(isInFov, isWalkStart));
+	// 一定時間経過したら待機へ戻る
+	AddTransition(ST_WAIT_AND_SEE, ST_ONE_HAND_COMBO, 20, IsStateElapsedGreaterEq(TIME_WAIT_AND_SEE));
 }
 
 int BossAl::DecideNextState(const EnemyBlackboard& bb) const
@@ -82,7 +97,7 @@ int BossAl::DecideNextState(const EnemyBlackboard& bb) const
 	// rules_は優先度降順に並んでいるため、最初に条件を満たしたルールを採用する
 	for (const auto& rule : rules_)
 	{
-		// 遷移元チェック(ANY_STATE または 現在の状態と一致するルールのみ対象)
+		// 遷移元チェック
 		if (rule.fromState != ANY_STATE && rule.fromState != bb.currentState)
 		{
 			continue;
@@ -127,7 +142,7 @@ void BossAl::AddTransition(
 		rules_.push_back({ from, toState, priority, condition });
 	}
 
-	// 優先度の降順に並び替える(同優先度の場合は登録順を維持)
+	// 優先度の降順に並び替える
 	std::stable_sort(rules_.begin(), rules_.end(),
 		[](const TransitionRule& a, const TransitionRule& b)
 		{
@@ -200,7 +215,7 @@ BossAl::Condition BossAl::IsDistInRange(float minDist, float maxDist)
 
 BossAl::Condition BossAl::IsHpRateLessEq(float rate)
 {
-	// 残りHP割合がrate以下なら成立(フェーズ移行・強化行動などの判定に使用)
+	// 残りHP割合がrate以下なら成立
 	return [rate](const EnemyBlackboard& bb)
 	{
 		return bb.hpRate <= rate;
@@ -227,7 +242,7 @@ BossAl::Condition BossAl::IsActionFinished(void)
 
 BossAl::Condition BossAl::IsStateElapsedGreaterEq(float sec)
 {
-	// 現在ステートの経過時間がsec秒以上なら成立(一定時間待機後の行動切替等に使用)
+	// 現在ステートの経過時間がsec秒以上なら成立
 	return [sec](const EnemyBlackboard& bb)
 	{
 		return bb.stateElapsedTime >= sec;

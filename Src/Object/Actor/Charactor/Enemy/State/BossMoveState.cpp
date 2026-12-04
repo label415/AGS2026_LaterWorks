@@ -1,3 +1,5 @@
+#include "pch.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../EnemyBoss.h"
 #include "BossMoveState.h"
 
@@ -9,31 +11,44 @@ BossMoveState::BossMoveState(const float& moveSpeed, int animNo)
 
 void BossMoveState::StartState(EnemyBoss& enemy)
 {
-	// ˆÚ“®‘¬“x‚ğİ’è
+	// ç§»å‹•é€Ÿåº¦ã‚’è¨­å®š
 	enemy.moveSpeed_ = moveSpeed_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	enemy.animationController_->Play(animNo_);
 
+	// ç§»å‹•éŸ³SEå†ç”Ÿ
+	if (animNo_ == static_cast<int>(EnemyBoss::ANIM_TYPE::RUN))
+	{
+		enemy.sngMng_.StopSound(SoundManager::SOUND_ID::BOSS_WALK);
+		enemy.sngMng_.PlaySoundId(SoundManager::SOUND_ID::BOSS_RUN, true);
+	}
+	else
+	{
+		enemy.sngMng_.StopSound(SoundManager::SOUND_ID::BOSS_RUN);
+		enemy.sngMng_.PlaySoundId(SoundManager::SOUND_ID::BOSS_WALK, true);
+	}
 }
 
 void BossMoveState::Update(EnemyBoss& enemy)
 {
-	// ’Ç”ö•ûŒü‚ğæ“¾
+	// è¿½å°¾æ–¹å‘ã‚’å–å¾—
 	enemy.SetTargetDir();
 
-	// ˆÚ“®—Ê‚ÌXV
+	// ç§»å‹•é‡ã®æ›´æ–°
 	enemy.movePow_ =
 		VAdd(enemy.movePow_, VScale(enemy.moveDir_, enemy.moveSpeed_));
 
-	// ˆÚ“®—Ê‚ªˆÚ“®‘¬“x‚ğ’´‚¦‚È‚¢‚æ‚¤‚É§ŒÀ
+	// ç§»å‹•é‡ãŒç§»å‹•é€Ÿåº¦ã‚’è¶…ãˆãªã„ã‚ˆã†ã«åˆ¶é™
 	if (VSize(enemy.movePow_) > enemy.moveSpeed_)
 	{
-		// ˆÚ“®—Ê‚ğ³‹K‰»‚µ‚ÄˆÚ“®‘¬“x‚ÉƒXƒP[ƒŠƒ“ƒO
+		// ç§»å‹•é‡ã‚’æ­£è¦åŒ–ã—ã¦ç§»å‹•é€Ÿåº¦ã«ã‚¹ã‚±ãƒ¼ãƒªãƒ³ã‚°
 		enemy.movePow_ = VScale(VNorm(enemy.movePow_), enemy.moveSpeed_);
 	}
 }
 
 void BossMoveState::EndState(EnemyBoss& enemy)
 {
+	enemy.sngMng_.StopSound(SoundManager::SOUND_ID::BOSS_WALK);
+	enemy.sngMng_.StopSound(SoundManager::SOUND_ID::BOSS_RUN);
 }

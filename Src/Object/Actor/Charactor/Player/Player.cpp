@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../../../Application.h"
 #include "../../../../Common/Quaternion.h"
 #include "../../../../Libs/ImGui/imgui.h"
@@ -96,7 +96,8 @@ void Player::InitLoad(void)
 	data_.LoadFromJson(GetJsonData());
 
 	const auto& status = data_.GetStatus();
-	hp_ = status.maxHp;
+	maxHp_ = status.maxHp;
+	hp_ = maxHp_;
 	stamina_ = status.maxStamina;
 	recoveryBottleCount_ = status.initialRecoveryBottleCount;
 
@@ -323,7 +324,7 @@ void Player::UpdateProcess(void)
 
 void Player::UpdateProcessPost(void)
 {
-	if (targetPos_ == nullptr) return;
+	if (GetIsDead() || targetPos_ == nullptr) return;
 
 	VECTOR targetDir = GetTargetDir();
 	float targetAngleY = atan2f(targetDir.x, targetDir.z);
@@ -334,13 +335,11 @@ void Player::UpdateProcessPost(void)
 
 void Player::UpdateHitCollider(void)
 {
-	if (GetIsInvincible()) return;
-
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
 	if (ownColliders_.count(capsuleType) == 0) return;
 
+	const bool isInvincible = GetIsInvincible() || GetIsDead();
 	float damage = 0.0f;
-	const auto& combat = data_.GetCombat();
 
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
@@ -360,26 +359,23 @@ void Player::UpdateHitCollider(void)
 				auto enemyCapsule = std::dynamic_pointer_cast<ColliderCapsule>(targetCol);
 				transform_.pos = VAdd(transform_.pos,
 					CollisionUtility::CalcPushCapsuleCapsule(*playerCapsule, *enemyCapsule));
-
-				if (enemyCapsule->GetIsAction())
-				{
-					damage = combat.damageEnemyBody;
-				}
 				continue;
 			}
+
+			if (isInvincible || damage > 0.0f) continue;
 
 			if (tag != ColliderBase::TAG::ENEMY_WEPON) continue;
 
 			if (shape == ColliderBase::SHAPE::CAPSULE || shape == ColliderBase::SHAPE::SPHERE)
 			{
-				damage = combat.damageEnemyWeapon;
+				damage = maxHp_ * ENEMY_WEAPON_DAMAGE_RATE;
 			}
 		}
 	}
 
 	if (damage > 0.0f)
 	{
-		hp_ -= damage;
+		TakeDamage(damage);
 		ChangeState(static_cast<int>(STATE::DAMAGE));
 	}
 }

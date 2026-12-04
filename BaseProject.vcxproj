@@ -21,11 +21,16 @@
   <ItemGroup>
     <ClCompile Include="Src\Manager\Common\EffectManager.cpp" />
     <ClCompile Include="Src\Object\Camera.cpp" />
+    <ClCompile Include="Src\pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Src\Resource\ResourceJson.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\AI\BossAl.cpp" />
     <ClCompile Include="Src\Manager\Game\EnemyStateManager.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossIdleState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossActionState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossAttackState.cpp" />
     <ClCompile Include="Src\Resource\ResourceBase.cpp" />
     <ClCompile Include="Src\Resource\ResourceEffect.cpp" />
@@ -36,6 +41,7 @@
     <ClCompile Include="Src\Resource\ResourceSound.cpp" />
     <ClCompile Include="Src\Scene\DebugScene.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossMoveState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossWaitAndSeeState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyBoss.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyData.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\Player.cpp" />
@@ -50,6 +56,7 @@
     <ClCompile Include="Src\UI\BillboardUI.cpp" />
     <ClCompile Include="Src\UI\FontUI.cpp" />
     <ClCompile Include="Src\UI\ImageUI.cpp" />
+    <ClCompile Include="Src\UI\ItemBoxUI.cpp" />
     <ClCompile Include="Src\UI\UIBase.cpp" />
     <ClCompile Include="Src\Manager\Game\CollisionManager.cpp" />
     <ClCompile Include="Src\Object\Common\Collider2D\ColliderBase2D.cpp" />
@@ -58,13 +65,34 @@
     <ClCompile Include="Src\Common\ShadowMap.cpp" />
     <ClCompile Include="Src\Manager\Common\SoundManager.cpp" />
     <ClCompile Include="Src\Libs\ImGuiWrapper.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\backends\imgui_impl_dx11.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\backends\imgui_impl_win32.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\imgui.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\imgui_demo.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\imgui_draw.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\imgui_tables.cpp" />
-    <ClCompile Include="Src\Libs\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="Src\Libs\ImGui\backends\imgui_impl_dx11.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\backends\imgui_impl_win32.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\imgui.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\imgui_demo.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\imgui_draw.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\imgui_tables.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="Src\Libs\ImGui\imgui_widgets.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="Src\Scene\Loading\Loading.cpp" />
     <ClCompile Include="Src\Utility\CollisionUtility.cpp" />
     <ClCompile Include="Src\Utility\ModelFrameUtility.cpp" />
@@ -108,6 +136,7 @@
   <ItemGroup>
     <ClInclude Include="Src\Manager\Common\EffectManager.h" />
     <ClInclude Include="Src\Object\Camera.h" />
+    <ClInclude Include="Src\pch.h" />
     <ClInclude Include="Src\Resource\ResourceJson.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\AI\BossAl.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\AI\EnemyBlackboard.h" />
@@ -115,6 +144,7 @@
     <ClInclude Include="Src\Manager\Game\EnemyStateManager.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossIdleState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossActionState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossAttackState.h" />
     <ClInclude Include="Src\Resource\ResourceBase.h" />
     <ClInclude Include="Src\Resource\ResourceEffect.h" />
@@ -125,6 +155,7 @@
     <ClInclude Include="Src\Resource\ResourceSound.h" />
     <ClInclude Include="Src\Scene\DebugScene.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossMoveState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossWaitAndSeeState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyBoss.h" />
     <ClInclude Include="Src\Libs\nlohmann\adl_serializer.hpp" />
     <ClInclude Include="Src\Libs\nlohmann\byte_container_with_subtype.hpp" />
@@ -217,6 +248,7 @@
     <ClInclude Include="Src\UI\BillboardUI.h" />
     <ClInclude Include="Src\UI\FontUI.h" />
     <ClInclude Include="Src\UI\ImageUI.h" />
+    <ClInclude Include="Src\UI\ItemBoxUI.h" />
     <ClInclude Include="Src\UI\UIBase.h" />
     <ClInclude Include="Src\Manager\Game\CollisionManager.h" />
     <ClInclude Include="Src\Object\Common\Collider2D\ColliderBase2D.h" />
@@ -369,10 +401,13 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(DXLIB_DIR);$(ProjectDir)Src/Libs/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(DXLIB_DIR);$(ProjectDir)Src;$(ProjectDir)Src/Libs/</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -408,10 +443,13 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(DXLIB_DIR);$(ProjectDir)Src/Libs/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(DXLIB_DIR);$(ProjectDir)Src;$(ProjectDir)Src/Libs/</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

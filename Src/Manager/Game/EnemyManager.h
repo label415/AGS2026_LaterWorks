@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <vector>
 #include "../../Object/Actor/Charactor/Enemy/EnemyBase.h"
 
 class EnemyBase;

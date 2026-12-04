@@ -1,4 +1,5 @@
-﻿#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "pch.h"
+#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Utility/CommonUtility.h"
 #include "../../../Utility/Utility3D.h"
 #include "SkyDome.h"

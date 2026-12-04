@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <DxLib.h>
 #include "../../Template/Vector2Template.h"
 
 class FontUI;

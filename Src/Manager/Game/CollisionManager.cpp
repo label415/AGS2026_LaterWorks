@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../../Object/Common/Collider/ColliderCapsule.h"
 #include "../../Object/Common/Collider/ColliderLine.h"
 #include "../../Object/Common/Collider/ColliderModel.h"
@@ -59,11 +59,11 @@ void CollisionManager::Update(void)
 void CollisionManager::DrawDebug(void)
 {
 #ifdef _DEBUG
-	// デバッグ時は有効な全コライダーの形状を描画
+	// デバッグ時は全コライダーの形状を描画（有効=赤、無効=白）
 	for (auto& collider : colliders_)
 	{
 		auto locked = collider.lock();
-		if (locked && locked->GetIsCollier())
+		if (locked)
 		{
 			locked->Draw();
 		}

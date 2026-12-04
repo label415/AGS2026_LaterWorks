@@ -1,5 +1,4 @@
-﻿#include <DxLib.h>
-#include <EffekseerForDXLib.h>
+﻿#include "pch.h"
 #include "ResourceManager.h"
 #include "EffectManager.h"
 
@@ -49,14 +48,8 @@ void EffectManager::Init(void)
 	auto& res = ResourceManager::GetInstance();
 
 	// エフェクトリソースの登録
-	Add(EFFECT_ID::BLOOD, res.Load(L"EffBlood").handleId_);
-	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(L"EffHpAbsolute").handleId_);
-	Add(EFFECT_ID::FALLING_ATTACK, res.Load(L"EffFallingAttack").handleId_);
-	Add(EFFECT_ID::ROAR, res.Load(L"EffRoar").handleId_);
-	Add(EFFECT_ID::CHARGE, res.Load(L"EffCharge").handleId_);
-	Add(EFFECT_ID::BREATH, res.Load(L"EffBreath").handleId_);
-	Add(EFFECT_ID::FIREBALL_BULLET, res.Load(L"EffFireballBullet").handleId_);
-	Add(EFFECT_ID::FIREBALL_EXPLOSION, res.Load(L"EffFireballExplosion").handleId_);
+	Add(EFFECT_ID::BLOOD, res.Load(L"EffectBlood").handleId_);
+	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(L"EffectRecovery").handleId_);
 }
 
 void EffectManager::Add(EFFECT_ID effectId, int resHandle)
@@ -171,6 +164,9 @@ void EffectManager::Update(void)
 
 void EffectManager::Draw(void)
 {
+	// 描画前にDXライブラリ側の3Dカメラ・射影設定と同期する
+	Effekseer_Sync3DSetting();
+
 	// Effekseer の3Dエフェクトを描画
 	DrawEffekseer3D();
 }

@@ -1,7 +1,10 @@
-﻿#include "../../../../Libs/ImGui/imgui.h"
+﻿#include "pch.h"
+#include "../../../../Libs/ImGui/imgui.h"
 #include "../../../../Manager/Common/EditorManager.h"
+#include "../../../../Manager/Common/EffectManager.h"
 #include "../../../../Manager/Common/ResourceManager.h"
 #include "../../../../Manager/Common/SceneManager.h"
+#include "../../../../Manager/Common/SoundManager.h"
 #include "../../../../Manager/Game/EnemyStateManager.h"
 #include "../../../../Manager/Game/WeaponManager.h"
 #include "../../../../Utility/CommonUtility.h"
@@ -9,10 +12,12 @@
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"
 #include "../../Weapon/WeaponBase.h"
+#include "State/BossActionState.h"
 #include "State/BossAttackState.h"
 #include "State/BossChaseState.h"
 #include "State/BossIdleState.h"
 #include "State/BossMoveState.h"
+#include "State/BossWaitAndSeeState.h"
 #include "EnemyBoss.h"
 
 namespace
@@ -23,9 +28,15 @@ namespace
 	constexpr const wchar_t* ANIM_BOSS_MOVE = L"AnimationBossMove";
 	constexpr const wchar_t* ANIM_BOSS_LEFT_ROT = L"AnimationBossLeftRot";
 	constexpr const wchar_t* ANIM_BOSS_RIGHT_ROT = L"AnimationBossRightRot";
-	constexpr const wchar_t* ANIM_BOSS_ATTACK = L"AnimationBossAttack";
-	constexpr const wchar_t* ANIM_BOSS_COMBO = L"AnimationBossCombo";
+	constexpr const wchar_t* ANIM_BOSS_ONE_HAND_ATTACK = L"AnimationBossAttack";
+	constexpr const wchar_t* ANIM_BOSS_ONE_HAND_COMBO = L"AnimationBossCombo";
+	constexpr const wchar_t* ANIM_BOSS_TWO_HAND_ATTACK = L"AnimationBossTwoHandAttack";
+	constexpr const wchar_t* ANIM_BOSS_TWO_HAND_COMBO = L"AnimationBossTwoHandCombo";
+	constexpr const wchar_t* ANIM_BOSS_FLINCHING = L"AnimationBossFlinching";
+	constexpr const wchar_t* ANIM_BOSS_GUARD = L"AnimationBossGuard";
 	constexpr const wchar_t* ANIM_BOSS_DAMAGE = L"AnimationBossDamage";
+	constexpr const wchar_t* ANIM_BOSS_DEATH = L"AnimationBossDeath";
+	constexpr const wchar_t* ANIM_BOSS_WAIT_AND_SEE = L"AnimationBossWaitAndSee";
 
 	struct AnimResEntry
 	{
@@ -34,14 +45,20 @@ namespace
 	};
 	constexpr AnimResEntry ANIM_RES_TABLE[] =
 	{
-		{ EnemyBoss::ANIM_TYPE::IDLE,      ANIM_BOSS_IDLE },
-		{ EnemyBoss::ANIM_TYPE::WALK,      ANIM_BOSS_MOVE },
-		{ EnemyBoss::ANIM_TYPE::RUN,       ANIM_BOSS_MOVE },
-		{ EnemyBoss::ANIM_TYPE::LEFT_ROT,  ANIM_BOSS_LEFT_ROT },
-		{ EnemyBoss::ANIM_TYPE::RIGHT_ROT, ANIM_BOSS_RIGHT_ROT },
-		{ EnemyBoss::ANIM_TYPE::ATTACK,    ANIM_BOSS_ATTACK },
-		{ EnemyBoss::ANIM_TYPE::COMBO,     ANIM_BOSS_COMBO },
-		{ EnemyBoss::ANIM_TYPE::DAMAGE,    ANIM_BOSS_DAMAGE },
+		{ EnemyBoss::ANIM_TYPE::IDLE,            ANIM_BOSS_IDLE },
+		{ EnemyBoss::ANIM_TYPE::WALK,            ANIM_BOSS_MOVE },
+		{ EnemyBoss::ANIM_TYPE::RUN,             ANIM_BOSS_MOVE },
+		{ EnemyBoss::ANIM_TYPE::LEFT_ROT,        ANIM_BOSS_LEFT_ROT },
+		{ EnemyBoss::ANIM_TYPE::RIGHT_ROT,       ANIM_BOSS_RIGHT_ROT },
+		{ EnemyBoss::ANIM_TYPE::ONE_HAND_ATTACK, ANIM_BOSS_ONE_HAND_ATTACK },
+		{ EnemyBoss::ANIM_TYPE::ONE_HAND_CONMO,  ANIM_BOSS_ONE_HAND_COMBO },
+		{ EnemyBoss::ANIM_TYPE::TWO_HAND_ATTACK, ANIM_BOSS_TWO_HAND_ATTACK },
+		{ EnemyBoss::ANIM_TYPE::TWO_HAND_CONMO,  ANIM_BOSS_TWO_HAND_COMBO },
+		{ EnemyBoss::ANIM_TYPE::FLINCHING,       ANIM_BOSS_FLINCHING },
+		{ EnemyBoss::ANIM_TYPE::GUARD,           ANIM_BOSS_GUARD },
+		{ EnemyBoss::ANIM_TYPE::DAMAGE,          ANIM_BOSS_DAMAGE },
+		{ EnemyBoss::ANIM_TYPE::DIE,             ANIM_BOSS_DEATH },
+		{ EnemyBoss::ANIM_TYPE::WAIT_AND_SEE,    ANIM_BOSS_WAIT_AND_SEE },
 	};
 }
 
@@ -67,6 +84,7 @@ void EnemyBoss::Release(void)
 	{
 		states_->Release();
 	}
+	hitWeapons_.clear();
 	CharactorBase::Release();
 }
 
@@ -74,6 +92,9 @@ void EnemyBoss::InitLoad(void)
 {
 	// JSONデータを格納クラスへ読み込む
 	data_.LoadFromJson(GetJsonData());
+
+	maxHp_ = data_.GetStatus().maxHp;
+	hp_ = maxHp_;
 
 	// ボスモデルとアニメーションの非同期読み込みのみ開始
 	resMng_.Load(MODEL_ENEMY_BOSS_NAME);
@@ -151,6 +172,8 @@ void EnemyBoss::InitPost(void)
 {
 	weapons_->LoadEnd();
 
+	LoadComboData();
+
 	SetBlackboard();
 
 	InitState();
@@ -165,10 +188,26 @@ void EnemyBoss::InitPost(void)
 #endif
 }
 
+void EnemyBoss::LoadComboData(void)
+{
+	atkComboData_.clear();
+	for (const auto& combo : data_.GetCombos())
+	{
+		ATTACK_COMBO data;
+		data.animType = static_cast<ANIM_TYPE>(combo.animType);
+		data.stepCollisionStart = combo.colStart;
+		data.stepCollisionEnd = combo.colEnd;
+		data.stepInterrupt = combo.stepInterrupt;
+		data.moveSpeed = combo.moveSpeed;
+		atkComboData_.emplace(data.animType, data);
+	}
+}
+
 void EnemyBoss::ApplyJson(void)
 {
 	// JSONから格納データを再読み込み
 	data_.LoadFromJson(GetJsonData());
+	maxHp_ = data_.GetStatus().maxHp;
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
@@ -203,6 +242,9 @@ void EnemyBoss::ApplyJson(void)
 			animationController_->SetBlendTime(static_cast<int>(type), param.blendTime);
 		}
 	}
+
+	// コンボ反映
+	LoadComboData();
 }
 
 void EnemyBoss::UpdateGui(void)
@@ -241,10 +283,7 @@ void EnemyBoss::UpdateProcess(void)
 	int nextState = bossAi_.DecideNextState(blackBoard_);
 	if (nextState != BossAl::INVALID_STATE)
 	{
-		states_->ChangerState(nextState);
-		blackBoard_.currentState = states_->GetState();
-		blackBoard_.stateElapsedTime = 0.0f;
-		blackBoard_.isActionFinished = false;
+		ChangeState(static_cast<STATE>(nextState));
 	}
 
 	// 状態更新
@@ -266,6 +305,136 @@ void EnemyBoss::UpdateProcessPost(void)
 
 void EnemyBoss::UpdateHitCollider(void)
 {
+	if (GetIsDead()) return;
+
+	std::vector<const ColliderBase*> currentHitWeapons;
+	bool isNewShieldHit = false;
+	bool isNewBodyHit = false;
+
+	auto collectWeaponHits = [&](const std::shared_ptr<ColliderBase>& ownCol, bool& outNewHit)
+	{
+		if (!ownCol || !ownCol->GetIsCollier()) return;
+		for (const auto& hitCol : ownCol->GetHitColliders())
+		{
+			auto targetCol = hitCol.lock();
+			if (!targetCol || !targetCol->GetIsCollier()) continue;
+			if (targetCol->GetTag() != ColliderBase::TAG::PLAYER_WEPON) continue;
+
+			const ColliderBase* rawPtr = targetCol.get();
+			if (std::find(currentHitWeapons.begin(), currentHitWeapons.end(), rawPtr) == currentHitWeapons.end())
+			{
+				currentHitWeapons.push_back(rawPtr);
+			}
+			if (std::find(hitWeapons_.begin(), hitWeapons_.end(), rawPtr) == hitWeapons_.end())
+			{
+				outNewHit = true;
+			}
+		}
+	};
+
+	const int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+
+	// 盾コライダーへのプレイヤー武器ヒットを優先判定
+	if (weapons_)
+	{
+		for (const auto& weapon : weapons_->GetWeapons())
+		{
+			if (!weapon || weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::SHIELD) continue;
+			for (const auto& col : weapon->GetOwnCollider(capsuleType))
+			{
+				collectWeaponHits(col, isNewShieldHit);
+			}
+		}
+	}
+
+	// 本体カプセルへのプレイヤー武器ヒットを判定
+	if (ownColliders_.count(capsuleType) > 0)
+	{
+		for (const auto& col : ownColliders_.at(capsuleType))
+		{
+			collectWeaponHits(col, isNewBodyHit);
+		}
+	}
+
+	hitWeapons_ = std::move(currentHitWeapons);
+
+	// 盾に当たっている場合はダメージを受けずガード状態へ遷移
+	if (isNewShieldHit)
+	{
+		ChangeState(STATE::GUARD, true);
+		return;
+	}
+
+	// 本体へのヒット時は最大HPの2割ダメージ
+	if (isNewBodyHit)
+	{
+		// 出血エフェクト再生
+		VECTOR bloodPos = VAdd(transform_.pos, VGet(0.0f, 110.0f, 0.0f));
+		VECTOR bloodScale = { 8.0f, 8.0f, 8.0f };
+		effMng_.PlayEffect(
+			EffectManager::EFFECT_ID::BLOOD,
+			bloodPos,
+			EffectManager::DEFAULT_ROT,
+			bloodScale);
+
+		// ダメージSE再生
+		sngMng_.PlaySoundId(SoundManager::SOUND_ID::BOSS_DAMAGE);
+
+		TakeDamage(maxHp_ * PLAYER_WEAPON_DAMAGE_RATE);
+		if (GetIsDead())
+		{
+			ChangeState(STATE::DIE);
+		}
+		else
+		{
+			ChangeState(STATE::DAMAGE, true);
+		}
+	}
+}
+
+void EnemyBoss::ChangeState(STATE nextState, bool isForce)
+{
+	if (!states_) return;
+
+	const int nextId = static_cast<int>(nextState);
+	if (states_->GetState() == nextId)
+	{
+		if (isForce && animationController_)
+		{
+			ANIM_TYPE animType = (nextState == STATE::GUARD) ? ANIM_TYPE::GUARD : ANIM_TYPE::DAMAGE;
+			animationController_->Play(static_cast<int>(animType), false, true);
+			blackBoard_.stateElapsedTime = 0.0f;
+			blackBoard_.isActionFinished = false;
+		}
+		return;
+	}
+
+	states_->ChangerState(nextId);
+	blackBoard_.currentState = states_->GetState();
+	blackBoard_.stateElapsedTime = 0.0f;
+	blackBoard_.isActionFinished = false;
+	UpdateShieldCollider(blackBoard_.currentState);
+}
+
+void EnemyBoss::UpdateShieldCollider(int state)
+{
+	if (!weapons_) return;
+
+	const bool isGuardable =
+		state != static_cast<int>(STATE::TWO_HAND_ATTACK)
+		&& state != static_cast<int>(STATE::TWO_HAND_CONMO)
+		&& state != static_cast<int>(STATE::FLINCHING)
+		&& state != static_cast<int>(STATE::DAMAGE)
+		&& state != static_cast<int>(STATE::DIE);
+
+	if (isGuardable)
+	{
+		weapons_->SetCollider(WeaponBase::WEAPON_TYPE::SHIELD);
+	}
+	else
+	{
+		weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SHIELD);
+	}
 }
 
 void EnemyBoss::InitState(void)
@@ -292,15 +461,57 @@ void EnemyBoss::InitState(void)
 	// 旋回
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::CHSDR), std::make_unique<BossChaseState>());
-
-	// 攻撃
+	// 横移動(様子見)
 	states_->AddState(
-		static_cast<int>(EnemyBoss::STATE::ATTACK)
+		static_cast<int>(EnemyBoss::STATE::WAIT_AND_SEE)
+		, std::make_unique<BossWaitAndSeeState>(
+			movement.speedWaitAndSee
+			, static_cast<int>(EnemyBoss::ANIM_TYPE::WAIT_AND_SEE)));
+
+	// 片手攻撃
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::ONE_HAND_ATTACK)
 		, std::make_unique<BossAttackState>(
-			static_cast<int>(EnemyBoss::ANIM_TYPE::ATTACK)));
+			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_ATTACK)));
+	// 片手コンボ
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::ONE_HAND_CONMO)
+		, std::make_unique<BossAttackState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_CONMO)));
+	// 両手攻撃
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::TWO_HAND_ATTACK)
+		, std::make_unique<BossAttackState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_ATTACK)));
+	// 両手コンボ
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::TWO_HAND_CONMO)
+		, std::make_unique<BossAttackState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_CONMO)));
+	// ひるみ
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::FLINCHING)
+		, std::make_unique<BossActionState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::FLINCHING)));
+	// ガード
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::GUARD)
+		, std::make_unique<BossActionState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::GUARD)));
+	// 被ダメージ
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::DAMAGE)
+		, std::make_unique<BossActionState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::DAMAGE)));
+	// 死亡
+	states_->AddState(
+		static_cast<int>(EnemyBoss::STATE::DIE)
+		, std::make_unique<BossActionState>(
+			static_cast<int>(EnemyBoss::ANIM_TYPE::DIE), true));
 
 	states_->ChangerState(static_cast<int>(STATE::IDLE));
 	blackBoard_.currentState = states_->GetState();
+	UpdateShieldCollider(blackBoard_.currentState);
 
 	// 意思決定AIの条件ルールを初期化
 	bossAi_.Init();

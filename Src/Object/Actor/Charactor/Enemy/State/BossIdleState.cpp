@@ -1,4 +1,5 @@
-﻿#include "../EnemyBoss.h"
+﻿#include "pch.h"
+#include "../EnemyBoss.h"
 #include "BossIdleState.h"
 
 BossIdleState::BossIdleState(void)

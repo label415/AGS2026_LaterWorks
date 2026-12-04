@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../Manager/Common/SceneManager.h"
 #include "AnimationController.h"
 

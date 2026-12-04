@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <memory>
-#include <vector>
 #include "../Common/Transform.h"
 
 class ResourceManager;

@@ -1,7 +1,4 @@
-﻿#include <cassert>
-#include <DxLib.h>
-#include <fstream>
-#include <unordered_map>
+﻿#include "pch.h"
 #include "../../Application.h"
 #include "../../Libs/nlohmann/json.hpp"
 #include "../../Resource/ResourceEffect.h"

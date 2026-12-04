@@ -1,5 +1,4 @@
-#include <DxLib.h>
-#include <math.h>
+#include "pch.h"
 #include "../../../../../Utility/Utility3D.h"
 #include "../EnemyBoss.h"
 #include "BossChaseState.h"

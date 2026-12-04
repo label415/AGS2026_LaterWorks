@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "ResourceModel.h"
 
 ResourceModel::ResourceModel(const std::wstring& path)

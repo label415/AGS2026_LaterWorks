@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <memory>
 #include "../Common/ShadowMap.h"
 #include "../Manager/Game/CollisionManager.h"
 #include "../Manager/Game/UiManager.h"
@@ -62,6 +61,14 @@ private:
 	// リザルトブレンドパラメータ倍率
 	static constexpr float RESULT_UI_ALPHA_MAGNIFICATION = 255.0f;
 
+	// リザルト状態
+	enum class RESULT_STATE
+	{
+		NONE,
+		GAME_OVER,
+		GAME_CLEAR,
+	};
+
 	// スカイドーム
 	std::unique_ptr<SkyDome> skydome_;
 
@@ -86,14 +93,21 @@ private:
 	// UI管理
 	std::unique_ptr<UIManager> uiManager_;
 
+	// リザルト状態と表示経過時間
+	RESULT_STATE resultState_;
+	float resultTimer_;
+
 	// UI一括登録
 	void RegisterGameUIs(void);
 
 	// 追尾対象更新
 	void UpdateAutoLockOn(void);
 
-	// シーン変更
-	void UpdateResult(void);
+	// リザルト表示開始
+	void StartResult(RESULT_STATE state);
+
+	// シーン変更（遷移を実行した場合true）
+	bool UpdateResult(void);
 
 	// コライダー登録
 	void RegisterActorColliders(const ActorBase& actor);

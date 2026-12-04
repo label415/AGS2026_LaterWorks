@@ -1,5 +1,4 @@
 #pragma once
-#include <DxLib.h>
 #include "../../../Template/Vector2Template.h"
 
 class ColliderBase2D
@@ -46,7 +45,7 @@ public:
 protected:
 	// デバッグ表示の色
 	static constexpr int COLOR_VALID = 0xff0000;
-	static constexpr int COLOR_INVALID = 0xaaaaaa;
+	static constexpr int COLOR_INVALID = 0xffffff;
 
 	// 形状
 	SHAPE shape_;

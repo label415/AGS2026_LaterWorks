@@ -1,4 +1,4 @@
-﻿{
+{
   // リソースタイプ
   // NONE:0, IMG:1, IMGS:2, MODEL:3, FONT:4, EFFEKSEER:5, SOUND:6, JSON:7
 
@@ -121,10 +121,46 @@
       "path": "Enemy/Boss/Boss_Combo.mv1"
     },
     {
+      // エネミーアニメーション(両手攻撃)
+      "type": 3,
+      "key": "AnimationBossTwoHandAttack",
+      "path": "Enemy/Boss/Boss_TwoHandedAttack.mv1"
+    },
+    {
+      // エネミーアニメーション(両手コンボ)
+      "type": 3,
+      "key": "AnimationBossTwoHandCombo",
+      "path": "Enemy/Boss/Boss_TwoHandCombo.mv1"
+    },
+    {
+      // エネミーアニメーション(ひるみ)
+      "type": 3,
+      "key": "AnimationBossFlinching",
+      "path": "Enemy/Boss/Boss_Flinching.mv1"
+    },
+    {
+      // エネミーアニメーション(ガード)
+      "type": 3,
+      "key": "AnimationBossGuard",
+      "path": "Enemy/Boss/Boss_Shield_Block.mv1"
+    },
+    {
       // エネミーアニメーション(被ダメージ)
       "type": 3,
       "key": "AnimationBossDamage",
       "path": "Enemy/Boss/Boss_Damage.mv1"
+    },
+    {
+      // エネミーアニメーション(死亡)
+      "type": 3,
+      "key": "AnimationBossDeath",
+      "path": "Enemy/Boss/Boss_Death.mv1"
+    },
+    {
+      // エネミーアニメーション(様子見)
+      "type": 3,
+      "key": "AnimationBossWaitAndSee",
+      "path": "Enemy/Boss/Boss_WaitAndSee.mv1"
     },
 
     {
@@ -159,7 +195,7 @@
       // タイトル画像
       "type": 1,
       "key": "ImgTitle",
-      "path": ""
+      "path": "TitleImg.png"
     },
     {
       // ゲームクリア画像
@@ -198,6 +234,12 @@
       "path": "HPBar.png"
     },
     {
+      // ダメージ追従バーUI
+      "type": 1,
+      "key": "ImgDamageBar",
+      "path": "DamageBar.png"
+    },
+    {
       // STバーUI
       "type": 1,
       "key": "ImgSTBar",
@@ -213,7 +255,7 @@
       // 回復瓶UI
       "type": 1,
       "key": "ImgRecoveryBottle",
-      "path": ""
+      "path": "RecoveryBottle.png"
     },
 
 
@@ -230,157 +272,59 @@
     {
       // 出血エフェクト
       "type": 5,
-      "key": "EffBlood",
+      "key": "EffectBlood",
       "path": "Blood.efkefc"
     },
     {
-      // 回復エフェクト
+      // プレイヤー回復エフェクト
       "type": 5,
-      "key": "EffHpAbsolute",
+      "key": "EffectRecovery",
       "path": "Absolute.efkefc"
     },
-    {
-      // 落下攻撃エフェクト
-      "type": 5,
-      "key": "EffFallingAttack",
-      "path": "Fall.efkefc"
-    },
-    {
-      // 咆哮エフェクト
-      "type": 5,
-      "key": "EffRoar",
-      "path": "RoarEff.efkefc"
-    },
-    {
-      // チャージエフェクト
-      "type": 5,
-      "key": "EffCharge",
-      "path": "Charge.efkefc"
-    },
-    {
-      // ブレスエフェクト
-      "type": 5,
-      "key": "EffBreath",
-      "path": "Breath.efkefc"
-    },
-    {
-      // ファイアボール弾エフェクト
-      "type": 5,
-      "key": "EffFireballBullet",
-      "path": "FireBall_Bullet.efkefc"
-    },
-    {
-      // ファイアボール爆発エフェクト
-      "type": 5,
-      "key": "EffFireballExplosion",
-      "path": "FireBall_Explosion.efkefc"
-    },
-
 
     // サウンド
     {
-      // BGM(タイトル)
+      // タイトルBGM
       "type": 6,
       "key": "BgmTitle",
       "path": "BGM/TitleBgm.mp3"
     },
     {
-      // BGM(ゲーム)
+      // ゲームBGM
       "type": 6,
       "key": "BgmGame",
       "path": "BGM/GameBgm.mp3"
     },
     {
-      // プレイヤーSE(歩き)
+      // キャラクターダメージSE
       "type": 6,
-      "key": "SePlayerWake",
-      "path": "PlayerSE/PlayerWakeSE.mp3"
+      "key": "SeDamage",
+      "path": "DamageSE.mp3"
     },
     {
-      // プレイヤーSE(走り)
+      // 攻撃空振りSE
       "type": 6,
-      "key": "SePlayerRun",
-      "path": "PlayerSE/PlayerRunSE.mp3"
+      "key": "SeWeaponSwing",
+      "path": "WeaponSE.mp3"
     },
     {
-      // プレイヤーSE(回復)
+      // プレイヤー回復SE
       "type": 6,
-      "key": "SePlayerRecovery",
+      "key": "SePlayerHeal",
       "path": "PlayerSE/PlayerRecoverySE.mp3"
     },
     {
-      // プレイヤーSE(回避)
+      // ボス歩きSE
       "type": 6,
-      "key": "SePlayerEvasion",
-      "path": "PlayerSE/PlayerEvasionSE.mp3"
+      "key": "SeBossWalk",
+      "path": "EnemySE/BossWakeSE.mp3"
     },
     {
-      // プレイヤーSE(武器攻撃1)
+      // ボス走りSE
       "type": 6,
-      "key": "SePlayerWeapon1",
-      "path": "PlayerSE/PlayerWeaponHitSE1.mp3"
+      "key": "SeBossRun",
+      "path": "EnemySE/BossRunSE.mp3"
     },
-    {
-      // プレイヤーSE(被ダメージ)
-      "type": 6,
-      "key": "SePlayerDamage",
-      "path": "PlayerSE/PlayerDamageSE.mp3"
-    },
-    {
-      // エネミーSE(咆哮)
-      "type": 6,
-      "key": "SeEnemyRoar",
-      "path": "EnemySE/DragonRoarSE.mp3"
-    },
-    {
-      // エネミーSE(歩き)
-      "type": 6,
-      "key": "SeEnemyWalk",
-      "path": "EnemySE/DragonWakeSE.mp3"
-    },
-    {
-      // エネミーSE(ブレス1)
-      "type": 6,
-      "key": "SeEnemyBreath1",
-      "path": "EnemySE/DragonBreathSE1.mp3"
-    },
-    {
-      // エネミーSE(ブレス2)
-      "type": 6,
-      "key": "SeEnemyBreath2",
-      "path": "EnemySE/DragonBreathSE2.mp3"
-    },
-    {
-      // エネミーSE(攻撃)
-      "type": 6,
-      "key": "SeEnemyAttack",
-      "path": "EnemySE/DragonAttackSE.mp3"
-    },
-    {
-      // エネミーSE(飛行)
-      "type": 6,
-      "key": "SeEnemyAir",
-      "path": "EnemySE/DragonFlapSE.mp3"
-    },
-    {
-      // エネミーSE(空中ブレス1)
-      "type": 6,
-      "key": "SeEnemyAirBreath1",
-      "path": "EnemySE/DragonFliyerAttSE1.mp3"
-    },
-    {
-      // エネミーSE(空中ブレス2)
-      "type": 6,
-      "key": "SeEnemyAirBreath2",
-      "path": "EnemySE/DragonFliyerAttSE2.mp3"
-    },
-    {
-      // エネミーSE(落下)
-      "type": 6,
-      "key": "SeEnemyFall",
-      "path": "EnemySE/DragonFallSE.mp3"
-    },
-
 
     // Jsonデータ
     {

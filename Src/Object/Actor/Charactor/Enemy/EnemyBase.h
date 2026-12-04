@@ -1,5 +1,4 @@
 #pragma once
-#include <DxLib.h>
 #include "../CharactorBase.h"
 #include "EnemyData.h"
 

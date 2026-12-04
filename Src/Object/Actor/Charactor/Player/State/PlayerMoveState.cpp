@@ -1,4 +1,5 @@
-﻿#include "../../../../../Manager/Common/SoundManager.h"
+﻿#include "pch.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../Player.h"
 #include "PlayerMoveState.h"
 
@@ -54,8 +55,8 @@ void PlayerMoveState::Update(Player& player)
 void PlayerMoveState::EndState(Player& player)
 {
 	// 歩きSE停止
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::NONE);
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::NONE);
 }
 
 void PlayerMoveState::SetWalk(Player& player)
@@ -67,8 +68,8 @@ void PlayerMoveState::SetWalk(Player& player)
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::RUN));
 
 	// 走りSEを止めてから歩きSE再生
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WALK, true);
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::NONE);
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::NONE, true);
 }
 
 void PlayerMoveState::SetRun(Player& player)
@@ -80,8 +81,8 @@ void PlayerMoveState::SetRun(Player& player)
 	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::FAST_RUN));
 
 	// 歩きSEを止めてから走りSE再生
-	player.sngMng_.StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
-	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_RUN, true);
+	player.sngMng_.StopSound(SoundManager::SOUND_ID::NONE);
+	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::NONE, true);
 }
 
 void PlayerMoveState::SetMoveType(Player& player)

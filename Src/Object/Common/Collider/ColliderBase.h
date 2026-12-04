@@ -1,14 +1,11 @@
 #pragma once
-#include <DxLib.h>
-#include <memory>
-#include <vector>
 
 class Transform;
 
 class ColliderBase
 {
 public:
-	// Œ`ó
+	// å½¢çŠ¶
 	enum class SHAPE
 	{
 		NONE,
@@ -19,7 +16,7 @@ public:
 		BOX
 	};
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	enum class TAG
 	{
 		NONE,
@@ -30,10 +27,11 @@ public:
 		VIEW_RANGE,
 		PLAYER_WEPON,
 		ENEMY_WEPON,
+		ENEMY_SHIELD,
 		GROUND
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderBase(
 		SHAPE shape,
 		TAG tag,
@@ -41,40 +39,34 @@ public:
 		const Transform* follow,
 		int patrTag = 0);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~ColliderBase(void) = default;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
-	// ’Ç]æ‚Ìæ“¾
+	// è¿½å¾“å…ˆã®å–å¾—
 	const Transform* GetFollow(void) const { return follow_; }
 
-	// ’Ç]æ‚ÌÄİ’è
+	// è¿½å¾“å…ˆã®å†è¨­å®š
 	void SetFollow(const Transform* follow);
 
-	// Œ`ó
+	// å½¢çŠ¶
 	SHAPE GetShape(void) const { return shape_; }
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	TAG GetTag(void) const { return tag_; }
 
-	//Še•”ˆÊÕ“Ëí•Ê
+	//å„éƒ¨ä½è¡çªç¨®åˆ¥
 	int GetPatrTag(void)const { return patrTag_; }
 
-	// “–‚½‚è”»’èƒtƒ‰ƒO‚ğİ’è‚·‚é
-	void SetIsCollier(bool isIsCollier);
+	// å½“ãŸã‚Šåˆ¤å®šãƒ•ãƒ©ã‚°ã‚’è¨­å®šã™ã‚‹
+	void SetIsCollier(bool isCollier);
 
-	// “–‚½‚è”»’èƒtƒ‰ƒO‚ğæ“¾
+	// å½“ãŸã‚Šåˆ¤å®šãƒ•ãƒ©ã‚°ã‚’å–å¾—
 	bool GetIsCollier(void)const { return isCollier_; }
 
-	// s“®ƒtƒ‰ƒO‚ğİ’è
-	void SetIsAction(bool isAction){ isAction_ = isAction; }
-
-	// s“®ƒtƒ‰ƒO‚ğæ“¾
-	bool GetIsAction(void)const { return isAction_; }
-
-	// “–‚½‚è”»’è‘ÎÛƒ^ƒO‚Ì”»’è
+	// å½“ãŸã‚Šåˆ¤å®šå¯¾è±¡ã‚¿ã‚°ã®åˆ¤å®š
 	bool IsTargetTag(TAG tag) const
 	{
 		return std::find(
@@ -83,49 +75,46 @@ public:
 			tag) != targetTags_.end();
 	}
 
-	// Õ“Ë‚µ‚½ƒRƒ‰ƒCƒ_[‚Ì‰ğ•ú
+	// è¡çªã—ãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®è§£æ”¾
 	void ClearHitCollider(void);
 
-	// Õ“Ë‚µ‚½ƒRƒ‰ƒCƒ_[‚ğ“o˜^
+	// è¡çªã—ãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’ç™»éŒ²
 	void SetHitCollider(std::weak_ptr<ColliderBase> hitCollider)
 	{
 		hitCollider_.push_back(hitCollider);
 	}
 
-	// Õ“Ë‚µ‚½ƒRƒ‰ƒCƒ_[‚Ìæ“¾
+	// è¡çªã—ãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®å–å¾—
 	const std::vector<std::weak_ptr<ColliderBase>>& GetHitColliders(void) { return hitCollider_; }
 protected:
-	// ƒfƒoƒbƒO•\¦‚ÌF
+	// ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã®è‰²
 	static constexpr int COLOR_VALID = 0xff0000;
-	static constexpr int COLOR_INVALID = 0xaaaaaa;
+	static constexpr int COLOR_INVALID = 0xffffff;
 
-	// Õ“Ë”»’è‘ÎÛ‚Æ‚·‚éƒ^ƒOˆê——
+	// è¡çªåˆ¤å®šå¯¾è±¡ã¨ã™ã‚‹ã‚¿ã‚°ä¸€è¦§
 	std::vector<TAG> targetTags_;
 
-	// Œ`ó
+	// å½¢çŠ¶
 	SHAPE shape_;
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	TAG tag_;
 
-	//Še•”ˆÊ‚Ìƒ^ƒO”Ô†
+	//å„éƒ¨ä½ã®ã‚¿ã‚°ç•ªå·
 	int patrTag_;
 
-	// ’Ç]æ
+	// è¿½å¾“å…ˆ
 	const Transform* follow_;
 
-	// —LŒøƒtƒ‰ƒO
+	// æœ‰åŠ¹ãƒ•ãƒ©ã‚°
 	bool isCollier_;
 
-	// s“®ƒtƒ‰ƒO
-	bool isAction_;
-
-	// Õ“Ë‚µ‚½“–‚½‚è”»’è
+	// è¡çªã—ãŸå½“ãŸã‚Šåˆ¤å®š
 	std::vector<std::weak_ptr<ColliderBase>> hitCollider_;
 
-	// ƒ[ƒJƒ‹À•W‚ğƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·
+	// ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›
 	VECTOR GetRotPos(const VECTOR& localPos) const;
 
-	// ƒfƒoƒbƒO—p•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
 	virtual void DrawDebug(int color) = 0;
 };

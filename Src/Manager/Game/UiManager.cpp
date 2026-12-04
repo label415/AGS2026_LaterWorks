@@ -1,6 +1,9 @@
-﻿#include "../../UI/BillboardUI.h"
+﻿#include "pch.h"
+#include "../../UI/BarUI.h"
+#include "../../UI/BillboardUI.h"
 #include "../../UI/FontUI.h"
 #include "../../UI/ImageUI.h"
+#include "../../UI/ItemBoxUI.h"
 #include "../../UI/UIBase.h"
 #include "UiManager.h"
 
@@ -115,6 +118,14 @@ void UIManager::SetAlpha(int id, int alpha)
 	else if (auto* billboardUI = dynamic_cast<BillboardUI*>(ui))
 	{
 		billboardUI->SetAlpha(alpha);
+	}
+	else if (auto* barUI = dynamic_cast<BarUI*>(ui))
+	{
+		barUI->SetAlpha(alpha);
+	}
+	else if (auto* itemBoxUI = dynamic_cast<ItemBoxUI*>(ui))
+	{
+		itemBoxUI->SetAlpha(alpha);
 	}
 }
 

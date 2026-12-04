@@ -82,7 +82,11 @@ public:
 	void Release(void) override;
 
 	// 無敵状態かどうかを取得
-	const bool GetIsInvincible(void) const { return invincibleTimer_ > 0.0f; }
+	const bool GetIsInvincible(void) const
+	{
+		return invincibleTimer_ > 0.0f
+			|| state_ == static_cast<int>(STATE::EVASION);
+	}
 
 	// スタミナを消費できるか判定する
 	const bool GetCanConsumeStamina(void) const { return stamina_ > 0.0f && stCoolTime_ <= 0.0f; }
@@ -92,6 +96,9 @@ public:
 
 	// HPを取得
 	const float& GetHp(void) const { return hp_; }
+
+	// 回復瓶の所持数を取得
+	int GetRecoveryBottleCount(void) const { return recoveryBottleCount_; }
 
 	// 格納データの取得
 	const PlayerData& GetData(void) const { return data_; }
@@ -126,6 +133,9 @@ protected:
 	void UpdateHitCollider(void) override;
 
 private:
+
+	// 敵武器ヒット時のダメージ割合(最大HPの1割)
+	static constexpr float ENEMY_WEAPON_DAMAGE_RATE = 0.1f;
 
 	// 各状態クラスのインスタンスを保持するマップ
 	std::map<int, std::unique_ptr<StateBase<Player>>> states_;

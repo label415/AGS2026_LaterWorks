@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <vector>
 #include "../../Template/Singleton.h"
 
 class SoundManager : public Singleton<SoundManager>
@@ -11,27 +9,20 @@ public:
     // サウンドの種類を定義するenum
     enum class SOUND_ID
     {
-        BGM_TITLE,
-        BGM_GAME,
-
-        PLAYER_WEAPON_SE1,
-        PLAYER_WEAPON_SE2,
-        PLAYER_WALK,
-        PLAYER_RUN,
-        PLAYER_HEAL,
-        PLAYER_EVASION,
-        PLAYER_DAMAGE,
-
-        ENEMY_ROAR,
-        ENEMY_WALK,
-        ENEMY_BREATH1,
-        ENEMY_BREATH2,
-        ENEMY_ATTACK,
-        ENEMY_AIR,
-        ENEMY_AIR_BREATH1,
-        ENEMY_AIR_BREATH2,
-        ENEMY_FALL,
-        MAX,
+		NONE = -1,
+		BGM_TITLE,
+		BGM_GAME,
+		PLAYER_DAMAGE,
+		PLAYER_WEAPON_SE1,
+		PLAYER_HEAL,
+		PLAYER_EVASION,
+		PLAYER_WALK,
+		PLAYER_RUN,
+		BOSS_DAMAGE,
+		BOSS_WEAPON_SE,
+		BOSS_WALK,
+		BOSS_RUN,
+        MAX
     };
 
     // ユーザーが指定する最大音量

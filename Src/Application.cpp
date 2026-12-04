@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "Common/FpsController.h"
 #include "Libs/ImGuiWrapper.h"
 #include "Manager/Common/EditorManager.h"
@@ -24,7 +24,7 @@ bool Application::Init(void)
 
 	// ウィンドウサイズ
 	SetGraphMode(ASPECT_RATIO.x, ASPECT_RATIO.y, COLOR_BIT);
-	ChangeWindowMode(true);
+	ChangeWindowMode(false);
 	SetMultiThreadFlag(true);
 	// FPS制御初期化
 	fpsController_ = std::make_unique<FpsController>(FRAME_RATE);

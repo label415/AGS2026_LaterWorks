@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "ResourceManager.h"
 #include "SoundManager.h"
 
@@ -31,23 +31,15 @@ void SoundManager::Init(void)
 	Add(SOUND_ID::BGM_GAME, res.Load(L"BgmGame").handleId_, BGM_VOLUME, true);
 
 	// プレイヤーSE
-	Add(SOUND_ID::PLAYER_WEAPON_SE1, res.Load(L"SePlayerWeapon1").handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_WALK, res.Load(L"SePlayerWake").handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_RUN, res.Load(L"SePlayerRun").handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_HEAL, res.Load(L"SePlayerRecovery").handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_EVASION, res.Load(L"SePlayerEvasion").handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_DAMAGE, res.Load(L"SePlayerDamage").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_DAMAGE, res.Load(L"SeDamage").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_WEAPON_SE1, res.Load(L"SeWeaponSwing").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_HEAL, res.Load(L"SePlayerHeal").handleId_, SE_VOLUME);
 
 	// エネミーSE
-	Add(SOUND_ID::ENEMY_ROAR, res.Load(L"SeEnemyRoar").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_WALK, res.Load(L"SeEnemyWalk").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_BREATH1, res.Load(L"SeEnemyBreath1").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_BREATH2, res.Load(L"SeEnemyBreath2").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_ATTACK, res.Load(L"SeEnemyAttack").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR, res.Load(L"SeEnemyAir").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR_BREATH1, res.Load(L"SeEnemyAirBreath1").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR_BREATH2, res.Load(L"SeEnemyAirBreath2").handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_FALL, res.Load(L"SeEnemyFall").handleId_, SE_VOLUME);
+	Add(SOUND_ID::BOSS_DAMAGE, res.Load(L"SeDamage").handleId_, SE_VOLUME);
+	Add(SOUND_ID::BOSS_WEAPON_SE, res.Load(L"SeWeaponSwing").handleId_, SE_VOLUME);
+	Add(SOUND_ID::BOSS_WALK, res.Load(L"SeBossWalk").handleId_, SE_VOLUME);
+	Add(SOUND_ID::BOSS_RUN, res.Load(L"SeBossRun").handleId_, SE_VOLUME);
 }
 
 void SoundManager::Release(void)

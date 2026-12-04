@@ -1,4 +1,5 @@
-﻿#include "../../Object/Actor/Weapon/WeaponBase.h"
+﻿#include "pch.h"
+#include "../../Object/Actor/Weapon/WeaponBase.h"
 #include "../../Object/Actor/Weapon/WeaponSaw.h"
 #include "../../Object/Actor/Weapon/WeaponShield.h"
 #include "../../Object/Actor/Weapon/WeaponSword.h"
@@ -89,11 +90,33 @@ void WeaponManager::SetCollider(void)
 	}
 }
 
+void WeaponManager::SetCollider(WeaponBase::WEAPON_TYPE type)
+{
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon && weapon->GetWeaponType() == type)
+		{
+			weapon->SetCollider();
+		}
+	}
+}
+
 void WeaponManager::ClearCollider(void)
 {
 	for (const auto& weapon : weapons_)
 	{
 		if (weapon) weapon->ClearCollider();
+	}
+}
+
+void WeaponManager::ClearCollider(WeaponBase::WEAPON_TYPE type)
+{
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon && weapon->GetWeaponType() == type)
+		{
+			weapon->ClearCollider();
+		}
 	}
 }
 

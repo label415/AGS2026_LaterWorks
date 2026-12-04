@@ -1,4 +1,5 @@
-﻿#include "../Object/Common/Collider/ColliderCapsule.h"
+﻿#include "pch.h"
+#include "../Object/Common/Collider/ColliderCapsule.h"
 #include "../Object/Common/Collider/ColliderLine.h"
 #include "../Object/Common/Collider/ColliderModel.h"
 #include "../Object/Common/Collider/ColliderSphere.h"

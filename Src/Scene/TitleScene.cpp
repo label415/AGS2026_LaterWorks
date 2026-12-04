@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Application.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/ResourceManager.h"

@@ -1,4 +1,4 @@
-#include <DxLib.h>
+#include "pch.h"
 #include "FpsController.h"
 
 FpsController::FpsController(int fixedFps)

@@ -1,4 +1,5 @@
-﻿#include "../../../../../Manager/Common/EffectManager.h"
+﻿#include "pch.h"
+#include "../../../../../Manager/Common/EffectManager.h"
 #include "../../../../../Manager/Common/SoundManager.h"
 #include "../Player.h"
 #include "PlayerDamageState.h"
@@ -32,6 +33,7 @@ void PlayerDamageState::StartState(Player& player)
 
 void PlayerDamageState::Update(Player& player)
 {
+	if (player.GetIsDead()) return;
 	if (!player.animationController_->IsEnd())return;
 
 	if(player.animationController_->GetPlayType() 

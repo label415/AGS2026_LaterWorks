@@ -1,4 +1,4 @@
-#include <DxLib.h>
+#include "pch.h"
 #include "../../Common/Transform.h"
 #include "ColliderLine.h"
 

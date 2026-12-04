@@ -1,5 +1,4 @@
-#include <algorithm>
-#include <DxLib.h>
+#include "pch.h"
 #include "../Utility/CommonUtility.h"
 #include "ImageUI.h"
 

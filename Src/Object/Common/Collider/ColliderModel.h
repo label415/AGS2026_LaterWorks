@@ -1,6 +1,4 @@
 #pragma once
-#include<vector>
-#include <string>
 #include "ColliderBase.h"
 
 class ColliderModel : public ColliderBase

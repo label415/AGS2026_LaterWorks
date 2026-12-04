@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <cmath>
 #include "../Template/Vector2Template.h"
 #include "CommonUtility.h"
 
@@ -13,7 +12,7 @@ public:
 	static constexpr Vector2F VECTOR2F_ZERO = { 0.0f, 0.0f };
 	static constexpr Vector2F VECTOR2F_ONE = { 1.0f, 1.0f };
 
-	// 線形補間（Vector2 / Vector2F 共通テンプレート）
+	// 線形補間
 	template <typename T>
 	static Vector2Template<T> Lerp(const Vector2Template<T>& start, const Vector2Template<T>& end, float t)
 	{
@@ -108,7 +107,7 @@ public:
 		return (v1.x * v2.x) + (v1.y * v2.y);
 	}
 
-	// 外積（2D擬似外積 / スカラー値）
+	// 外積
 	template <typename T>
 	static T Cross(const Vector2Template<T>& v1, const Vector2Template<T>& v2)
 	{

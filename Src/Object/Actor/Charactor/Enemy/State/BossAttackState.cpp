@@ -1,3 +1,7 @@
+#include "pch.h"
+#include "../../../../../Manager/Common/SoundManager.h"
+#include "../../../../../Manager/Game/WeaponManager.h"
+#include "../../../../../Utility/Utility3D.h"
 #include "../EnemyBoss.h"
 #include "BossAttackState.h"
 
@@ -8,19 +12,79 @@ BossAttackState::BossAttackState(int animNo)
 
 void BossAttackState::StartState(EnemyBoss& boss)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	boss.movePow_ = Utility3D::VECTOR_ZERO;
+	isPlayedAttackSe_ = false;
+	if (boss.weapons_)
+	{
+		boss.weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SWORD);
+	}
+
+	auto it = boss.atkComboData_.find(static_cast<EnemyBoss::ANIM_TYPE>(animNo_));
+	if (it != boss.atkComboData_.end())
+	{
+		it->second.step = 0.0f;
+		it->second.isNextCombo = false;
+	}
+
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	boss.animationController_->Play(animNo_, false);
 }
 
 void BossAttackState::Update(EnemyBoss& boss)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚©‚ğ”»’è
+	auto it = boss.atkComboData_.find(static_cast<EnemyBoss::ANIM_TYPE>(animNo_));
+	if (it != boss.atkComboData_.end())
+	{
+		auto& comboData = it->second;
+		const float currentStep = boss.animationController_->GetPlayAnim().step;
+		comboData.step = currentStep;
+
+		if (comboData.moveSpeed > 0.0f && currentStep < comboData.stepCollisionStart)
+		{
+			if (boss.targetPos_ != nullptr)
+			{
+				boss.SetTargetDir();
+			}
+			VECTOR forward = boss.transform_.GetForward();
+			VECTOR targetPos = VAdd(boss.transform_.pos, VScale(forward, comboData.moveSpeed));
+			boss.transform_.pos = Utility3D::Lerp(
+				boss.transform_.pos, targetPos, boss.data_.GetMovement().attackStepLerpRate);
+		}
+
+		if (!isPlayedAttackSe_ && currentStep >= comboData.stepCollisionStart)
+		{
+			boss.sngMng_.PlaySoundId(SoundManager::SOUND_ID::BOSS_WEAPON_SE);
+			isPlayedAttackSe_ = true;
+		}
+
+		if (boss.weapons_)
+		{
+			if (comboData.IsValidCollsion(currentStep))
+			{
+				boss.weapons_->SetCollider(WeaponBase::WEAPON_TYPE::SWORD);
+			}
+			else
+			{
+				boss.weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SWORD);
+			}
+		}
+	}
+
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‹ã‚’åˆ¤å®š
 	if (boss.animationController_->IsEnd())
 	{
+		if (boss.weapons_)
+		{
+			boss.weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SWORD);
+		}
 		boss.GetBlackboard().isActionFinished = true;
 	}
 }
 
 void BossAttackState::EndState(EnemyBoss& boss)
 {
+	if (boss.weapons_)
+	{
+		boss.weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SWORD);
+	}
 }

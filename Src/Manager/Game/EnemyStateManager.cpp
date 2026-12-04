@@ -1,4 +1,5 @@
-﻿#include "../../Object/Actor/Charactor/Enemy/EnemyBoss.h"
+﻿#include "pch.h"
+#include "../../Object/Actor/Charactor/Enemy/EnemyBoss.h"
 #include "EnemyStateManager.h"
 
 EnemyStateManager::EnemyStateManager(EnemyBoss& enemyBoss)

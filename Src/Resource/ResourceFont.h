@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <utility>
 #include "ResourceBase.h"
 
 class ResourceFont : public ResourceBase

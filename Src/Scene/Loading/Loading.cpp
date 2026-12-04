@@ -1,5 +1,4 @@
-﻿#include <string>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../Manager/Common/ResourceManager.h"
 #include "../../UI/FontUI.h"
 #include "../../Application.h"

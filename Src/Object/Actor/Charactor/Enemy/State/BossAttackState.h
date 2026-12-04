@@ -7,22 +7,25 @@ class BossAttackState : public StateBase<EnemyBoss>
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BossAttackState(int animNo);
 
-	// ŠJn
+	// é–‹å§‹
 	void StartState(EnemyBoss& boss)override;
 
-	// XV
+	// æ›´æ–°
 	void Update(EnemyBoss& boss)override;
 
-	// I—¹
+	// çµ‚äº†
 	void EndState(EnemyBoss& boss)override;
 
 private:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“”Ô†
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç•ªå·
 	int animNo_;
+
+	// æ”»æ’ƒç©ºæŒ¯ã‚ŠSEã‚’å†ç”Ÿæ¸ˆã¿ã‹
+	bool isPlayedAttackSe_ = false;
 
 };
 

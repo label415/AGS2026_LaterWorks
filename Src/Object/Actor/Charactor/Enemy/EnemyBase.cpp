@@ -1,4 +1,5 @@
-﻿#include "EnemyBase.h"
+﻿#include "pch.h"
+#include "EnemyBase.h"
 
 EnemyBase::EnemyBase(void)
 	: CharactorBase()

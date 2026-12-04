@@ -1,8 +1,4 @@
 ﻿#pragma once
-#include <chrono>
-#include <DxLib.h>
-#include <memory>
-#include <vector>
 #include "../../Template/Singleton.h"
 
 class SceneBase;
@@ -112,6 +108,9 @@ private:
 
 	// フレーム間の経過時間
 	float deltaTime_;
+
+	// 当たり判定のみのデバッグ表示フラグ
+	bool isDrawDebugCollider_;
 
 	// デフォルトコンストラクタをprivateにして、外部から生成できない様にする
 	SceneManager(void);

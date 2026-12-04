@@ -1,5 +1,4 @@
 #pragma once
-#include <DxLib.h>
 #include "../../../Utility/JsonUtility.h"
 #include "../ActorBase.h"
 

@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <vector>
 #include "../../Object/Actor/Weapon/WeaponBase.h"
 
 class WeaponManager
@@ -34,9 +32,11 @@ public:
 
 	// 衝突判定の有効化
 	void SetCollider(void);
+	void SetCollider(WeaponBase::WEAPON_TYPE type);
 
 	// 衝突判定のクリア
 	void ClearCollider(void);
+	void ClearCollider(WeaponBase::WEAPON_TYPE type);
 
 	// 武器リスト取得
 	const std::vector<std::unique_ptr<WeaponBase>>& GetWeapons(void) const { return weapons_; }

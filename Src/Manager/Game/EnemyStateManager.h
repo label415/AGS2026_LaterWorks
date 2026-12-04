@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <memory>
 #include "../../Object/Actor/Charactor/StateBase.h"
 
 class EnemyBoss;

@@ -1,4 +1,5 @@
-﻿#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "pch.h"
+#include "../../../Manager/Common/ResourceManager.h"
 #include "WeaponSaw.h"
 
 namespace

@@ -1,7 +1,4 @@
 #pragma once
-#include <chrono>
-#include <DxLib.h>
-#include <vector>
 
 class FpsController
 {

@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "../../Common/Transform.h"
 #include "ColliderSphere.h"
 

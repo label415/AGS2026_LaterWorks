@@ -1,4 +1,5 @@
-﻿#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "pch.h"
+#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Utility/CommonUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../../Utility/Utility3D.h"
@@ -9,6 +10,28 @@
 namespace
 {
 	constexpr const wchar_t* JSON_WEAPON_DATA_NAME = L"WeaponData";
+
+	struct WeaponColliderSpec
+	{
+		ColliderBase::TAG tag;
+		std::vector<ColliderBase::TAG> targetTags;
+		bool initValid;
+	};
+
+	WeaponColliderSpec GetWeaponColliderSpec(WeaponBase::WEAPON_TYPE type)
+	{
+		switch (type)
+		{
+		case WeaponBase::WEAPON_TYPE::SWORD:
+			return { ColliderBase::TAG::ENEMY_WEPON, { ColliderBase::TAG::PLAYER }, false };
+		case WeaponBase::WEAPON_TYPE::SHIELD:
+			return { ColliderBase::TAG::ENEMY_SHIELD, { ColliderBase::TAG::PLAYER_WEPON }, true };
+		case WeaponBase::WEAPON_TYPE::SAW:
+		case WeaponBase::WEAPON_TYPE::GAN:
+		default:
+			return { ColliderBase::TAG::PLAYER_WEPON, { ColliderBase::TAG::ENEMY, ColliderBase::TAG::ENEMY_SHIELD }, false };
+		}
+	}
 }
 
 WeaponBase::WeaponBase(WEAPON_TYPE type, const Transform& followTransform, int followFrameId)
@@ -54,16 +77,17 @@ void WeaponBase::InitTransform(void)
 void WeaponBase::InitCollider(void)
 {
 	const auto& cap = GetData()["collider"]["capsule"];
-	std::vector<ColliderBase::TAG> targetTags = { ColliderBase::TAG::ENEMY };
+	const auto spec = GetWeaponColliderSpec(weapontype_);
 
 	auto colliderCapsule = std::make_shared<ColliderCapsule>(
-		ColliderBase::TAG::PLAYER_WEPON,
-		targetTags,
+		spec.tag,
+		spec.targetTags,
 		&transform_,
 		cap["topPos"],
 		cap["downPos"],
 		cap["radius"].get<float>());
-	colliderCapsule->SetIsCollier(false);
+	colliderCapsule->SetIsCollier(spec.initValid);
+	isAlive_ = spec.initValid;
 
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colliderCapsule);
 }

@@ -1,4 +1,5 @@
-﻿#include "CommonUtility.h"
+﻿#include "pch.h"
+#include "CommonUtility.h"
 #include "Utility3D.h"
 
 VECTOR Utility3D::Lerp(const VECTOR& start, const VECTOR& end, float t)

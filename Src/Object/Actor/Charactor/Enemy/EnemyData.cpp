@@ -1,8 +1,9 @@
+#include "pch.h"
 #include "EnemyData.h"
 
 namespace
 {
-	// JSONÉIÉuÉWÉFÉNÉgÇ©ÇÁÉAÉjÉÅÅ[ÉVÉáÉìÉpÉâÉÅÅ[É^Çì«Ç›çûÇﬁ
+	// JSON„Ç™„Éñ„Ç∏„Çß„ÇØ„Éà„Åã„Çâ„Ç¢„Éã„É°„Éº„Ç∑„Éß„É≥„Éë„É©„É°„Éº„Çø„ÇíË™≠„ÅøËæº„ÇÄ
 	void LoadAnimParam(const Json& animObj, const char* key, EnemyData::AnimParam& out)
 	{
 		if (!animObj.is_object() || !animObj.contains(key)) return;
@@ -12,7 +13,7 @@ namespace
 		out.speed = entry.value("speed", out.speed);
 	}
 
-	// JSONÉIÉuÉWÉFÉNÉgÇ©ÇÁVECTORÇì«Ç›çûÇﬁ
+	// JSON„Ç™„Éñ„Ç∏„Çß„ÇØ„Éà„Åã„ÇâVECTOR„ÇíË™≠„ÅøËæº„ÇÄ
 	void LoadVector(const Json& obj, const char* key, VECTOR& out)
 	{
 		if (!obj.is_object() || !obj.contains(key)) return;
@@ -47,14 +48,20 @@ void EnemyData::LoadFromJson(const Json& json)
 	};
 	static constexpr AnimEntry ANIM_TABLE[] =
 	{
-		{ ANIM_TYPE::IDLE,      "idle" },
-		{ ANIM_TYPE::WALK,      "walk" },
-		{ ANIM_TYPE::RUN,       "run" },
-		{ ANIM_TYPE::LEFT_ROT,  "leftRot" },
-		{ ANIM_TYPE::RIGHT_ROT, "rightRot" },
-		{ ANIM_TYPE::ATTACK,    "attack" },
-		{ ANIM_TYPE::COMBO,     "combo" },
-		{ ANIM_TYPE::DAMAGE,    "damage" },
+		{ ANIM_TYPE::IDLE,            "idle" },
+		{ ANIM_TYPE::WALK,            "walk" },
+		{ ANIM_TYPE::RUN,             "run" },
+		{ ANIM_TYPE::LEFT_ROT,        "leftRot" },
+		{ ANIM_TYPE::RIGHT_ROT,       "rightRot" },
+		{ ANIM_TYPE::ONE_HAND_ATTACK, "oneHandAttack" },
+		{ ANIM_TYPE::ONE_HAND_CONMO,  "oneHandCombo" },
+		{ ANIM_TYPE::TWO_HAND_ATTACK, "twoHandAttack" },
+		{ ANIM_TYPE::TWO_HAND_CONMO,  "twoHandCombo" },
+		{ ANIM_TYPE::FLINCHING,       "flinching" },
+		{ ANIM_TYPE::GUARD,           "guard" },
+		{ ANIM_TYPE::DAMAGE,          "damage" },
+		{ ANIM_TYPE::DIE,             "die" },
+		{ ANIM_TYPE::WAIT_AND_SEE,    "waitAndSee" },
 	};
 	const Json* animPtr = (json.contains("animation") && json["animation"].is_object()) ? &json["animation"] : nullptr;
 	for (const auto& e : ANIM_TABLE)
@@ -63,6 +70,23 @@ void EnemyData::LoadFromJson(const Json& json)
 		if (animPtr != nullptr)
 		{
 			LoadAnimParam(*animPtr, e.key, param);
+		}
+	}
+
+	// combo
+	combos_.clear();
+	if (json.contains("combo") && json["combo"].is_object())
+	{
+		for (const auto& combo : json["combo"])
+		{
+			if (!combo.is_object()) continue;
+			ComboParam param;
+			param.animType = combo.value("animType", 0);
+			param.colStart = combo.value("colStart", 0.0f);
+			param.colEnd = combo.value("colEnd", 0.0f);
+			param.stepInterrupt = combo.value("stepInterrupt", 0.0f);
+			param.moveSpeed = combo.value("moveSpeed", 0.0f);
+			combos_.push_back(param);
 		}
 	}
 
@@ -94,6 +118,7 @@ void EnemyData::LoadFromJson(const Json& json)
 		movement_.movePowDecrease = mov.value("movePowDecrease", movement_.movePowDecrease);
 		movement_.rotTargetSlerpRate = mov.value("rotTargetSlerpRate", movement_.rotTargetSlerpRate);
 		movement_.speedRun = mov.value("speedRun", movement_.speedRun);
+		movement_.speedWaitAndSee = mov.value("speedWaitAndSee", movement_.speedWaitAndSee);
 		movement_.speedWalk = mov.value("speedWalk", movement_.speedWalk);
 	}
 

@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <cmath>
-#include <DxLib.h>
 #include "../Common/Quaternion.h"
 
 class Utility3D

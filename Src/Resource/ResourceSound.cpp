@@ -1,4 +1,4 @@
-#include <DxLib.h>
+#include "pch.h"
 #include "ResourceSound.h"
 
 ResourceSound::ResourceSound(const std::wstring& path)

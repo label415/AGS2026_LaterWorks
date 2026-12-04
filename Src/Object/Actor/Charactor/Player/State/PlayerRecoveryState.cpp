@@ -1,4 +1,5 @@
-﻿#include "../../../../../Manager/Common/EffectManager.h"
+﻿#include "pch.h"
+#include "../../../../../Manager/Common/EffectManager.h"
 #include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"

@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <functional>
-#include <string>
-#include <vector>
 #include "../../Template/Singleton.h"
 #include "../../Utility/JsonUtility.h"
 

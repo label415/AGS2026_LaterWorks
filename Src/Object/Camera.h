@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <vector>
 #include "../Common/Quaternion.h"
 #include "../Template/Vector2Template.h"
 #include "../Utility/CommonUtility.h"
@@ -169,10 +167,10 @@ private:
 	// カメラモード
 	MODE mode_;
 
-	// カメラ角度(rad)
+	// カメラ角度
 	VECTOR angles_;
 
-	// カメラ角度(Y軸のみ)
+	// カメラ角度
 	Quaternion rotY_;
 
 	// 注視点

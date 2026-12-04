@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
-#include <memory>
-#include <vector>
 
 class ActorBase;
 class ColliderBase;

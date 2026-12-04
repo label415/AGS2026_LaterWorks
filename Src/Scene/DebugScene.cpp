@@ -1,4 +1,5 @@
-﻿#include "../Manager/Common/EditorManager.h"
+﻿#include "pch.h"
+#include "../Manager/Common/EditorManager.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "DebugScene.h"

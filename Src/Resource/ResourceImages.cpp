@@ -1,4 +1,4 @@
-#include <DxLib.h>
+#include "pch.h"
 #include "ResourceImages.h"
 
 ResourceImages::ResourceImages(const std::wstring& path, const Vector2& num, const Vector2& size)

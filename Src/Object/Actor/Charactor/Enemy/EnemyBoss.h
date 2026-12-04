@@ -11,6 +11,8 @@ class EnemyBoss : public EnemyBase
 	friend class BossMoveState;
 	friend class BossChaseState;
 	friend class BossAttackState;
+	friend class BossActionState;
+	friend class BossWaitAndSeeState;
 	friend class BossIdleState;
 
 public:
@@ -27,6 +29,7 @@ public:
 		WALK,
 		RUN,
 		CHSDR,
+		WAIT_AND_SEE,
 		ONE_HAND_ATTACK,
 		ONE_HAND_CONMO,
 		TWO_HAND_ATTACK,
@@ -105,6 +108,9 @@ private:
 	// 過去のプレイヤー状態履歴の最大保持数
 	static constexpr size_t MAX_PLAYER_STATE_HISTORY = 10;
 
+	// プレイヤー武器ヒット時のダメージ割合(最大HPの2割)
+	static constexpr float PLAYER_WEAPON_DAMAGE_RATE = 0.2f;
+
 	// ステート管理
 	std::unique_ptr<EnemyStateManager> states_;
 
@@ -116,6 +122,21 @@ private:
 
 	// 追尾対象(プレイヤー)の状態ポインタ
 	const int* targetState_;
+
+	// 攻撃コンボデータ
+	std::map<ANIM_TYPE, ATTACK_COMBO> atkComboData_;
+
+	// 直前フレームで接触済みのプレイヤー武器コライダー一覧(多段ヒット防止)
+	std::vector<const ColliderBase*> hitWeapons_;
+
+	// 状態遷移とブラックボード・盾コライダー同期
+	void ChangeState(STATE nextState, bool isForce = false);
+
+	// 現在ステートに応じて盾コライダーの有効状態を更新
+	void UpdateShieldCollider(int state);
+
+	// コンボデータの読み込み
+	void LoadComboData(void);
 
 	// JSONの変更をTransform・コライダー・アニメ速度に即時反映する
 	void ApplyJson(void);

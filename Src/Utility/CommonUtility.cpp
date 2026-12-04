@@ -1,4 +1,4 @@
-﻿#include <sstream>
+﻿#include "pch.h"
 #include "CommonUtility.h"
 
 COLOR_F CommonUtility::Lerp(const COLOR_F& start, const COLOR_F& end, float t)

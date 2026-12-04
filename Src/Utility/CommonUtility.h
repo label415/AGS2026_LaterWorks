@@ -1,9 +1,4 @@
 ﻿#pragma once
-#include <cmath>
-#include <DxLib.h>
-#include <string>
-#include <type_traits>
-#include <vector>
 
 class CommonUtility
 {

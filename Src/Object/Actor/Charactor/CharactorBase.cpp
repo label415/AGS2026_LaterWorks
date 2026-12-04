@@ -1,4 +1,5 @@
-﻿#include "../../../Application.h"
+﻿#include "pch.h"
+#include "../../../Application.h"
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../../Utility/CollisionUtility.h"
 #include "../../../Utility/Utility3D.h"

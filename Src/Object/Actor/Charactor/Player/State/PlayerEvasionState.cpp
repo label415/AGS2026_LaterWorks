@@ -1,4 +1,5 @@
-﻿#include "../../../../../Manager/Common/SoundManager.h"
+﻿#include "pch.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Utility/CommonUtility.h"
 #include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"
@@ -19,9 +20,6 @@ void PlayerEvasionState::StartState(Player& player)
 	player.transform_.quaRotLocal =
 		Quaternion::Mult(player.transform_.quaRotLocal, Quaternion::AngleAxis(
 			CommonUtility::Deg2Rad(data.GetMovement().avoidanceAngleAxisY), Utility3D::AXIS_Y));
-
-	// 無敵状態にする
-	player.invincibleTimer_ = data.GetStatus().invincibleTime;
 
 	// 回避速度を設定
 	player.moveSpeed_ = data.GetMovement().speedEvasion;

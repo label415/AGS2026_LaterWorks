@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "../../Common/Transform.h"
 #include "ColliderBase.h"
 
@@ -9,7 +10,7 @@ ColliderBase::ColliderBase(
 	:
 	shape_(shape), tag_(tag),
 	targetTags_(targetTags), patrTag_(patrTag),
-	follow_(follow), isCollier_(true), isAction_(false)
+	follow_(follow), isCollier_(true)
 {
 }
 void ColliderBase::Draw(void)

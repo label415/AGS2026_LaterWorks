@@ -1,4 +1,5 @@
-﻿#include "UIBase.h"
+﻿#include "pch.h"
+#include "UIBase.h"
 
 UIBase::UIBase(int img, Vector2F pos, Vector2F size)
 	: handle_(img)

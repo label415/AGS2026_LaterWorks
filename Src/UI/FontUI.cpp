@@ -1,5 +1,4 @@
-﻿#include <algorithm>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Utility/CommonUtility.h"
 #include "../Utility/Utility2D.h"

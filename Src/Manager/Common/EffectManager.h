@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
-#include <map>
 #include "../../Template/Singleton.h"
 
 class EffectManager : public Singleton<EffectManager>
@@ -14,14 +12,10 @@ public:
 	// 管理するエフェクト種別ID
 	enum class EFFECT_ID
 	{
+		NONE = -1,
 		BLOOD,
 		HP_ABSOLUTE,
-		FALLING_ATTACK,
-		ROAR,
-		CHARGE,
-		BREATH,
-		FIREBALL_BULLET,
-		FIREBALL_EXPLOSION,
+		MAX
 	};
 
 	// デフォルトの座標・回転・スケール
@@ -82,7 +76,7 @@ private:
 	struct PlayInstance
 	{
 		// エフェクト種別ID
-		EFFECT_ID id = EFFECT_ID::BLOOD;
+		EFFECT_ID id = EFFECT_ID::NONE;
 		// 元リソースハンドル
 		int resId = -1;
 		// Effekseer 再生ハンドル

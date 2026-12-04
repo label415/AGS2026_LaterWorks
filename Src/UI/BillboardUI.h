@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
-#include <functional>
 #include "../Utility/CommonUtility.h"
 #include "../Utility/Utility3D.h"
 #include "UIBase.h"

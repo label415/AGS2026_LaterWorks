@@ -1,5 +1,4 @@
 #pragma once
-#include <DxLib.h>
 #include "../../../Template/Vector2Template.h"
 #include "ColliderBase2D.h"
 

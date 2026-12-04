@@ -13,16 +13,20 @@
     "Scale": 1.0
   },
   "animation": {
-    "attack": {
-      "blendTime": 0.15,
-      "speed": 30.0
-    },
-    "combo": {
-      "blendTime": 0.15,
-      "speed": 30.0
-    },
     "damage": {
       "blendTime": 0.1,
+      "speed": 30.0
+    },
+    "die": {
+      "blendTime": 0.15,
+      "speed": 30.0
+    },
+    "flinching": {
+      "blendTime": 0.1,
+      "speed": 30.0
+    },
+    "guard": {
+      "blendTime": 0.15,
       "speed": 30.0
     },
     "idle": {
@@ -31,15 +35,35 @@
     },
     "leftRot": {
       "blendTime": 0.2,
-      "speed": 20.0
+      "speed": 30.0
+    },
+    "oneHandAttack": {
+      "blendTime": 0.15,
+      "speed": 30.0
+    },
+    "oneHandCombo": {
+      "blendTime": 0.15,
+      "speed": 30.0
     },
     "rightRot": {
       "blendTime": 0.2,
-      "speed": 20.0
+      "speed": 30.0
     },
     "run": {
       "blendTime": 0.2,
       "speed": 30.0
+    },
+    "twoHandAttack": {
+      "blendTime": 0.15,
+      "speed": 30.0
+    },
+    "twoHandCombo": {
+      "blendTime": 0.15,
+      "speed": 30.0
+    },
+    "waitAndSee": {
+      "blendTime": 0.25,
+      "speed": 20.0
     },
     "walk": {
       "blendTime": 0.25,
@@ -73,12 +97,43 @@
       }
     }
   },
+  "combo": {
+    "oneHandAttack": {
+      "animType": 5,
+      "colEnd": 38.0,
+      "colStart": 15.0,
+      "moveSpeed": 4.0,
+      "stepInterrupt": 55.0
+    },
+    "oneHandCombo": {
+      "animType": 6,
+      "colEnd": 45.0,
+      "colStart": 15.0,
+      "moveSpeed": 6.0,
+      "stepInterrupt": 60.0
+    },
+    "twoHandAttack": {
+      "animType": 7,
+      "colEnd": 40.0,
+      "colStart": 18.0,
+      "moveSpeed": 5.0,
+      "stepInterrupt": 58.0
+    },
+    "twoHandCombo": {
+      "animType": 8,
+      "colEnd": 50.0,
+      "colStart": 15.0,
+      "moveSpeed": 6.0,
+      "stepInterrupt": 65.0
+    }
+  },
   "movement": {
     "attackStepLerpRate": 0.20000000298023224,
     "avoidanceAngleAxisY": 100.0,
     "movePowDecrease": 0.1,
     "rotTargetSlerpRate": 0.10000000149011612,
     "speedRun": 8.0,
+    "speedWaitAndSee": 3.5,
     "speedWalk": 4.0
   },
   "weapon": [

@@ -1,6 +1,4 @@
 #pragma once
-#include <map>
-#include <vector>
 
 // エネミーAIの意思決定判断材料
 struct EnemyBlackboard

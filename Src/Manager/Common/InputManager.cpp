@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../../Application.h"
 #include "../../Utility/Utility2D.h"
 #include "InputManager.h"
@@ -25,6 +25,7 @@ void InputManager::Init(void)
 	Add(KEY_INPUT_R);
 	Add(KEY_INPUT_1);
 	Add(KEY_INPUT_2);
+	Add(KEY_INPUT_3);
 
 	Add(KEY_INPUT_RSHIFT);
 	Add(KEY_INPUT_LSHIFT);

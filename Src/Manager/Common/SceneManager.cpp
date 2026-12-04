@@ -1,5 +1,4 @@
-﻿#include <chrono>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../Object/Camera.h"
 #include "../../Scene/DebugScene.h"
 #include "../../Scene/GameScene.h"
@@ -124,6 +123,13 @@ void SceneManager::Update(void)
 		PushScene(SCENE_ID::DEBUG);
 		return;
 	}
+
+	// 3キーで当たり判定のみのデバッグ表示を切り替える
+	if (sceneId_ != SCENE_ID::DEBUG
+		&& InputManager::GetInstance().IsTrgDown(KEY_INPUT_3))
+	{
+		isDrawDebugCollider_ = !isDrawDebugCollider_;
+	}
 #endif
 
 	if (!scenes_.empty())
@@ -155,6 +161,14 @@ void SceneManager::Draw(void)
 	{
 		scene->Draw();
 	}
+
+#ifdef _DEBUG
+	// デバッグシーン非表示時に当たり判定のみ描画する
+	if (sceneId_ != SCENE_ID::DEBUG && isDrawDebugCollider_)
+	{
+		DrawSceneDebug();
+	}
+#endif
 }
 
 void SceneManager::Release(void)
@@ -260,5 +274,6 @@ SceneManager::SceneManager(void)
 	: sceneId_(SCENE_ID::NONE)
 	, nextSceneId_(SCENE_ID::NONE)
 	, deltaTime_(0.0f)
+	, isDrawDebugCollider_(false)
 {
 }

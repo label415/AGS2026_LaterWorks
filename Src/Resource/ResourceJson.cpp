@@ -1,4 +1,4 @@
-#include <fstream>
+#include "pch.h"
 #include "ResourceJson.h"
 
 ResourceJson::ResourceJson(const std::wstring& path)

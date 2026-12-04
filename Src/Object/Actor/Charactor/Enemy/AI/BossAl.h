@@ -1,7 +1,4 @@
 #pragma once
-#include <functional>
-#include <initializer_list>
-#include <vector>
 #include "EnemyBlackboard.h"
 
 // ボスエネミーの意思決定
@@ -86,7 +83,7 @@ private:
 		Condition condition;
 	};
 
-	// 登録済みの遷移ルール一覧(常に優先度の降順でソートされる)
+	// 登録済みの遷移ルール一覧
 	std::vector<TransitionRule> rules_;
 
 	// 単一の遷移元ステートに対して遷移ルールを追加する

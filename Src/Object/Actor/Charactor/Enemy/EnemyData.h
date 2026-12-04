@@ -1,16 +1,14 @@
 #pragma once
-#include <DxLib.h>
-#include <map>
 #include "../../../../Utility/JsonUtility.h"
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"
 
-// ƒGƒlƒ~[JSONƒf[ƒ^Ši”[ƒNƒ‰ƒX
+// ã‚¨ãƒãƒŸãƒ¼JSONãƒ‡ãƒ¼ã‚¿æ ¼ç´ã‚¯ãƒ©ã‚¹
 class EnemyData
 {
 public:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“í•Ê
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥
 	enum class ANIM_TYPE
 	{
 		IDLE,
@@ -25,10 +23,11 @@ public:
 		FLINCHING,
 		GUARD,
 		DAMAGE,
-		DIE
+		DIE,
+		WAIT_AND_SEE
 	};
 
-	// ƒgƒ‰ƒ“ƒXƒtƒH[ƒ€ƒf[ƒ^
+	// ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ ãƒ‡ãƒ¼ã‚¿
 	struct TransformData
 	{
 		VECTOR position = { 0.0f, 0.0f, 0.0f };
@@ -36,21 +35,31 @@ public:
 		float scale = 1.0f;
 	};
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ŒÂ•Êƒpƒ‰ƒ[ƒ^
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å€‹åˆ¥ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct AnimParam
 	{
 		float blendTime = 0.0f;
 		float speed = 0.0f;
 	};
 
-	// ƒRƒ‰ƒCƒ_[ƒf[ƒ^
+	// ã‚³ãƒ³ãƒœå€‹åˆ¥ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
+	struct ComboParam
+	{
+		int animType = 0;
+		float colStart = 0.0f;
+		float colEnd = 0.0f;
+		float stepInterrupt = 0.0f;
+		float moveSpeed = 0.0f;
+	};
+
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ‡ãƒ¼ã‚¿
 	struct ColliderData
 	{
 		ColliderCapsule::Data capsule = { { 0.0f, 180.0f, 0.0f }, { 0.0f, 60.0f, 0.0f }, 30.0f };
 		ColliderLine::Data line = { { 0.0f, 160.0f, 0.0f }, { 0.0f, -20.0f, 0.0f } };
 	};
 
-	// ˆÚ“®ƒpƒ‰ƒ[ƒ^
+	// ç§»å‹•ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct MovementData
 	{
 		float attackStepLerpRate = 0.2f;
@@ -58,33 +67,35 @@ public:
 		float movePowDecrease = 0.1f;
 		float rotTargetSlerpRate = 0.1f;
 		float speedRun = 8.0f;
+		float speedWaitAndSee = 3.5f;
 		float speedWalk = 4.0f;
 	};
 
-	// ƒXƒe[ƒ^ƒXƒf[ƒ^
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ‡ãƒ¼ã‚¿
 	struct StatusData
 	{
 		float maxHp = 100.0f;
 	};
 
-	// •Ší’Ç]ƒf[ƒ^
+	// æ­¦å™¨è¿½å¾“ãƒ‡ãƒ¼ã‚¿
 	struct WeaponData
 	{
 		int shieldFollowFrameId = 49;
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	EnemyData(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~EnemyData(void) = default;
 
-	// JSON‚©‚çƒf[ƒ^‚ğ“Ç‚İ‚ñ‚ÅŠi”[‚·‚é
+	// JSONã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿è¾¼ã‚“ã§æ ¼ç´ã™ã‚‹
 	void LoadFromJson(const Json& json);
 
-	// Ši”[ƒf[ƒ^æ“¾
+	// æ ¼ç´ãƒ‡ãƒ¼ã‚¿å–å¾—
 	const TransformData& GetTransform(void) const { return transform_; }
 	const std::map<ANIM_TYPE, AnimParam>& GetAnimations(void) const { return animations_; }
+	const std::vector<ComboParam>& GetCombos(void) const { return combos_; }
 	const ColliderData& GetCollider(void) const { return collider_; }
 	const MovementData& GetMovement(void) const { return movement_; }
 	const StatusData& GetStatus(void) const { return status_; }
@@ -92,21 +103,24 @@ public:
 
 private:
 
-	// ƒgƒ‰ƒ“ƒXƒtƒH[ƒ€ƒf[ƒ^
+	// ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ ãƒ‡ãƒ¼ã‚¿
 	TransformData transform_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^(ANIM_TYPEƒL[‚Ìƒ}ƒbƒv)
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿(ANIM_TYPEã‚­ãƒ¼ã®ãƒãƒƒãƒ—)
 	std::map<ANIM_TYPE, AnimParam> animations_;
 
-	// ƒRƒ‰ƒCƒ_[ƒf[ƒ^
+	// ã‚³ãƒ³ãƒœãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ä¸€è¦§
+	std::vector<ComboParam> combos_;
+
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ‡ãƒ¼ã‚¿
 	ColliderData collider_;
 
-	// ˆÚ“®ƒpƒ‰ƒ[ƒ^
+	// ç§»å‹•ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	MovementData movement_;
 
-	// ƒXƒe[ƒ^ƒXƒf[ƒ^
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ‡ãƒ¼ã‚¿
 	StatusData status_;
 
-	// •Ší’Ç]ƒf[ƒ^
+	// æ­¦å™¨è¿½å¾“ãƒ‡ãƒ¼ã‚¿
 	WeaponData weapon_;
 };

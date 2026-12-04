@@ -1,4 +1,4 @@
-#include <EffekseerForDXLib.h>
+#include "pch.h"
 #include "ResourceEffect.h"
 
 ResourceEffect::ResourceEffect(const std::wstring& path)

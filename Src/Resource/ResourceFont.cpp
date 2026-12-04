@@ -1,5 +1,4 @@
-#include <cassert>
-#include <DxLib.h>
+#include "pch.h"
 #include "ResourceFont.h"
 
 ResourceFont::ResourceFont(const std::wstring& path, const std::wstring& fontName)

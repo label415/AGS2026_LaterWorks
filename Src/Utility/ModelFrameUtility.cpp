@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "../Object/Common/Transform.h"
 #include "MatrixUtility.h"
 #include "Utility3D.h"

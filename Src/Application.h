@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <string>
 #include "Common/FpsController.h"
 #include "Template/Singleton.h"
 #include "Template/Vector2Template.h"

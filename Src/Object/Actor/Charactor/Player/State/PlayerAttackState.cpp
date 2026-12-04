@@ -1,4 +1,5 @@
-﻿#include "../../../../../Manager/Common/SoundManager.h"
+﻿#include "pch.h"
+#include "../../../../../Manager/Common/SoundManager.h"
 #include "../../../../../Manager/Game/WeaponManager.h"
 #include "../../../../../Utility/Utility3D.h"
 #include "../Player.h"
@@ -11,6 +12,7 @@ PlayerAttackState::PlayerAttackState(void)
 void PlayerAttackState::StartState(Player& player)
 {
 	player.stateAtkCombo_ = Player::STATE_ATTACK_COMBO::COMBO_1;
+	isPlayedAttackSe_ = false;
 
 	// 攻撃アニメーション再生
 	auto& comboData = player.atkComboData_.at(player.stateAtkCombo_);
@@ -52,9 +54,10 @@ void PlayerAttackState::Update(Player& player)
 		player.weapons_->ClearCollider();
 	}
 
-	if (currentStep == data.GetEffectAndSound().attackSeTriggerStep)
+	if (!isPlayedAttackSe_ && currentStep >= data.GetEffectAndSound().attackSeTriggerStep)
 	{
 		player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE1);
+		isPlayedAttackSe_ = true;
 	}
 
 	bool canInterrupt = comboData.IsValidInterrupt(currentStep);
@@ -65,6 +68,7 @@ void PlayerAttackState::Update(Player& player)
 		if (comboData.isNextCombo && comboData.nextCombo != Player::STATE_ATTACK_COMBO::MAX)
 		{
 			player.stateAtkCombo_ = comboData.nextCombo;
+			isPlayedAttackSe_ = false;
 			player.weapons_->ClearCollider();
 
 			auto& nextData = player.atkComboData_.at(player.stateAtkCombo_);
@@ -77,6 +81,7 @@ void PlayerAttackState::Update(Player& player)
 		{
 			player.ChangeState(static_cast<int>(Player::STATE::IDLE));
 			player.stateAtkCombo_ = Player::STATE_ATTACK_COMBO::COMBO_1;
+	isPlayedAttackSe_ = false;
 			comboData.isNextCombo = false;
 			player.weapons_->ClearCollider();
 		}

@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "../../Common/Transform.h"
 #include "ColliderModel.h"
 ColliderModel::ColliderModel(
