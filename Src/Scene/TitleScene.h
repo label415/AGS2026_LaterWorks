@@ -1,5 +1,5 @@
 ﻿#pragma once  
-#include "../Object/Common/Collider2D/ColliderBox2D.h"
+#include "../Manager/Game/UiManager.h"
 #include "SceneBase.h"
 
 class SkyDome;
@@ -46,11 +46,6 @@ private:
 	// タイトル画像Y座標調整値
 	static constexpr int TITLE_IMG_ADJUST_Y = 100.0f;
 
-	// フォント座標調整値
-	static constexpr float FONT_ADJUST_X = 2.0f;
-	static constexpr float FONT_ADJUST_Y = 90.0f;
-	// フォント同士のY座標間隔
-	static constexpr float FONT_INTERVAL = 70.0f;
 	// フォントのサイズ
 	static constexpr float FONT_SIZE = 30.0f;
 	// フォントの太さ
@@ -60,44 +55,45 @@ private:
 	// フォントの色
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// ボックスコライダ-座標調整値
-	static constexpr float BOX_ADJUST_X = 150.0f;
-	static constexpr float BOX_ADJUST_Y = 75.0f;
-	// ボックスコライダーの高さ
-	static constexpr float BOX_HEIGHT = 60.0f;
-	// ボックスコライダーの幅
-	static constexpr float BOX_WIDTH = 300.0f;
-	// ボックスコライダー同士のY座標間隔
-	static constexpr float BOX_Y_INTERVAL = 70.0f;
+	// ボタンサイズ
+	static constexpr float BUTTON_WIDTH = 300.0f;
+	static constexpr float BUTTON_HEIGHT = 60.0f;
+	// 先頭ボタン中心のY座標オフセット
+	static constexpr float BUTTON_CENTER_OFFSET_Y = 200.0f;
+	// ボタン同士のY座標間隔
+	static constexpr float BUTTON_Y_INTERVAL = 70.0f;
 
 	// UIカーソル画像サイズ
 	static constexpr float SELECT_IMG_SIZE = 0.2f;
-	//UIカーソル画像Y座標調整値
-	static constexpr float SELECT_IMG_ADJUST_Y = 0.5f;
 
 	// コントローラのデットゾーン
 	static constexpr float STICK_DEAD_ZONE = 0.5f;
 
-	// ボックスコライダーの配列
-	std::unique_ptr<ColliderBox2D> uiBoxs_[LIST_MAX];
+	// 炎の輪エフェクトの配置座標・回転・スケール
+	static constexpr VECTOR FIRE_RING_POS = { 0.0f, 65.0f, 0.0f };
+	static constexpr VECTOR FIRE_RING_ROT = { 0.0f, 0.0f, 0.0f };
+	static constexpr VECTOR FIRE_RING_SCALE = { 36.0f, 36.0f, 36.0f };
 
-	// フォントハンドル
-	int pauseFont_;
+	// UI管理
+	std::unique_ptr<UIManager> uiManager_;
 
 	//ポーズリストの選択  
 	int selectIndex_;
-
-	// タイトル画像
-	int titleImg_;
-
-	// UIカーソル画像
-	int selectImg_;
 
 	// 選択されているかの判定
 	bool isHovered;
 
 	// スティック入力の判定
 	bool isStickInput_;
+
+	// 炎の輪エフェクトの再生管理ハンドル
+	int fireRingHandle_;
+
+	// UI一括登録
+	void RegisterTitleUIs(void);
+
+	// 選択カーソルUI位置更新
+	void UpdateCursorPos(void);
 
 	// 選択リスト  
 	std::wstring pasueList_[LIST_MAX] =

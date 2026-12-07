@@ -281,6 +281,12 @@
       "key": "EffectRecovery",
       "path": "Absolute.efkefc"
     },
+    {
+      // タイトル炎の輪エフェクト
+      "type": 5,
+      "key": "EffectFireRing",
+      "path": "FireRing.efkefc"
+    },
 
     // サウンド
     {

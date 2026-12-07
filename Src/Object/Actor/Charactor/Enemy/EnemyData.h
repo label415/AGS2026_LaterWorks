@@ -50,6 +50,7 @@ public:
 		float colEnd = 0.0f;
 		float stepInterrupt = 0.0f;
 		float moveSpeed = 0.0f;
+		float coolTime = 0.0f;
 	};
 
 	// コライダーデータ

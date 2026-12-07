@@ -21,6 +21,10 @@ public:
 	float Top(void)    const { return boxPos_.y; }
 	float Bottom(void) const { return boxPos_.y + boxHeight_; }
 
+	// 座標・サイズ設定
+	void SetPos(const Vector2F& pos) { boxPos_ = pos; }
+	void SetSize(float width, float height) { boxWidth_ = width; boxHeight_ = height; }
+
 	// 点が含まれているか判定
 	bool Contains(float px, float py) const override
 	{

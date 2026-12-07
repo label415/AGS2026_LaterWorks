@@ -8,11 +8,13 @@ FontUI::FontUI(
 	int fontHandle,
 	const std::wstring& text,
 	Vector2F pos, int color,
-	ALIGN align, int alpha)
+	ALIGN align, int alpha,
+	bool isCenterY)
 	: UIBase(fontHandle, pos, Utility2D::VECTOR2F_ZERO)
 	, text_(text)
 	, color_(color)
 	, align_(align)
+	, isCenterY_(isCenterY)
 	, alpha_(std::clamp(alpha, 0, MAX_ALPHA))
 	, useResourceFont_(false)
 	, textGetter_(nullptr)
@@ -33,7 +35,7 @@ void FontUI::Draw(void)
 	// 非表示は描画しない
 	if (!active_)return;
 
-	// 揃え位置に応じたX座標補正
+	// 揃え位置に応じたX・Y座標補正
 	Vector2F drawPos = pos_;
 	if (align_ != ALIGN::LEFT)
 	{
@@ -45,6 +47,14 @@ void FontUI::Draw(void)
 		else if (align_ == ALIGN::RIGHT)
 		{
 			drawPos.x -= static_cast<float>(strW);
+		}
+	}
+	if (isCenterY_)
+	{
+		const int fontSize = GetFontSizeToHandle(handle_);
+		if (fontSize > 0)
+		{
+			drawPos.y -= static_cast<float>(fontSize) * CommonUtility::HALF;
 		}
 	}
 

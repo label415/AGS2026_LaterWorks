@@ -24,7 +24,7 @@ bool Application::Init(void)
 
 	// ウィンドウサイズ
 	SetGraphMode(ASPECT_RATIO.x, ASPECT_RATIO.y, COLOR_BIT);
-	ChangeWindowMode(false);
+	ChangeWindowMode(true);
 	SetMultiThreadFlag(true);
 	// FPS制御初期化
 	fpsController_ = std::make_unique<FpsController>(FRAME_RATE);

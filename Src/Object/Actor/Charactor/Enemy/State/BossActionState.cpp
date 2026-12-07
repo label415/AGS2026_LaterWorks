@@ -3,9 +3,10 @@
 #include "../EnemyBoss.h"
 #include "BossActionState.h"
 
-BossActionState::BossActionState(int animNo, bool stopRotate)
+BossActionState::BossActionState(int animNo, bool stopRotate, float coolTime)
 	: animNo_(animNo)
 	, stopRotate_(stopRotate)
+	, coolTime_(coolTime)
 {
 }
 
@@ -30,7 +31,12 @@ void BossActionState::Update(EnemyBoss& boss)
 	// アニメーションが終了したかを判定
 	if (boss.animationController_->IsEnd())
 	{
-		boss.GetBlackboard().isActionFinished = true;
+		auto& bb = boss.GetBlackboard();
+		if (!bb.isActionFinished && coolTime_ > 0.0f)
+		{
+			bb.SetCoolTime(bb.currentState, coolTime_);
+		}
+		bb.isActionFinished = true;
 	}
 }
 

@@ -50,6 +50,7 @@ void EffectManager::Init(void)
 	// エフェクトリソースの登録
 	Add(EFFECT_ID::BLOOD, res.Load(L"EffectBlood").handleId_);
 	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(L"EffectRecovery").handleId_);
+	Add(EFFECT_ID::FIRE_RING, res.Load(L"EffectFireRing").handleId_);
 }
 
 void EffectManager::Add(EFFECT_ID effectId, int resHandle)

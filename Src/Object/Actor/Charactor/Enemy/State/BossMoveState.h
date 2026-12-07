@@ -21,7 +21,7 @@ public:
 
 private:
 
-	// 移動速度参照(EnemyDataの値を直接参照)
+	// 移動速度参照
 	const float& moveSpeed_;
 
 	// アニメーション番号

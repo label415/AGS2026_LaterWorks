@@ -54,6 +54,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerMoveState.cpp" />
     <ClCompile Include="Src\UI\BarUI.cpp" />
     <ClCompile Include="Src\UI\BillboardUI.cpp" />
+    <ClCompile Include="Src\UI\ButtonUI.cpp" />
     <ClCompile Include="Src\UI\FontUI.cpp" />
     <ClCompile Include="Src\UI\ImageUI.cpp" />
     <ClCompile Include="Src\UI\ItemBoxUI.cpp" />
@@ -246,6 +247,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerMoveState.h" />
     <ClInclude Include="Src\UI\BarUI.h" />
     <ClInclude Include="Src\UI\BillboardUI.h" />
+    <ClInclude Include="Src\UI\ButtonUI.h" />
     <ClInclude Include="Src\UI\FontUI.h" />
     <ClInclude Include="Src\UI\ImageUI.h" />
     <ClInclude Include="Src\UI\ItemBoxUI.h" />

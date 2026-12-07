@@ -86,6 +86,7 @@ void EnemyData::LoadFromJson(const Json& json)
 			param.colEnd = combo.value("colEnd", 0.0f);
 			param.stepInterrupt = combo.value("stepInterrupt", 0.0f);
 			param.moveSpeed = combo.value("moveSpeed", 0.0f);
+			param.coolTime = combo.value("coolTime", 0.0f);
 			combos_.push_back(param);
 		}
 	}

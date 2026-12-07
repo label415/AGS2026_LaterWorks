@@ -48,6 +48,7 @@ public:
 		float stepCollisionEnd = 0.0f;
 		float stepInterrupt = 0.0f;
 		float moveSpeed = 0.0f;
+		float coolTime = 0.0f;
 		bool isNextCombo = false;
 		float step = 0.0f;
 
@@ -110,6 +111,12 @@ private:
 
 	// プレイヤー武器ヒット時のダメージ割合(最大HPの2割)
 	static constexpr float PLAYER_WEAPON_DAMAGE_RATE = 0.2f;
+
+	// 各攻撃ステートのデフォルトクールタイム(秒)
+	static constexpr float DEFAULT_COOL_TIME_ONE_HAND_ATTACK = 3.0f;
+	static constexpr float DEFAULT_COOL_TIME_ONE_HAND_COMBO  = 4.0f;
+	static constexpr float DEFAULT_COOL_TIME_TWO_HAND_ATTACK = 4.5f;
+	static constexpr float DEFAULT_COOL_TIME_TWO_HAND_COMBO  = 5.5f;
 
 	// ステート管理
 	std::unique_ptr<EnemyStateManager> states_;

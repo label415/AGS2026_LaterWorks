@@ -4,23 +4,23 @@
 
 namespace
 {
-	// s“®”»’è‚Ég—p‚·‚é‹——£è‡’l
-	constexpr float DIST_ATTACK_RANGE = 250.0f; // UŒ‚‚ğŠJn‚·‚é‹——£
-	constexpr float DIST_WALK_STOP    = 350.0f; // Ú‹ß‚ğI—¹‚µ‚Ä‘Ò‹@‚Ö–ß‚é‹——£
-	constexpr float DIST_WALK_START   = 450.0f; // ‘Ò‹@‚©‚ç•à‚«Ú‹ß‚ğŠJn‚·‚é‹——£
-	constexpr float DIST_RUN_STOP     = 650.0f; // ‘–‚è‚©‚ç•à‚«‚Ö‘¬“x‚ğ—‚Æ‚·‹——£
-	constexpr float DIST_RUN_START    = 800.0f; // ‰“‹——£‚Ì‚½‚ß‘–‚èÚ‹ß‚ÖØ‚è‘Ö‚¦‚é‹——£
-	constexpr float TIME_WAIT_AND_SEE = 2.5f;   // ‰¡ˆÚ“®‚Ì—lqŒ©‚ğs‚¤ŠÔ(•b)
+	// è¡Œå‹•åˆ¤å®šã«ä½¿ç”¨ã™ã‚‹è·é›¢é–¾å€¤
+	constexpr float DIST_ATTACK_RANGE = 250.0f; // æ”»æ’ƒã‚’é–‹å§‹ã™ã‚‹è·é›¢
+	constexpr float DIST_WALK_STOP    = 350.0f; // æ¥è¿‘ã‚’çµ‚äº†ã—ã¦å¾…æ©Ÿã¸æˆ»ã‚‹è·é›¢
+	constexpr float DIST_WALK_START   = 450.0f; // å¾…æ©Ÿã‹ã‚‰æ­©ãæ¥è¿‘ã‚’é–‹å§‹ã™ã‚‹è·é›¢
+	constexpr float DIST_RUN_STOP     = 650.0f; // èµ°ã‚Šã‹ã‚‰æ­©ãã¸é€Ÿåº¦ã‚’è½ã¨ã™è·é›¢
+	constexpr float DIST_RUN_START    = 800.0f; // é è·é›¢ã®ãŸã‚èµ°ã‚Šæ¥è¿‘ã¸åˆ‡ã‚Šæ›¿ãˆã‚‹è·é›¢
+	constexpr float TIME_WAIT_AND_SEE = 2.5f;   // æ¨ªç§»å‹•ã®æ§˜å­è¦‹ã‚’è¡Œã†æ™‚é–“
 }
 
 BossAl::BossAl(void){}
 
 void BossAl::Init(void)
 {
-	// Ä‰Šú‰»‚É”õ‚¦‚ÄŠù‘¶ƒ‹[ƒ‹‚ğƒNƒŠƒA
+	// å†åˆæœŸåŒ–ã«å‚™ãˆã¦æ—¢å­˜ãƒ«ãƒ¼ãƒ«ã‚’ã‚¯ãƒªã‚¢
 	rules_.clear();
 
-	// ó‘ÔID‚ğƒ[ƒJƒ‹’è”‚É‚Ü‚Æ‚ß‚Ä‰Â“Ç«‚ğã‚°‚é
+	// çŠ¶æ…‹IDã‚’ãƒ­ãƒ¼ã‚«ãƒ«å®šæ•°ã«ã¾ã¨ã‚ã¦å¯èª­æ€§ã‚’ä¸Šã’ã‚‹
 	constexpr int ST_IDLE            = static_cast<int>(EnemyBoss::STATE::IDLE);
 	constexpr int ST_WALK            = static_cast<int>(EnemyBoss::STATE::WALK);
 	constexpr int ST_RUN             = static_cast<int>(EnemyBoss::STATE::RUN);
@@ -35,86 +35,87 @@ void BossAl::Init(void)
 	constexpr int ST_DAMAGE          = static_cast<int>(EnemyBoss::STATE::DAMAGE);
 	constexpr int ST_DIE             = static_cast<int>(EnemyBoss::STATE::DIE);
 
-	// --- Ä—˜—p‚·‚é‹¤’ÊğŒ®‚ğì¬ ---
-	auto isDead           = IsDead();                                                 // HP‚ª0ˆÈ‰º
-	auto isActionFinished = IsActionFinished();                                       // Œ»İ‚Ìs“®‚ªŠ®—¹
-	auto isInFov          = IsInFov(EnemyBoss::FOV_HALF_ANGLE);                       // ³–Ê‹–ìŠp“à
-	auto isOutFov         = Not(isInFov);                                             // ³–Ê‹–ìŠpŠO
-	auto isAttackRange    = IsDistLessEq(DIST_ATTACK_RANGE);                          // UŒ‚Ë’ö“à
-	auto isWalkStop       = IsDistLessEq(DIST_WALK_STOP);                             // Ú‹ßŠ®—¹‹——£“à
-	auto isWalkStart      = IsDistGreater(DIST_WALK_START);                           // •à‚«ŠJn‹——£ŠO
-	auto isRunStop        = IsDistLessEq(DIST_RUN_STOP);                              // ‘–‚è‰ğœ‹——£“à
-	auto isRunStart       = IsDistGreater(DIST_RUN_START);                            // ‘–‚èŠJn‹——£ŠO
-	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ONE_HAND_ATTACK))); // ³–Ê•Ë’ö“à•CTŠ®—¹
+	// --- å†åˆ©ç”¨ã™ã‚‹å…±é€šæ¡ä»¶å¼ã‚’ä½œæˆ ---
+	auto isDead           = IsDead();                                                 // HPãŒ0ä»¥ä¸‹
+	auto isActionFinished = IsActionFinished();                                       // ç¾åœ¨ã®è¡Œå‹•ãŒå®Œäº†
+	auto isInFov          = IsInFov(EnemyBoss::FOV_HALF_ANGLE);                       // æ­£é¢è¦–é‡è§’å†…
+	auto isOutFov         = Not(isInFov);                                             // æ­£é¢è¦–é‡è§’å¤–
+	auto isAttackRange    = IsDistLessEq(DIST_ATTACK_RANGE);                          // æ”»æ’ƒå°„ç¨‹å†…
+	auto isWalkStop       = IsDistLessEq(DIST_WALK_STOP);                             // æ¥è¿‘å®Œäº†è·é›¢å†…
+	auto isWalkStart      = IsDistGreater(DIST_WALK_START);                           // æ­©ãé–‹å§‹è·é›¢å¤–
+	auto isRunStop        = IsDistLessEq(DIST_RUN_STOP);                              // èµ°ã‚Šè§£é™¤è·é›¢å†…
+	auto isRunStart       = IsDistGreater(DIST_RUN_START);                            // èµ°ã‚Šé–‹å§‹è·é›¢å¤–
+	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ONE_HAND_ATTACK))); // æ­£é¢ï¼†å°„ç¨‹å†…ï¼†CTå®Œäº†
 
-	// HP‚ª0ˆÈ‰º‚É‚È‚Á‚½‚ç€–S‚ÖŠ„‚è‚İ‘JˆÚ
+	// HPãŒ0ä»¥ä¸‹ã«ãªã£ãŸã‚‰æ­»äº¡ã¸å‰²ã‚Šè¾¼ã¿é·ç§»
 	AddTransition(ANY_STATE, ST_DIE, 100, isDead);
 
-	// ‘Ò‹@E•à‚«E‘–‚èE—lqŒ©’†FUŒ‚‰Â”\ğŒ‚ğ–‚½‚µ‚½‚çUŒ‚‚Ö‘JˆÚ
+	// å¾…æ©Ÿãƒ»æ­©ããƒ»èµ°ã‚Šãƒ»æ§˜å­è¦‹ä¸­ï¼šæ”»æ’ƒå¯èƒ½æ¡ä»¶ã‚’æº€ãŸã—ãŸã‚‰æ”»æ’ƒã¸é·ç§»
 	AddTransition({ ST_IDLE, ST_WALK, ST_RUN, ST_WAIT_AND_SEE }, ST_ONE_HAND_ATTACK, 50, canAttack);
 
-	// UŒ‚EƒŠƒAƒNƒVƒ‡ƒ“’†Fs“®‚ªŠ®—¹‚µ‚½‚ç‘Ò‹@‚Ö–ß‚é
+	// æ”»æ’ƒãƒ»ãƒªã‚¢ã‚¯ã‚·ãƒ§ãƒ³ä¸­ï¼šè¡Œå‹•ãŒå®Œäº†ã—ãŸã‚‰å¾…æ©Ÿã¸æˆ»ã‚‹
 	AddTransition({ ST_ONE_HAND_ATTACK, ST_ONE_HAND_COMBO, ST_TWO_HAND_ATTACK
 		, ST_TWO_HAND_COMBO, ST_FLINCHING, ST_GUARD, ST_DAMAGE }, ST_IDLE, 80, isActionFinished);
 
-	/// ‘Ò‹@’†
-	// ³–Ê‚©‚Â‰“‹——£‚È‚ç‘–‚è‚Ö
+	/// å¾…æ©Ÿä¸­
+	// æ­£é¢ã‹ã¤é è·é›¢ãªã‚‰èµ°ã‚Šã¸
 	AddTransition(ST_IDLE, ST_RUN, 35, And(isInFov, isRunStart));
-	// ³–Ê‚©‚Â’†‹——£‚È‚ç•à‚«‚Ö
+	// æ­£é¢ã‹ã¤ä¸­è·é›¢ãªã‚‰æ­©ãã¸
 	AddTransition(ST_IDLE, ST_WALK, 30, And(isInFov, isWalkStart));
-	// ³–Ê‚©‚Â—lqŒ©‹——£“à‚È‚ç‰¡ˆÚ“®‚Ì—lqŒ©‚Ö
+	// æ­£é¢ã‹ã¤æ§˜å­è¦‹è·é›¢å†…ãªã‚‰æ¨ªç§»å‹•ã®æ§˜å­è¦‹ã¸
 	AddTransition(ST_IDLE, ST_WAIT_AND_SEE, 25, And(isInFov, IsDistInRange(DIST_ATTACK_RANGE, DIST_WALK_START)));
-	// ‘ÎÛ‚ª‹–ìŠp‚ÌŠO‚É‚¢‚é‚È‚çù‰ñ‚Ö‘JˆÚ‚µ‚Ä³–Ê‚ÉŒü‚«’¼‚·
+	// å¯¾è±¡ãŒè¦–é‡è§’ã®å¤–ã«ã„ã‚‹ãªã‚‰æ—‹å›ã¸é·ç§»ã—ã¦æ­£é¢ã«å‘ãç›´ã™
 	AddTransition(ST_IDLE, ST_CHASE, 60, isOutFov);
 
-	/// ù‰ñ’†
-	// ‘ÎÛ‚ğ³–Ê‚É‚Æ‚ç‚¦‚½‚ç‘Ò‹@‚Ö–ß‚é
+	/// æ—‹å›ä¸­
+	// å¯¾è±¡ã‚’æ­£é¢ã«ã¨ã‚‰ãˆãŸã‚‰å¾…æ©Ÿã¸æˆ»ã‚‹
 	AddTransition(ST_CHASE, ST_IDLE, 70, isInFov);
 
-	/// •à‚«’†
-	// ³–Ê‚©‚Â‘ÎÛ‚ª‚³‚ç‚É—£‚ê‚½‚ç‘–‚è‚ÖØ‚è‘Ö‚¦
+	/// æ­©ãä¸­
+	// æ­£é¢ã‹ã¤å¯¾è±¡ãŒã•ã‚‰ã«é›¢ã‚ŒãŸã‚‰èµ°ã‚Šã¸åˆ‡ã‚Šæ›¿ãˆ
 	AddTransition(ST_WALK, ST_RUN, 40, And(isInFov, isRunStart));
-	// \•ª‹ß‚Ã‚¢‚½‚ç‰¡ˆÚ“®‚ÖØ‚è‘Ö‚¦
+	// ååˆ†è¿‘ã¥ã„ãŸã‚‰æ¨ªç§»å‹•ã¸åˆ‡ã‚Šæ›¿ãˆ
 	AddTransition(ST_WALK, ST_WAIT_AND_SEE, 45, And(isInFov, isWalkStop));
 
-	/// ‘–‚è’†
-	// ³–Ê‚©‚Â‚ ‚é’ö“x‹ß‚Ã‚¢‚½‚ç•à‚«‚Ö—‚Æ‚·
+	/// èµ°ã‚Šä¸­
+	// æ­£é¢ã‹ã¤ã‚ã‚‹ç¨‹åº¦è¿‘ã¥ã„ãŸã‚‰æ­©ãã¸è½ã¨ã™
 	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
 
-	/// ‰¡ˆÚ“®’†
-	// ‘ÎÛ‚ª‹–ìŠp‚ÌŠO‚Éo‚½‚çù‰ñ‚Ö
+	/// æ¨ªç§»å‹•ä¸­
+	// å¯¾è±¡ãŒè¦–é‡è§’ã®å¤–ã«å‡ºãŸã‚‰æ—‹å›ã¸
 	AddTransition(ST_WAIT_AND_SEE, ST_CHASE, 60, isOutFov);
-	// ‰“‹——£‚É—£‚ê‚½‚ç‘–‚è‚Ö
+	// é è·é›¢ã«é›¢ã‚ŒãŸã‚‰èµ°ã‚Šã¸
 	AddTransition(ST_WAIT_AND_SEE, ST_RUN, 40, And(isInFov, isRunStart));
-	// ‹——£‚ªŠJ‚¢‚½‚ç•à‚«Ú‹ß‚Ö
+	// è·é›¢ãŒé–‹ã„ãŸã‚‰æ­©ãæ¥è¿‘ã¸
 	AddTransition(ST_WAIT_AND_SEE, ST_WALK, 35, And(isInFov, isWalkStart));
-	// ˆê’èŠÔŒo‰ß‚µ‚½‚ç‘Ò‹@‚Ö–ß‚é
-	AddTransition(ST_WAIT_AND_SEE, ST_ONE_HAND_COMBO, 20, IsStateElapsedGreaterEq(TIME_WAIT_AND_SEE));
+	// ä¸€å®šæ™‚é–“çµŒéã‹ã¤CTå®Œäº†ã§ç‰‡æ‰‹ã‚³ãƒ³ãƒœã¸é·ç§»
+	AddTransition(ST_WAIT_AND_SEE, ST_ONE_HAND_COMBO, 20,
+		And(IsStateElapsedGreaterEq(TIME_WAIT_AND_SEE), IsCoolTimeReady(ST_ONE_HAND_COMBO)));
 }
 
 int BossAl::DecideNextState(const EnemyBlackboard& bb) const
 {
-	// rules_‚Í—Dæ“x~‡‚É•À‚ñ‚Å‚¢‚é‚½‚ßAÅ‰‚ÉğŒ‚ğ–‚½‚µ‚½ƒ‹[ƒ‹‚ğÌ—p‚·‚é
+	// rules_ã¯å„ªå…ˆåº¦é™é †ã«ä¸¦ã‚“ã§ã„ã‚‹ãŸã‚ã€æœ€åˆã«æ¡ä»¶ã‚’æº€ãŸã—ãŸãƒ«ãƒ¼ãƒ«ã‚’æ¡ç”¨ã™ã‚‹
 	for (const auto& rule : rules_)
 	{
-		// ‘JˆÚŒ³ƒ`ƒFƒbƒN
+		// é·ç§»å…ƒãƒã‚§ãƒƒã‚¯
 		if (rule.fromState != ANY_STATE && rule.fromState != bb.currentState)
 		{
 			continue;
 		}
-		// ‚·‚Å‚É‘JˆÚæ‚Æ“¯‚¶ó‘Ô‚Å‚ ‚ê‚Î–³‘Ê‚ÈÄ‘JˆÚ‚ğ–h‚®‚½‚ßƒXƒLƒbƒv
+		// ã™ã§ã«é·ç§»å…ˆã¨åŒã˜çŠ¶æ…‹ã§ã‚ã‚Œã°ç„¡é§„ãªå†é·ç§»ã‚’é˜²ããŸã‚ã‚¹ã‚­ãƒƒãƒ—
 		if (rule.toState == bb.currentState)
 		{
 			continue;
 		}
-		// ğŒ®‚ğ•]‰¿‚µA¬—§‚µ‚½“_‚Å‘JˆÚæƒXƒe[ƒgID‚ğ•Ô‚·
+		// æ¡ä»¶å¼ã‚’è©•ä¾¡ã—ã€æˆç«‹ã—ãŸæ™‚ç‚¹ã§é·ç§»å…ˆã‚¹ãƒ†ãƒ¼ãƒˆIDã‚’è¿”ã™
 		if (rule.condition && rule.condition(bb))
 		{
 			return rule.toState;
 		}
 	}
 
-	// ŠY“–‚·‚é‘JˆÚƒ‹[ƒ‹‚ª–³‚¯‚ê‚Î‘JˆÚ‚È‚µ‚ğ•Ô‚·
+	// è©²å½“ã™ã‚‹é·ç§»ãƒ«ãƒ¼ãƒ«ãŒç„¡ã‘ã‚Œã°é·ç§»ãªã—ã‚’è¿”ã™
 	return INVALID_STATE;
 }
 
@@ -122,7 +123,7 @@ void BossAl::AddTransition(int fromState, int toState, int priority, const Condi
 {
 	rules_.push_back({ fromState, toState, priority, condition });
 
-	// —Dæ“x‚Ì~‡‚É•À‚Ñ‘Ö‚¦‚é(“¯—Dæ“x‚Ìê‡‚Í“o˜^‡‚ğˆÛ‚·‚é‚½‚ßstable_sort‚ğg—p)
+	// å„ªå…ˆåº¦ã®é™é †ã«ä¸¦ã³æ›¿ãˆã‚‹(åŒå„ªå…ˆåº¦ã®å ´åˆã¯ç™»éŒ²é †ã‚’ç¶­æŒã™ã‚‹ãŸã‚stable_sortã‚’ä½¿ç”¨)
 	std::stable_sort(rules_.begin(), rules_.end(),
 		[](const TransitionRule& a, const TransitionRule& b)
 		{
@@ -136,13 +137,13 @@ void BossAl::AddTransition(
 	int priority,
 	const Condition& condition)
 {
-	// w’è‚³‚ê‚½•¡”‚Ì‘JˆÚŒ³ƒXƒe[ƒg‚·‚×‚Ä‚É“¯‚¶‘JˆÚƒ‹[ƒ‹‚ğ“o˜^
+	// æŒ‡å®šã•ã‚ŒãŸè¤‡æ•°ã®é·ç§»å…ƒã‚¹ãƒ†ãƒ¼ãƒˆã™ã¹ã¦ã«åŒã˜é·ç§»ãƒ«ãƒ¼ãƒ«ã‚’ç™»éŒ²
 	for (int from : fromStates)
 	{
 		rules_.push_back({ from, toState, priority, condition });
 	}
 
-	// —Dæ“x‚Ì~‡‚É•À‚Ñ‘Ö‚¦‚é
+	// å„ªå…ˆåº¦ã®é™é †ã«ä¸¦ã³æ›¿ãˆã‚‹
 	std::stable_sort(rules_.begin(), rules_.end(),
 		[](const TransitionRule& a, const TransitionRule& b)
 		{
@@ -152,25 +153,25 @@ void BossAl::AddTransition(
 
 BossAl::Condition BossAl::And(const Condition& a, const Condition& b)
 {
-	// —¼•û‚ÌğŒ‚ª¬—§‚µ‚½‚Æ‚«‚Ì‚İtrue‚ğ•Ô‚·V‚µ‚¢ğŒ®‚ğ¶¬
+	// ä¸¡æ–¹ã®æ¡ä»¶ãŒæˆç«‹ã—ãŸã¨ãã®ã¿trueã‚’è¿”ã™æ–°ã—ã„æ¡ä»¶å¼ã‚’ç”Ÿæˆ
 	return [a, b](const EnemyBlackboard& bb) { return a(bb) && b(bb); };
 }
 
 BossAl::Condition BossAl::Or(const Condition& a, const Condition& b)
 {
-	// ‚¢‚¸‚ê‚©‚ÌğŒ‚ª¬—§‚µ‚½‚Æ‚«‚Étrue‚ğ•Ô‚·V‚µ‚¢ğŒ®‚ğ¶¬
+	// ã„ãšã‚Œã‹ã®æ¡ä»¶ãŒæˆç«‹ã—ãŸã¨ãã«trueã‚’è¿”ã™æ–°ã—ã„æ¡ä»¶å¼ã‚’ç”Ÿæˆ
 	return [a, b](const EnemyBlackboard& bb) { return a(bb) || b(bb); };
 }
 
 BossAl::Condition BossAl::Not(const Condition& a)
 {
-	// ğŒ‚ÌŒ‹‰Ê‚ğ”½“]‚µ‚Ä•Ô‚·V‚µ‚¢ğŒ®‚ğ¶¬
+	// æ¡ä»¶ã®çµæœã‚’åè»¢ã—ã¦è¿”ã™æ–°ã—ã„æ¡ä»¶å¼ã‚’ç”Ÿæˆ
 	return [a](const EnemyBlackboard& bb) { return !a(bb); };
 }
 
 BossAl::Condition BossAl::IsInFov(float halfAngleDeg)
 {
-	// ³–Ê‚©‚ç‚ÌŠp“x‚ªhalfAngleDeg“xˆÈ‰º‚È‚ç‹–ìŠp“à
+	// æ­£é¢ã‹ã‚‰ã®è§’åº¦ãŒhalfAngleDegåº¦ä»¥ä¸‹ãªã‚‰è¦–é‡è§’å†…
 	return [halfAngleDeg](const EnemyBlackboard& bb)
 	{
 		return bb.angleToPlayer <= halfAngleDeg;
@@ -179,7 +180,7 @@ BossAl::Condition BossAl::IsInFov(float halfAngleDeg)
 
 BossAl::Condition BossAl::IsOutOfFov(float halfAngleDeg)
 {
-	// ³–Ê‚©‚ç‚ÌŠp“x‚ªhalfAngleDeg“x‚æ‚è‘å‚«‚¯‚ê‚Î‹–ìŠpŠO
+	// æ­£é¢ã‹ã‚‰ã®è§’åº¦ãŒhalfAngleDegåº¦ã‚ˆã‚Šå¤§ãã‘ã‚Œã°è¦–é‡è§’å¤–
 	return [halfAngleDeg](const EnemyBlackboard& bb)
 	{
 		return bb.angleToPlayer > halfAngleDeg;
@@ -188,7 +189,7 @@ BossAl::Condition BossAl::IsOutOfFov(float halfAngleDeg)
 
 BossAl::Condition BossAl::IsDistLessEq(float dist)
 {
-	// ‘ÎÛ‚Æ‚Ì‹——£‚ªdistˆÈ‰º‚È‚ç¬—§
+	// å¯¾è±¡ã¨ã®è·é›¢ãŒdistä»¥ä¸‹ãªã‚‰æˆç«‹
 	return [dist](const EnemyBlackboard& bb)
 	{
 		return bb.distance <= dist;
@@ -197,7 +198,7 @@ BossAl::Condition BossAl::IsDistLessEq(float dist)
 
 BossAl::Condition BossAl::IsDistGreater(float dist)
 {
-	// ‘ÎÛ‚Æ‚Ì‹——£‚ªdist‚æ‚è‘å‚«‚¯‚ê‚Î¬—§
+	// å¯¾è±¡ã¨ã®è·é›¢ãŒdistã‚ˆã‚Šå¤§ãã‘ã‚Œã°æˆç«‹
 	return [dist](const EnemyBlackboard& bb)
 	{
 		return bb.distance > dist;
@@ -206,7 +207,7 @@ BossAl::Condition BossAl::IsDistGreater(float dist)
 
 BossAl::Condition BossAl::IsDistInRange(float minDist, float maxDist)
 {
-	// ‘ÎÛ‚Æ‚Ì‹——£‚ªminDistˆÈã‚©‚ÂmaxDistˆÈ‰º‚È‚ç¬—§
+	// å¯¾è±¡ã¨ã®è·é›¢ãŒminDistä»¥ä¸Šã‹ã¤maxDistä»¥ä¸‹ãªã‚‰æˆç«‹
 	return [minDist, maxDist](const EnemyBlackboard& bb)
 	{
 		return bb.distance >= minDist && bb.distance <= maxDist;
@@ -215,7 +216,7 @@ BossAl::Condition BossAl::IsDistInRange(float minDist, float maxDist)
 
 BossAl::Condition BossAl::IsHpRateLessEq(float rate)
 {
-	// c‚èHPŠ„‡‚ªrateˆÈ‰º‚È‚ç¬—§
+	// æ®‹ã‚ŠHPå‰²åˆãŒrateä»¥ä¸‹ãªã‚‰æˆç«‹
 	return [rate](const EnemyBlackboard& bb)
 	{
 		return bb.hpRate <= rate;
@@ -224,7 +225,7 @@ BossAl::Condition BossAl::IsHpRateLessEq(float rate)
 
 BossAl::Condition BossAl::IsDead(void)
 {
-	// c‚èHPŠ„‡‚ª0ˆÈ‰º‚È‚ç€–S‚Æ‚İ‚È‚·
+	// æ®‹ã‚ŠHPå‰²åˆãŒ0ä»¥ä¸‹ãªã‚‰æ­»äº¡ã¨ã¿ãªã™
 	return [](const EnemyBlackboard& bb)
 	{
 		return bb.hpRate <= 0.0f;
@@ -233,7 +234,7 @@ BossAl::Condition BossAl::IsDead(void)
 
 BossAl::Condition BossAl::IsActionFinished(void)
 {
-	// Œ»İ‚ÌƒXƒe[ƒg‘¤‚Ås“®Š®—¹ƒtƒ‰ƒO‚ª—§‚Ä‚ç‚ê‚Ä‚¢‚ê‚Î¬—§
+	// ç¾åœ¨ã®ã‚¹ãƒ†ãƒ¼ãƒˆå´ã§è¡Œå‹•å®Œäº†ãƒ•ãƒ©ã‚°ãŒç«‹ã¦ã‚‰ã‚Œã¦ã„ã‚Œã°æˆç«‹
 	return [](const EnemyBlackboard& bb)
 	{
 		return bb.isActionFinished;
@@ -242,7 +243,7 @@ BossAl::Condition BossAl::IsActionFinished(void)
 
 BossAl::Condition BossAl::IsStateElapsedGreaterEq(float sec)
 {
-	// Œ»İƒXƒe[ƒg‚ÌŒo‰ßŠÔ‚ªsec•bˆÈã‚È‚ç¬—§
+	// ç¾åœ¨ã‚¹ãƒ†ãƒ¼ãƒˆã®çµŒéæ™‚é–“ãŒsecç§’ä»¥ä¸Šãªã‚‰æˆç«‹
 	return [sec](const EnemyBlackboard& bb)
 	{
 		return bb.stateElapsedTime >= sec;
@@ -251,7 +252,7 @@ BossAl::Condition BossAl::IsStateElapsedGreaterEq(float sec)
 
 BossAl::Condition BossAl::IsCoolTimeReady(int key)
 {
-	// w’èƒL[‚Ìc‚èƒN[ƒ‹ƒ^ƒCƒ€‚ª0ˆÈ‰º‚È‚çÄg—p‰Â”\
+	// æŒ‡å®šã‚­ãƒ¼ã®æ®‹ã‚Šã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ãŒ0ä»¥ä¸‹ãªã‚‰å†ä½¿ç”¨å¯èƒ½
 	return [key](const EnemyBlackboard& bb)
 	{
 		return bb.GetCoolTime(key) <= 0.0f;

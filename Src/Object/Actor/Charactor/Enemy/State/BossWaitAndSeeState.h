@@ -28,6 +28,4 @@ private:
 	// アニメーション番号
 	int animNo_;
 
-	// 横移動の向き(+1.0f: 右 / -1.0f: 左)
-	float sideSign_;
 };

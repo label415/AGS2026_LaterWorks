@@ -15,6 +15,7 @@ public:
 		NONE = -1,
 		BLOOD,
 		HP_ABSOLUTE,
+		FIRE_RING,
 		MAX
 	};
 

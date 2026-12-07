@@ -5,8 +5,9 @@
 #include "../EnemyBoss.h"
 #include "BossAttackState.h"
 
-BossAttackState::BossAttackState(int animNo)
+BossAttackState::BossAttackState(int animNo, float coolTime)
 	: animNo_(animNo)
+	, coolTime_(coolTime)
 {
 }
 
@@ -77,7 +78,12 @@ void BossAttackState::Update(EnemyBoss& boss)
 		{
 			boss.weapons_->ClearCollider(WeaponBase::WEAPON_TYPE::SWORD);
 		}
-		boss.GetBlackboard().isActionFinished = true;
+		auto& bb = boss.GetBlackboard();
+		if (!bb.isActionFinished && coolTime_ > 0.0f)
+		{
+			bb.SetCoolTime(bb.currentState, coolTime_);
+		}
+		bb.isActionFinished = true;
 	}
 }
 

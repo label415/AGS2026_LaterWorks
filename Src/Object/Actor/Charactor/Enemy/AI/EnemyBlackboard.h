@@ -1,37 +1,43 @@
 #pragma once
 
-// ƒGƒlƒ~[AI‚ÌˆÓvŒˆ’è”»’fŞ—¿
+// ã‚¨ãƒãƒŸãƒ¼AIã®æ„æ€æ±ºå®šåˆ¤æ–­ææ–™
 struct EnemyBlackboard
 {
-	// ƒvƒŒƒCƒ„[‚Æ‚Ì‹——£
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨ã®è·é›¢
 	float distance = 0.0f;
-	// ³–Ê‚©‚ç‚ÌŠp“x
+	// æ­£é¢ã‹ã‚‰ã®è§’åº¦
 	float angleToPlayer = 0.0f;
-	// c‚èHP‚ÌŠ„‡
+	// æ®‹ã‚ŠHPã®å‰²åˆ
 	float hpRate = 1.0f;
 
-	// Œ»İ‚Ìó‘ÔID
+	// ç¾åœ¨ã®çŠ¶æ…‹ID
 	int currentState = 0;
-	// Œ»İ‚Ìó‘Ô‚ÌŒo‰ßŠÔ
+	// ç¾åœ¨ã®çŠ¶æ…‹ã®çµŒéæ™‚é–“
 	float stateElapsedTime = 0.0f;
-	// Œ»İ‚Ìs“®‚ªI—¹‚µ‚½‚©
+	// ç¾åœ¨ã®è¡Œå‹•ãŒçµ‚äº†ã—ãŸã‹
 	bool isActionFinished = false;
 
-	// Œ»İ‚Ì‘Šè‚Ìó‘Ô
+	// ç¾åœ¨ã®ç›¸æ‰‹ã®çŠ¶æ…‹
 	int currentStatePlayer = 0;
-	// ‰ß‹‚É‘Šè‚ªs‚Á‚½ó‘Ô‚Ì—š—ğ
+	// éå»ã«ç›¸æ‰‹ãŒè¡Œã£ãŸçŠ¶æ…‹ã®å±¥æ­´
 	std::vector<int> currentStatesPlayer;
-	// s“®EƒXƒLƒ‹•Ê‚Ìc‚èƒN[ƒ‹ƒ^ƒCƒ€
+	// è¡Œå‹•ãƒ»ã‚¹ã‚­ãƒ«åˆ¥ã®æ®‹ã‚Šã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ 
 	std::map<int, float> coolTimes;
 
-	// w’èƒL[‚Ìc‚èƒN[ƒ‹ƒ^ƒCƒ€‚ğæ“¾
+	// æŒ‡å®šã‚­ãƒ¼ã®æ®‹ã‚Šã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ã‚’å–å¾—
 	float GetCoolTime(int key) const
 	{
 		auto it = coolTimes.find(key);
 		return (it != coolTimes.end()) ? it->second : 0.0f;
 	}
 
-	// ‘SƒN[ƒ‹ƒ^ƒCƒ€‚ğŒo‰ßŠÔ•ª‚¾‚¯Œ¸Z‚·‚é
+	// æŒ‡å®šã‚­ãƒ¼ã«ã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ã‚’è¨­å®š
+	void SetCoolTime(int key, float time)
+	{
+		coolTimes[key] = (time > 0.0f) ? time : 0.0f;
+	}
+
+	// å…¨ã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ã‚’çµŒéæ™‚é–“åˆ†ã ã‘æ¸›ç®—ã™ã‚‹
 	void UpdateCoolTimes(float deltaTime)
 	{
 		for (auto& pair : coolTimes)

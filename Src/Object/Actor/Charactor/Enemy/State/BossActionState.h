@@ -3,13 +3,13 @@
 
 class EnemyBoss;
 
-// 単発アクション（ひるみ・ガード・被ダメージ・死亡等）共通ステート
+// 単発アクション共通ステート
 class BossActionState : public StateBase<EnemyBoss>
 {
 public:
 
 	// コンストラクタ
-	BossActionState(int animNo, bool stopRotate = false);
+	BossActionState(int animNo, bool stopRotate = false, float coolTime = 0.0f);
 
 	// 開始
 	void StartState(EnemyBoss& boss) override;
@@ -27,4 +27,8 @@ private:
 
 	// 開始時に向き変更も停止するか
 	bool stopRotate_;
+
+	// アニメーション終了時に設定するクールタイム(秒)
+	float coolTime_;
+
 };

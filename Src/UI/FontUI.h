@@ -29,7 +29,8 @@ public:
 		Vector2F pos,
 		int color = DEFAULT_COLOR,
 		ALIGN align = ALIGN::LEFT,
-		int alpha = MAX_ALPHA);
+		int alpha = MAX_ALPHA,
+		bool isCenterY = false);
 
 	// デストラクタ
 	~FontUI(void) override = default;
@@ -64,6 +65,10 @@ public:
 	// 揃え位置取得
 	ALIGN GetAlign(void) const { return align_; }
 
+	// Y軸中央揃え設定・取得
+	void SetCenterY(bool isCenterY) { isCenterY_ = isCenterY; }
+	bool GetCenterY(void) const { return isCenterY_; }
+
 	// 透過度設定（0～255）
 	void SetAlpha(int alpha);
 
@@ -83,6 +88,9 @@ private:
 
 	// 水平方向の揃え位置
 	ALIGN align_;
+
+	// Y軸中央揃えにするか
+	bool isCenterY_;
 
 	// 描画透過度
 	int alpha_;

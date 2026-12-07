@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "../../UI/BarUI.h"
 #include "../../UI/BillboardUI.h"
+#include "../../UI/ButtonUI.h"
 #include "../../UI/FontUI.h"
 #include "../../UI/ImageUI.h"
 #include "../../UI/ItemBoxUI.h"
@@ -51,9 +52,9 @@ void UIManager::DrawDebug(void) const
 #ifdef _DEBUG
 	for (const auto& ui : uis_)
 	{
-		if (ui)
+		if (const auto* buttonUI = dynamic_cast<const ButtonUI*>(ui.get()))
 		{
-			ui->DrawCollider();
+			buttonUI->DrawCollider();
 		}
 	}
 #endif
@@ -127,32 +128,39 @@ void UIManager::SetAlpha(int id, int alpha)
 	{
 		itemBoxUI->SetAlpha(alpha);
 	}
+	else if (auto* buttonUI = dynamic_cast<ButtonUI*>(ui))
+	{
+		buttonUI->SetAlpha(alpha);
+	}
 }
 
 void UIManager::SetCollider(int id, std::unique_ptr<ColliderBase2D> collider)
 {
-	// 指定IDのUIが存在すれば当たり判定を設定する
-	UIBase* ui = FindUI(id);
-	if (ui)
+	// 指定IDのボタンUIが存在すれば当たり判定を設定する
+	if (auto* buttonUI = dynamic_cast<ButtonUI*>(FindUI(id)))
 	{
-		ui->SetCollider(std::move(collider));
+		buttonUI->SetCollider(std::move(collider));
 	}
 }
 
 ColliderBase2D* UIManager::GetCollider(int id) const
 {
-	// 指定IDのUIが保持する当たり判定を返す
-	UIBase* ui = FindUI(id);
-	if (!ui)return nullptr;
-	return ui->GetCollider();
+	// 指定IDのボタンUIが保持する当たり判定を返す
+	if (const auto* buttonUI = dynamic_cast<const ButtonUI*>(FindUI(id)))
+	{
+		return buttonUI->GetCollider();
+	}
+	return nullptr;
 }
 
 bool UIManager::Contains(int id, const Vector2F& pos) const
 {
-	// 指定IDのUIの当たり判定内に指定座標が含まれるか判定する
-	UIBase* ui = FindUI(id);
-	if (!ui)return false;
-	return ui->Contains(pos);
+	// 指定IDのボタンUIの当たり判定内に指定座標が含まれるか判定する
+	if (const auto* buttonUI = dynamic_cast<const ButtonUI*>(FindUI(id)))
+	{
+		return buttonUI->Contains(pos);
+	}
+	return false;
 }
 
 UIBase* UIManager::FindUI(int id) const

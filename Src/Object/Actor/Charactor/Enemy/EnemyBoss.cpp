@@ -199,6 +199,7 @@ void EnemyBoss::LoadComboData(void)
 		data.stepCollisionEnd = combo.colEnd;
 		data.stepInterrupt = combo.stepInterrupt;
 		data.moveSpeed = combo.moveSpeed;
+		data.coolTime = combo.coolTime;
 		atkComboData_.emplace(data.animType, data);
 	}
 }
@@ -423,6 +424,8 @@ void EnemyBoss::UpdateShieldCollider(int state)
 	const bool isGuardable =
 		state != static_cast<int>(STATE::TWO_HAND_ATTACK)
 		&& state != static_cast<int>(STATE::TWO_HAND_CONMO)
+		&& state != static_cast<int>(STATE::ONE_HAND_ATTACK)
+		&& state != static_cast<int>(STATE::ONE_HAND_CONMO)
 		&& state != static_cast<int>(STATE::FLINCHING)
 		&& state != static_cast<int>(STATE::DAMAGE)
 		&& state != static_cast<int>(STATE::DIE);
@@ -468,26 +471,37 @@ void EnemyBoss::InitState(void)
 			movement.speedWaitAndSee
 			, static_cast<int>(EnemyBoss::ANIM_TYPE::WAIT_AND_SEE)));
 
+	auto getAttackCoolTime = [this](ANIM_TYPE animType, float defaultCoolTime) -> float
+	{
+		auto it = atkComboData_.find(animType);
+		return (it != atkComboData_.end() && it->second.coolTime > 0.0f)
+			? it->second.coolTime : defaultCoolTime;
+	};
+
 	// 片手攻撃
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::ONE_HAND_ATTACK)
 		, std::make_unique<BossAttackState>(
-			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_ATTACK)));
+			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_ATTACK)
+			, getAttackCoolTime(ANIM_TYPE::ONE_HAND_ATTACK, DEFAULT_COOL_TIME_ONE_HAND_ATTACK)));
 	// 片手コンボ
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::ONE_HAND_CONMO)
 		, std::make_unique<BossAttackState>(
-			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_CONMO)));
+			static_cast<int>(EnemyBoss::ANIM_TYPE::ONE_HAND_CONMO)
+			, getAttackCoolTime(ANIM_TYPE::ONE_HAND_CONMO, DEFAULT_COOL_TIME_ONE_HAND_COMBO)));
 	// 両手攻撃
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::TWO_HAND_ATTACK)
 		, std::make_unique<BossAttackState>(
-			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_ATTACK)));
+			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_ATTACK)
+			, getAttackCoolTime(ANIM_TYPE::TWO_HAND_ATTACK, DEFAULT_COOL_TIME_TWO_HAND_ATTACK)));
 	// 両手コンボ
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::TWO_HAND_CONMO)
 		, std::make_unique<BossAttackState>(
-			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_CONMO)));
+			static_cast<int>(EnemyBoss::ANIM_TYPE::TWO_HAND_CONMO)
+			, getAttackCoolTime(ANIM_TYPE::TWO_HAND_CONMO, DEFAULT_COOL_TIME_TWO_HAND_COMBO)));
 	// ひるみ
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::FLINCHING)
