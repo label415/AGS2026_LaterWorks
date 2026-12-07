@@ -61,7 +61,6 @@ namespace
 Player::Player(void)
 	: CharactorBase()
 	, animLockPos_(Utility3D::VECTOR_ZERO)
-	, invincibleTimer_(0.0f)
 	, isComboNext_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
 	, state_(static_cast<int>(STATE::NONE))
@@ -98,6 +97,7 @@ void Player::InitLoad(void)
 	const auto& status = data_.GetStatus();
 	maxHp_ = status.maxHp;
 	hp_ = maxHp_;
+	damageInvincibleTime_ = status.invincibleTime;
 	stamina_ = status.maxStamina;
 	recoveryBottleCount_ = status.initialRecoveryBottleCount;
 
@@ -214,6 +214,7 @@ void Player::ApplyJson(void)
 {
 	// JSONから格納データを再読み込み
 	data_.LoadFromJson(GetJsonData());
+	damageInvincibleTime_ = data_.GetStatus().invincibleTime;
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
@@ -263,6 +264,8 @@ void Player::UpdateGui(void)
 		if (ImGui::DragFloat3("Current Pos", &transform_.pos.x, 1.0f)) transform_.Update();
 		ImGui::SliderFloat("Current HP", &hp_, 0.0f, maxHp);
 		ImGui::SliderFloat("Current Stamina", &stamina_, 0.0f, maxSt);
+		ImGui::Text("Invincible: %s (%.2f)",
+			GetIsInvincible() ? "ON" : "OFF", invincibleTimer_);
 		if (animationController_)
 		{
 			ImGui::Text("Anim Type: %d  Blending: %s (%.2f)",
@@ -312,7 +315,6 @@ void Player::InitState(void)
 void Player::UpdateProcess(void)
 {
 	currentState_->Update(*this);
-	ProcessVinclible();
 	ProcessStaminaRecovery();
 
 	movePow_ = Utility3D::Lerp(
@@ -373,9 +375,8 @@ void Player::UpdateHitCollider(void)
 		}
 	}
 
-	if (damage > 0.0f)
+	if (damage > 0.0f && TakeDamage(damage))
 	{
-		TakeDamage(damage);
 		ChangeState(static_cast<int>(STATE::DAMAGE));
 	}
 }
@@ -507,12 +508,6 @@ Player::STATE Player::GetNextStateByInput(void)
 
 	if (!Utility3D::EqualsVZero(GetInputMoveDir())) return STATE::MOVE;
 	return STATE::IDLE;
-}
-
-void Player::ProcessVinclible(void)
-{
-	if (invincibleTimer_ <= 0.0f) return;
-	invincibleTimer_ -= scnMng_.GetDeltaTime();
 }
 
 void Player::ProcessStaminaRecovery(void)

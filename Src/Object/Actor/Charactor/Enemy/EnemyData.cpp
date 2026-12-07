@@ -128,6 +128,7 @@ void EnemyData::LoadFromJson(const Json& json)
 	{
 		const auto& st = json["status"];
 		status_.maxHp = st.value("maxHp", status_.maxHp);
+		status_.invincibleTime = st.value("invincibleTime", status_.invincibleTime);
 	}
 
 	// weapon

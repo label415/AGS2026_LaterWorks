@@ -95,6 +95,7 @@ void EnemyBoss::InitLoad(void)
 
 	maxHp_ = data_.GetStatus().maxHp;
 	hp_ = maxHp_;
+	damageInvincibleTime_ = data_.GetStatus().invincibleTime;
 
 	// ボスモデルとアニメーションの非同期読み込みのみ開始
 	resMng_.Load(MODEL_ENEMY_BOSS_NAME);
@@ -209,6 +210,7 @@ void EnemyBoss::ApplyJson(void)
 	// JSONから格納データを再読み込み
 	data_.LoadFromJson(GetJsonData());
 	maxHp_ = data_.GetStatus().maxHp;
+	damageInvincibleTime_ = data_.GetStatus().invincibleTime;
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
@@ -254,6 +256,9 @@ void EnemyBoss::UpdateGui(void)
 	if (ImGui::CollapsingHeader("Runtime State", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		if (ImGui::DragFloat3("Current Pos", &transform_.pos.x, 1.0f)) transform_.Update();
+		ImGui::Text("HP: %.1f / %.1f", hp_, maxHp_);
+		ImGui::Text("Invincible: %s (%.2f)",
+			GetIsInvincible() ? "ON" : "OFF", invincibleTimer_);
 		if (animationController_)
 		{
 			ImGui::Text("Anim Type: %d  Blending: %s (%.2f)",
@@ -366,8 +371,8 @@ void EnemyBoss::UpdateHitCollider(void)
 		return;
 	}
 
-	// 本体へのヒット時は最大HPの2割ダメージ
-	if (isNewBodyHit)
+	// 本体へのヒット時は最大HPの2割ダメージ(無敵中は無効)
+	if (isNewBodyHit && !GetIsInvincible())
 	{
 		// 出血エフェクト再生
 		VECTOR bloodPos = VAdd(transform_.pos, VGet(0.0f, 110.0f, 0.0f));

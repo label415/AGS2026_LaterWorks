@@ -76,6 +76,7 @@ public:
 	struct StatusData
 	{
 		float maxHp = 100.0f;
+		float invincibleTime = 1.0f;
 	};
 
 	// 武器追従データ

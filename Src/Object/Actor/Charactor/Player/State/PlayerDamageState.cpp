@@ -12,8 +12,7 @@ void PlayerDamageState::StartState(Player& player)
 {
 	const auto& data = player.GetData();
 
-	// 無敵状態にする
-	player.invincibleTimer_ = data.GetStatus().invincibleTime;
+	// 被ダメージ無敵はCharactorBase::TakeDamageで開始済み
 
 	// ダメージエフェクト再生
 	const auto& es = data.GetEffectAndSound();
@@ -41,7 +40,8 @@ void PlayerDamageState::Update(Player& player)
 	{
 		player.animationController_->Play(
 			static_cast<int>(Player::ANIM_TYPE::UP), false);
-		player.invincibleTimer_ = player.GetData().GetStatus().invincibleTime;
+		// 起き上がり中も無敵を継続させる
+		player.StartInvincible(player.GetData().GetStatus().invincibleTime);
 	}
 	else {
 		player.ChangeState(static_cast<int>(Player::STATE::IDLE));

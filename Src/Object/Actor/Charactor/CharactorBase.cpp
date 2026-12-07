@@ -14,6 +14,8 @@ CharactorBase::CharactorBase(void)
 	, targetPos_(nullptr)
 	, hp_(DEFAULT_MAX_HP)
 	, maxHp_(DEFAULT_MAX_HP)
+	, invincibleTimer_(0.0f)
+	, damageInvincibleTime_(0.0f)
 	, animationController_(nullptr)
 	, weapons_(std::make_unique<WeaponManager>())
 	, moveDir_(Utility3D::VECTOR_ZERO)
@@ -33,6 +35,9 @@ void CharactorBase::Update(void)
 
 	// 移動前座標を更新
 	prevPos_ = transform_.pos;
+
+	// 無敵時間の更新
+	UpdateInvincible();
 
 	// 各キャラクターごとの更新処理
 	UpdateProcess();
@@ -260,13 +265,40 @@ void CharactorBase::SetFrameUserLocalPos(VECTOR locakPos, int frameNo)
 	MV1SetFrameUserLocalMatrix(transform_.modelId, frameNo, mix);
 }
 
-void CharactorBase::TakeDamage(float amount)
+bool CharactorBase::TakeDamage(float amount)
 {
+	// 無敵中・死亡時・無効なダメージ量は受け付けない
+	if (amount <= 0.0f || GetIsDead() || GetIsInvincible()) return false;
+
 	// HPを減算し、下限0.0fでクランプする
 	hp_ -= amount;
 	if (hp_ < 0.0f)
 	{
 		hp_ = 0.0f;
+	}
+
+	// 被ダメージ無敵を開始
+	StartInvincible(damageInvincibleTime_);
+
+	return true;
+}
+
+void CharactorBase::StartInvincible(float time)
+{
+	if (time > invincibleTimer_)
+	{
+		invincibleTimer_ = time;
+	}
+}
+
+void CharactorBase::UpdateInvincible(void)
+{
+	if (invincibleTimer_ <= 0.0f) return;
+
+	invincibleTimer_ -= scnMng_.GetDeltaTime();
+	if (invincibleTimer_ < 0.0f)
+	{
+		invincibleTimer_ = 0.0f;
 	}
 }
 

@@ -140,6 +140,10 @@
     "speedWaitAndSee": 3.5,
     "speedWalk": 4.0
   },
+  "status": {
+    "invincibleTime": 1.0,
+    "maxHp": 100.0
+  },
   "weapon": [
     {
       "shield": {

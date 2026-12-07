@@ -81,10 +81,10 @@ public:
 	// リソースの解放処理
 	void Release(void) override;
 
-	// 無敵状態かどうかを取得
-	const bool GetIsInvincible(void) const
+	// 無敵状態かどうかを取得(被ダメージ無敵 + 回避中)
+	bool GetIsInvincible(void) const override
 	{
-		return invincibleTimer_ > 0.0f
+		return CharactorBase::GetIsInvincible()
 			|| state_ == static_cast<int>(STATE::EVASION);
 	}
 
@@ -158,9 +158,6 @@ private:
 	// 攻撃コンボの更新ステップ
 	bool isComboNext_;
 
-	// 無敵時間
-	float invincibleTimer_;
-
 	// スタミナ
 	float stamina_;
 
@@ -187,9 +184,6 @@ private:
 
 	// ステート初期化処理
 	void InitState(void);
-
-	// 無敵処理
-	void ProcessVinclible(void);
 
 	// スタミナ回復処理
 	void ProcessStaminaRecovery(void);

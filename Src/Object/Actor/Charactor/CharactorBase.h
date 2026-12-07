@@ -36,8 +36,20 @@ public:
     float GetMaxHp(void) const { return maxHp_; }
     float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
     bool GetIsDead(void) const { return hp_ <= 0.0f; }
-    void TakeDamage(float amount);
+
+    // ダメージを受ける(無敵中・死亡時は無効)
+    // ダメージが適用された場合は被ダメージ無敵を開始し、trueを返す
+    bool TakeDamage(float amount);
     void HealHp(float amount);
+
+    // 無敵状態かどうかを取得
+    virtual bool GetIsInvincible(void) const { return invincibleTimer_ > 0.0f; }
+
+    // 無敵の残り時間を取得
+    float GetInvincibleTimer(void) const { return invincibleTimer_; }
+
+    // 無敵状態を開始する(残り時間が長い方を優先)
+    void StartInvincible(float time);
 
 protected:
 
@@ -93,6 +105,12 @@ protected:
     float hp_;
     float maxHp_;
 
+    // 無敵の残り時間
+    float invincibleTimer_;
+
+    // 被ダメージ時の無敵時間
+    float damageInvincibleTime_;
+
     // リソースロード
     virtual void InitLoad(void) override{}
 
@@ -101,6 +119,9 @@ protected:
 
     // 更新後処理
     virtual void UpdateProcessPost(void) = 0;
+
+    // 無敵時間の更新
+    void UpdateInvincible(void);
 
     // 移動方向に応じた遅延回転
     void DelayRotate(void);
