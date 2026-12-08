@@ -469,7 +469,7 @@ void EnemyBoss::InitState(void)
 	// 旋回
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::CHSDR), std::make_unique<BossChaseState>());
-	// 横移動(様子見)
+	// 横移動
 	states_->AddState(
 		static_cast<int>(EnemyBoss::STATE::WAIT_AND_SEE)
 		, std::make_unique<BossWaitAndSeeState>(
