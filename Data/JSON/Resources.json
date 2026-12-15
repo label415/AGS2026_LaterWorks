@@ -77,6 +77,12 @@
       "key": "AnimationPlayerUp",
       "path": "Player/Player_Up.mv1"
     },
+    {
+      // プレイヤーアニメーション(怯み)
+      "type": 3,
+      "key": "AnimationPlayerFlinching",
+      "path": "Player/Player_Flinching.mv1"
+    },
 
     {
       // エネミーモデル

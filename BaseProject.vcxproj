@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Src\Manager\Common\EffectManager.cpp" />
+    <ClCompile Include="Src\Object\Actor\Weapon\WeaponBreath.cpp" />
     <ClCompile Include="Src\Object\Camera.cpp" />
     <ClCompile Include="Src\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -136,6 +137,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Manager\Common\EffectManager.h" />
+    <ClInclude Include="Src\Object\Actor\Weapon\WeaponBreath.h" />
     <ClInclude Include="Src\Object\Camera.h" />
     <ClInclude Include="Src\pch.h" />
     <ClInclude Include="Src\Resource\ResourceJson.h" />

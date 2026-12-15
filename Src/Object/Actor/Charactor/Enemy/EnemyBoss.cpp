@@ -376,7 +376,7 @@ void EnemyBoss::UpdateHitCollider(void)
 	{
 		// 出血エフェクト再生
 		VECTOR bloodPos = VAdd(transform_.pos, VGet(0.0f, 110.0f, 0.0f));
-		VECTOR bloodScale = { 8.0f, 8.0f, 8.0f };
+		VECTOR bloodScale = { 3.0f, 3.0f, 3.0f };
 		effMng_.PlayEffect(
 			EffectManager::EFFECT_ID::BLOOD,
 			bloodPos,

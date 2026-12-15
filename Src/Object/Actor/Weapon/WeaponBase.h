@@ -15,6 +15,7 @@ public:
 		GAN,
 		SHIELD,
 		SWORD,
+		BREATH,
 		MAX
 	};
 

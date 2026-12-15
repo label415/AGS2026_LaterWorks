@@ -16,6 +16,7 @@ public:
 		BLOOD,
 		HP_ABSOLUTE,
 		FIRE_RING,
+		BREATH,
 		MAX
 	};
 

@@ -51,7 +51,7 @@
     },
     "run": {
       "blendTime": 0.2,
-      "speed": 30.0
+      "speed": 35.0
     },
     "twoHandAttack": {
       "blendTime": 0.15,

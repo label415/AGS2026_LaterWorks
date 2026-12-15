@@ -109,10 +109,10 @@ private:
 	// 過去のプレイヤー状態履歴の最大保持数
 	static constexpr size_t MAX_PLAYER_STATE_HISTORY = 10;
 
-	// プレイヤー武器ヒット時のダメージ割合(最大HPの2割)
+	// プレイヤー武器ヒット時のダメージ割合
 	static constexpr float PLAYER_WEAPON_DAMAGE_RATE = 0.2f;
 
-	// 各攻撃ステートのデフォルトクールタイム(秒)
+	// 各攻撃ステートのデフォルトクールタイム
 	static constexpr float DEFAULT_COOL_TIME_ONE_HAND_ATTACK = 3.0f;
 	static constexpr float DEFAULT_COOL_TIME_ONE_HAND_COMBO  = 4.0f;
 	static constexpr float DEFAULT_COOL_TIME_TWO_HAND_ATTACK = 4.5f;
@@ -127,7 +127,7 @@ private:
 	// 意思決定処理
 	BossAl bossAi_;
 
-	// 追尾対象(プレイヤー)の状態ポインタ
+	// 追尾対象の状態ポインタ
 	const int* targetState_;
 
 	// 攻撃コンボデータ

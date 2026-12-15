@@ -38,6 +38,14 @@ public:
 		END,
 	};
 
+	// 被ダメージ時のリアクション種別
+	enum class DAMAGE_TYPE
+	{
+		NONE,
+		FLINCHING,
+		DOWN,
+	};
+
 	// 攻撃コンボ状態
 	enum class STATE_ATTACK_COMBO
 	{
@@ -103,6 +111,12 @@ public:
 	// 格納データの取得
 	const PlayerData& GetData(void) const { return data_; }
 
+	// 被ダメージリアクション種別を取得
+	DAMAGE_TYPE GetDamageType(void) const { return damageType_; }
+
+	// 割合ダメージを与えて被ダメージ状態へ遷移させる(無敵中・死亡時はfalse)
+	bool ApplyDamage(float damageRate, DAMAGE_TYPE damageType);
+
 	// PlayerData.jsonへの直接参照を取得
 	Json& GetJsonData(void) const;
 
@@ -134,8 +148,11 @@ protected:
 
 private:
 
-	// 敵武器ヒット時のダメージ割合(最大HPの1割)
-	static constexpr float ENEMY_WEAPON_DAMAGE_RATE = 0.1f;
+	// 敵武器ヒット時のダメージ割合(最大HPの1.5割)
+	static constexpr float ENEMY_WEAPON_DAMAGE_RATE = 0.15f;
+
+	// 魔法などの大技ヒット時のダメージ割合(最大HPの3割)
+	static constexpr float ENEMY_MAGIC_DAMAGE_RATE = 0.30f;
 
 	// 各状態クラスのインスタンスを保持するマップ
 	std::map<int, std::unique_ptr<StateBase<Player>>> states_;
@@ -145,6 +162,9 @@ private:
 
 	// 状態
 	int state_;
+
+	// 被ダメージ時のリアクション種別
+	DAMAGE_TYPE damageType_;
 
 	// 状態遷移
 	void ChangeState(int state);

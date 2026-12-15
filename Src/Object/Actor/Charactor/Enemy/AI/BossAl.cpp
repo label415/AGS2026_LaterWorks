@@ -82,8 +82,6 @@ void BossAl::Init(void)
 	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
 
 	/// 横移動中
-	// 対象が視野角の外に出たら旋回へ
-	AddTransition(ST_WAIT_AND_SEE, ST_CHASE, 60, isOutFov);
 	// 遠距離に離れたら走りへ
 	AddTransition(ST_WAIT_AND_SEE, ST_RUN, 40, And(isInFov, isRunStart));
 	// 距離が開いたら歩き接近へ

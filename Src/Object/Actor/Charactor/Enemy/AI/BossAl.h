@@ -79,7 +79,7 @@ private:
 		int toState = INVALID_STATE;
 		// —Dæ“x
 		int priority = 0;
-		// ‘JˆÚ‚ğ”­‰Î‚³‚¹‚éğŒ®
+		// ‘JˆÚ‚ğs‚¤ğŒ®
 		Condition condition;
 	};
 

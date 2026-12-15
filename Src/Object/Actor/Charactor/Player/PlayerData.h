@@ -3,12 +3,12 @@
 #include "../../../Common/Collider/ColliderCapsule.h"
 #include "../../../Common/Collider/ColliderLine.h"
 
-// ƒvƒŒƒCƒ„[JSONƒf[ƒ^Ši”[ƒNƒ‰ƒX
+// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼JSONãƒ‡ãƒ¼ã‚¿æ ¼ç´ã‚¯ãƒ©ã‚¹
 class PlayerData
 {
 public:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ^ƒCƒv
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ—
 	enum class ANIM_TYPE
 	{
 		IDLE,
@@ -19,26 +19,27 @@ public:
 		ATTACK_2,
 		ATTACK_3,
 		EVASION,
+		FLINCHING,
 		DOWN,
 		UP,
 		RECOVERY,
 	};
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ŒÂ•Êƒpƒ‰ƒ[ƒ^
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å€‹åˆ¥ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct AnimParam
 	{
 		float blendTime = 0.0f;
 		float speed = 0.0f;
 	};
 
-	// ƒRƒ‰ƒCƒ_[ƒf[ƒ^
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ‡ãƒ¼ã‚¿
 	struct ColliderData
 	{
 		ColliderCapsule::Data capsule = { { 0.0f, 110.0f, 0.0f }, { 0.0f, 30.0f, 0.0f }, 20.0f };
 		ColliderLine::Data line = { { 0.0f, 80.0f, 0.0f }, { 0.0f, -10.0f, 0.0f } };
 	};
 
-	// í“¬ƒpƒ‰ƒ[ƒ^
+	// æˆ¦é—˜ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct CombatData
 	{
 		float damageEnemyBody = 20.0f;
@@ -46,7 +47,7 @@ public:
 		int pushBackPower = 20;
 	};
 
-	// ƒRƒ“ƒ{ŒÂ•Êƒpƒ‰ƒ[ƒ^
+	// ã‚³ãƒ³ãƒœå€‹åˆ¥ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct ComboParam
 	{
 		int animType = 0;
@@ -59,7 +60,7 @@ public:
 		int nextCombo = 0;
 	};
 
-	// ƒGƒtƒFƒNƒgEƒTƒEƒ“ƒhƒpƒ‰ƒ[ƒ^
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ»ã‚µã‚¦ãƒ³ãƒ‰ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct EffectAndSoundData
 	{
 		float attackSeTriggerStep = 10.0f;
@@ -77,7 +78,7 @@ public:
 		int weaponAttachFrameNo = 46;
 	};
 
-	// ˆÚ“®ƒpƒ‰ƒ[ƒ^
+	// ç§»å‹•ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	struct MovementData
 	{
 		float attackStepLerpRate = 0.2f;
@@ -89,7 +90,7 @@ public:
 		float speedMove = 8.0f;
 	};
 
-	// ƒXƒe[ƒ^ƒXƒf[ƒ^
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ‡ãƒ¼ã‚¿
 	struct StatusData
 	{
 		int consumeRecoveryBottleCount = 1;
@@ -105,7 +106,7 @@ public:
 		float staminaExhaustionTime = 1.5f;
 	};
 
-	// ƒgƒ‰ƒ“ƒXƒtƒH[ƒ€ƒf[ƒ^
+	// ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ ãƒ‡ãƒ¼ã‚¿
 	struct TransformData
 	{
 		float angleY = 180.0f;
@@ -113,16 +114,16 @@ public:
 		float scale = 1.0f;
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	PlayerData(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~PlayerData(void) = default;
 
-	// JSON‚©‚çƒf[ƒ^‚ğ“Ç‚İ‚ñ‚ÅŠi”[‚·‚é
+	// JSONã‹ã‚‰ãƒ‡ãƒ¼ã‚¿ã‚’èª­ã¿è¾¼ã‚“ã§æ ¼ç´ã™ã‚‹
 	void LoadFromJson(const Json& json);
 
-	// Ši”[ƒf[ƒ^æ“¾
+	// æ ¼ç´ãƒ‡ãƒ¼ã‚¿å–å¾—
 	const std::map<ANIM_TYPE, AnimParam>& GetAnimations(void) const { return animations_; }
 	const ColliderData& GetCollider(void) const { return collider_; }
 	const CombatData& GetCombat(void) const { return combat_; }
@@ -134,27 +135,27 @@ public:
 
 private:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^(ANIM_TYPEƒL[‚Ìƒ}ƒbƒv)
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿(ANIM_TYPEã‚­ãƒ¼ã®ãƒãƒƒãƒ—)
 	std::map<ANIM_TYPE, AnimParam> animations_;
 
-	// ƒRƒ‰ƒCƒ_[ƒf[ƒ^
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒ‡ãƒ¼ã‚¿
 	ColliderData collider_;
 
-	// í“¬ƒpƒ‰ƒ[ƒ^
+	// æˆ¦é—˜ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	CombatData combat_;
 
-	// ƒRƒ“ƒ{ƒpƒ‰ƒ[ƒ^ˆê——
+	// ã‚³ãƒ³ãƒœãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ä¸€è¦§
 	std::vector<ComboParam> combos_;
 
-	// ƒGƒtƒFƒNƒgEƒTƒEƒ“ƒhƒpƒ‰ƒ[ƒ^
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ»ã‚µã‚¦ãƒ³ãƒ‰ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	EffectAndSoundData effectAndSound_;
 
-	// ˆÚ“®ƒpƒ‰ƒ[ƒ^
+	// ç§»å‹•ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	MovementData movement_;
 
-	// ƒXƒe[ƒ^ƒXƒf[ƒ^
+	// ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒ‡ãƒ¼ã‚¿
 	StatusData status_;
 
-	// ƒgƒ‰ƒ“ƒXƒtƒH[ƒ€ƒf[ƒ^
+	// ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ ãƒ‡ãƒ¼ã‚¿
 	TransformData transform_;
 };

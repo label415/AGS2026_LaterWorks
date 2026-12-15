@@ -23,8 +23,11 @@ void PlayerDamageState::StartState(Player& player)
 		EffectManager::DEFAULT_ROT,
 		es.effectBloodScale);
 
-	// ダメージアニメーション再生
-	player.animationController_->Play(static_cast<int>(Player::ANIM_TYPE::DOWN), false);
+	// ダメージアニメーション再生(大技はダウン、通常攻撃は怯み)
+	const auto animType = (player.GetDamageType() == Player::DAMAGE_TYPE::DOWN)
+		? Player::ANIM_TYPE::DOWN
+		: Player::ANIM_TYPE::FLINCHING;
+	player.animationController_->Play(static_cast<int>(animType), false);
 
 	// ダメージSE再生
 	player.sngMng_.PlaySoundId(SoundManager::SOUND_ID::PLAYER_DAMAGE);
@@ -50,4 +53,5 @@ void PlayerDamageState::Update(Player& player)
 
 void PlayerDamageState::EndState(Player& player)
 {
+	player.damageType_ = Player::DAMAGE_TYPE::NONE;
 }

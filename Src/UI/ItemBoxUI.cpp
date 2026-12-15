@@ -47,10 +47,10 @@ void ItemBoxUI::Draw(void)
 	// アイテムボックス枠の描画
 	DrawCenteredGraph(handle_, size_);
 
-	// アイテムアイコン（回復瓶等）の描画
+	// アイテムアイコンの描画
 	DrawCenteredGraph(itemImg_, itemScale_);
 
-	// 所持個数のフォント描画（ボックス右下・右揃え）
+	// 所持個数のフォント描画
 	if (fontHandle_ >= 0)
 	{
 		const std::wstring countText = std::to_wstring(count_);

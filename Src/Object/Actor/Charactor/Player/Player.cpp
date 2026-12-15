@@ -32,6 +32,7 @@ namespace
 	constexpr const wchar_t* ANIM_PLAYER_ATTACK_2_NAME = L"AnimationPlayerAttack2";
 	constexpr const wchar_t* ANIM_PLAYER_ATTACK_3_NAME = L"AnimationPlayerAttack3";
 	constexpr const wchar_t* ANIM_PLAYER_EVASION_NAME = L"AnimationPlayerEvasion";
+	constexpr const wchar_t* ANIM_PLAYER_FLINCHING_NAME = L"AnimationPlayerFlinching";
 	constexpr const wchar_t* ANIM_PLAYER_DOWN_NAME = L"AnimationPlayerDown";
 	constexpr const wchar_t* ANIM_PLAYER_UP_NAME = L"AnimationPlayerUp";
 	constexpr const wchar_t* ANIM_PLAYER_RECOVERY_NAME = L"AnimationPlayerRecovery";
@@ -51,8 +52,9 @@ namespace
 		{ Player::ANIM_TYPE::ATTACK_1, ANIM_PLAYER_ATTACK_1_NAME },
 		{ Player::ANIM_TYPE::ATTACK_2, ANIM_PLAYER_ATTACK_2_NAME },
 		{ Player::ANIM_TYPE::ATTACK_3, ANIM_PLAYER_ATTACK_3_NAME },
-		{ Player::ANIM_TYPE::EVASION,  ANIM_PLAYER_EVASION_NAME },
-		{ Player::ANIM_TYPE::DOWN,     ANIM_PLAYER_DOWN_NAME },
+		{ Player::ANIM_TYPE::EVASION,   ANIM_PLAYER_EVASION_NAME },
+		{ Player::ANIM_TYPE::FLINCHING, ANIM_PLAYER_FLINCHING_NAME },
+		{ Player::ANIM_TYPE::DOWN,      ANIM_PLAYER_DOWN_NAME },
 		{ Player::ANIM_TYPE::UP,       ANIM_PLAYER_UP_NAME },
 		{ Player::ANIM_TYPE::RECOVERY, ANIM_PLAYER_RECOVERY_NAME },
 	};
@@ -64,6 +66,7 @@ Player::Player(void)
 	, isComboNext_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
 	, state_(static_cast<int>(STATE::NONE))
+	, damageType_(DAMAGE_TYPE::NONE)
 	, stamina_(100.0f)
 	, stCoolTime_(0.0f)
 	, currentState_(nullptr)
@@ -142,6 +145,7 @@ void Player::InitCollider(void)
 	std::vector<ColliderBase::TAG> capsuleTags = {
 		ColliderBase::TAG::ENEMY,
 		ColliderBase::TAG::ENEMY_WEPON,
+		ColliderBase::TAG::ENEMY_MAGIC,
 		ColliderBase::TAG::STAGE
 	};
 	auto colCapsule = std::make_shared<ColliderCapsule>(
@@ -341,7 +345,8 @@ void Player::UpdateHitCollider(void)
 	if (ownColliders_.count(capsuleType) == 0) return;
 
 	const bool isInvincible = GetIsInvincible() || GetIsDead();
-	float damage = 0.0f;
+	float damageRate = 0.0f;
+	DAMAGE_TYPE nextDamageType = DAMAGE_TYPE::NONE;
 
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
@@ -364,21 +369,37 @@ void Player::UpdateHitCollider(void)
 				continue;
 			}
 
-			if (isInvincible || damage > 0.0f) continue;
+			if (isInvincible || damageRate > 0.0f) continue;
 
-			if (tag != ColliderBase::TAG::ENEMY_WEPON) continue;
+			if (shape != ColliderBase::SHAPE::CAPSULE && shape != ColliderBase::SHAPE::SPHERE) continue;
 
-			if (shape == ColliderBase::SHAPE::CAPSULE || shape == ColliderBase::SHAPE::SPHERE)
+			if (tag == ColliderBase::TAG::ENEMY_WEPON)
 			{
-				damage = maxHp_ * ENEMY_WEAPON_DAMAGE_RATE;
+				damageRate = ENEMY_WEAPON_DAMAGE_RATE;
+				nextDamageType = DAMAGE_TYPE::FLINCHING;
+			}
+			else if (tag == ColliderBase::TAG::ENEMY_MAGIC)
+			{
+				damageRate = ENEMY_MAGIC_DAMAGE_RATE;
+				nextDamageType = DAMAGE_TYPE::DOWN;
 			}
 		}
 	}
 
-	if (damage > 0.0f && TakeDamage(damage))
+	if (damageRate > 0.0f)
 	{
-		ChangeState(static_cast<int>(STATE::DAMAGE));
+		ApplyDamage(damageRate, nextDamageType);
 	}
+}
+
+bool Player::ApplyDamage(float damageRate, DAMAGE_TYPE damageType)
+{
+	const float damage = maxHp_ * damageRate;
+	if (damage <= 0.0f || !TakeDamage(damage)) return false;
+
+	damageType_ = damageType;
+	ChangeState(static_cast<int>(STATE::DAMAGE));
+	return true;
 }
 
 void Player::ChangeState(int state)

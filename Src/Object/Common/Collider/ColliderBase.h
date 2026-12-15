@@ -5,6 +5,7 @@ class Transform;
 class ColliderBase
 {
 public:
+
 	// 形状
 	enum class SHAPE
 	{
@@ -28,6 +29,7 @@ public:
 		PLAYER_WEPON,
 		ENEMY_WEPON,
 		ENEMY_SHIELD,
+		ENEMY_MAGIC,
 		GROUND
 	};
 

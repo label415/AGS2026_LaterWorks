@@ -3,7 +3,7 @@
 
 namespace
 {
-	// JSONƒIƒuƒWƒFƒNƒg‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“ƒpƒ‰ƒ[ƒ^‚ğ“Ç‚İ‚Ş
+	// JSONã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’èª­ã¿è¾¼ã‚€
 	void LoadAnimParam(const Json& animObj, const char* key, PlayerData::AnimParam& out)
 	{
 		if (!animObj.is_object() || !animObj.contains(key)) return;
@@ -13,7 +13,7 @@ namespace
 		out.speed = entry.value("speed", out.speed);
 	}
 
-	// JSONƒIƒuƒWƒFƒNƒg‚©‚çVECTOR‚ğ“Ç‚İ‚Ş
+	// JSONã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‹ã‚‰VECTORã‚’èª­ã¿è¾¼ã‚€
 	void LoadVector(const Json& obj, const char* key, VECTOR& out)
 	{
 		if (!obj.is_object() || !obj.contains(key)) return;
@@ -45,10 +45,11 @@ void PlayerData::LoadFromJson(const Json& json)
 		{ ANIM_TYPE::ATTACK_1, "attack1" },
 		{ ANIM_TYPE::ATTACK_2, "attack2" },
 		{ ANIM_TYPE::ATTACK_3, "attack3" },
-		{ ANIM_TYPE::EVASION,  "evasion" },
-		{ ANIM_TYPE::DOWN,     "down" },
-		{ ANIM_TYPE::UP,       "up" },
-		{ ANIM_TYPE::RECOVERY, "recovery" },
+		{ ANIM_TYPE::EVASION,   "evasion" },
+		{ ANIM_TYPE::FLINCHING, "flinching" },
+		{ ANIM_TYPE::DOWN,      "down" },
+		{ ANIM_TYPE::UP,        "up" },
+		{ ANIM_TYPE::RECOVERY,  "recovery" },
 	};
 	const Json* animPtr = (json.contains("animation") && json["animation"].is_object()) ? &json["animation"] : nullptr;
 	for (const auto& e : ANIM_TABLE)
