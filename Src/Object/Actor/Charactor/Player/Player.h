@@ -18,6 +18,7 @@ class Player :
 	friend class PlayerEvasionState;
 	friend class PlayerDamageState;
 	friend class PlayerRecoveryState;
+	friend class PlayerDieState;
 
 public:
 

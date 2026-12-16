@@ -83,6 +83,12 @@
       "key": "AnimationPlayerFlinching",
       "path": "Player/Player_Flinching.mv1"
     },
+    {
+      // プレイヤーアニメーション(死亡)
+      "type": 3,
+      "key": "AnimationPlayerDeath",
+      "path": "Player/Player_Death.mv1"
+    },
 
     {
       // エネミーモデル

@@ -56,6 +56,9 @@ void TitleScene::LoadEnd(void)
 		FIRE_RING_SCALE,
 		true);
 
+	// マウス入力有効
+	InputManager::GetInstance().SetMouseFlage(true);
+
 	// BGM再生
 	sonMng_.PlaySoundId(SoundManager::SOUND_ID::BGM_TITLE, true);
 }

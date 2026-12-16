@@ -12,6 +12,10 @@
       "blendTime": 0.1,
       "speed": 40.0
     },
+    "death": {
+      "blendTime": 0.15,
+      "speed": 40.0
+    },
     "down": {
       "blendTime": 0.1,
       "speed": 50.0

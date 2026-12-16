@@ -50,6 +50,7 @@ void PlayerData::LoadFromJson(const Json& json)
 		{ ANIM_TYPE::DOWN,      "down" },
 		{ ANIM_TYPE::UP,        "up" },
 		{ ANIM_TYPE::RECOVERY,  "recovery" },
+		{ ANIM_TYPE::DEATH,     "death" },
 	};
 	const Json* animPtr = (json.contains("animation") && json["animation"].is_object()) ? &json["animation"] : nullptr;
 	for (const auto& e : ANIM_TABLE)

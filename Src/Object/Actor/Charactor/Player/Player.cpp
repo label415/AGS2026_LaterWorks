@@ -17,6 +17,7 @@
 #include "../../Weapon/WeaponBase.h"
 #include "State/PlayerAttackState.h"
 #include "State/PlayerDamageState.h"
+#include "State/PlayerDieState.h"
 #include "State/PlayerEvasionState.h"
 #include "State/PlayerIdleState.h"
 #include "State/PlayerMoveState.h"
@@ -36,6 +37,7 @@ namespace
 	constexpr const wchar_t* ANIM_PLAYER_DOWN_NAME = L"AnimationPlayerDown";
 	constexpr const wchar_t* ANIM_PLAYER_UP_NAME = L"AnimationPlayerUp";
 	constexpr const wchar_t* ANIM_PLAYER_RECOVERY_NAME = L"AnimationPlayerRecovery";
+	constexpr const wchar_t* ANIM_PLAYER_DEATH_NAME = L"AnimationPlayerDeath";
 	constexpr const wchar_t* JSON_PLAYER_DATA_NAME = L"PlayerData";
 
 	struct AnimResEntry
@@ -57,6 +59,7 @@ namespace
 		{ Player::ANIM_TYPE::DOWN,      ANIM_PLAYER_DOWN_NAME },
 		{ Player::ANIM_TYPE::UP,       ANIM_PLAYER_UP_NAME },
 		{ Player::ANIM_TYPE::RECOVERY, ANIM_PLAYER_RECOVERY_NAME },
+		{ Player::ANIM_TYPE::DEATH,    ANIM_PLAYER_DEATH_NAME },
 	};
 }
 
@@ -311,6 +314,7 @@ void Player::InitState(void)
 	states_.emplace(static_cast<int>(STATE::EVASION), std::make_unique<PlayerEvasionState>());
 	states_.emplace(static_cast<int>(STATE::DAMAGE), std::make_unique<PlayerDamageState>());
 	states_.emplace(static_cast<int>(STATE::RECOVERY), std::make_unique<PlayerRecoveryState>());
+	states_.emplace(static_cast<int>(STATE::DIE), std::make_unique<PlayerDieState>());
 
 	// 初期状態を設定
 	ChangeState(static_cast<int>(STATE::IDLE));
@@ -318,6 +322,11 @@ void Player::InitState(void)
 
 void Player::UpdateProcess(void)
 {
+	if (GetIsDead() && state_ != static_cast<int>(STATE::DIE))
+	{
+		ChangeState(static_cast<int>(STATE::DIE));
+	}
+
 	currentState_->Update(*this);
 	ProcessStaminaRecovery();
 
@@ -396,6 +405,12 @@ bool Player::ApplyDamage(float damageRate, DAMAGE_TYPE damageType)
 {
 	const float damage = maxHp_ * damageRate;
 	if (damage <= 0.0f || !TakeDamage(damage)) return false;
+
+	if (GetIsDead())
+	{
+		ChangeState(static_cast<int>(STATE::DIE));
+		return true;
+	}
 
 	damageType_ = damageType;
 	ChangeState(static_cast<int>(STATE::DAMAGE));

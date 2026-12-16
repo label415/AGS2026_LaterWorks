@@ -255,6 +255,9 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerDamageState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerDieState.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerEvasionState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -771,6 +774,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerDamageState.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerDieState.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerEvasionState.h">

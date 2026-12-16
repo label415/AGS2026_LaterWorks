@@ -23,6 +23,7 @@ public:
 		DOWN,
 		UP,
 		RECOVERY,
+		DEATH,
 	};
 
 	// アニメーション個別パラメータ

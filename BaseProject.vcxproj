@@ -49,6 +49,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerData.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerAttackState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerDamageState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerDieState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerEvasionState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerIdleState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\PlayerRecoveryState.cpp" />
@@ -243,6 +244,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerData.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerAttackState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerDamageState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerDieState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerEvasionState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerIdleState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\PlayerRecoveryState.h" />
