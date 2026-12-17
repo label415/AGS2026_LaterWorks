@@ -5,7 +5,7 @@
 namespace
 {
 	// 行動判定に使用する距離閾値
-	constexpr float DIST_ATTACK_RANGE = 250.0f; // 攻撃を開始する距離
+	constexpr float DIST_ATTACK_RANGE = EnemyBoss::DIST_ATTACK_RANGE; // 攻撃を開始する距離
 	constexpr float DIST_WALK_STOP    = 350.0f; // 接近を終了して待機へ戻る距離
 	constexpr float DIST_WALK_START   = 450.0f; // 待機から歩き接近を開始する距離
 	constexpr float DIST_RUN_STOP     = 650.0f; // 走りから歩きへ速度を落とす距離
@@ -30,6 +30,7 @@ void BossAl::Init(void)
 	constexpr int ST_ONE_HAND_COMBO  = static_cast<int>(EnemyBoss::STATE::ONE_HAND_CONMO);
 	constexpr int ST_TWO_HAND_ATTACK = static_cast<int>(EnemyBoss::STATE::TWO_HAND_ATTACK);
 	constexpr int ST_TWO_HAND_COMBO  = static_cast<int>(EnemyBoss::STATE::TWO_HAND_CONMO);
+	constexpr int ST_KICK            = static_cast<int>(EnemyBoss::STATE::KICK);
 	constexpr int ST_FLINCHING       = static_cast<int>(EnemyBoss::STATE::FLINCHING);
 	constexpr int ST_GUARD           = static_cast<int>(EnemyBoss::STATE::GUARD);
 	constexpr int ST_DAMAGE          = static_cast<int>(EnemyBoss::STATE::DAMAGE);
@@ -46,16 +47,19 @@ void BossAl::Init(void)
 	auto isRunStop        = IsDistLessEq(DIST_RUN_STOP);                              // 走り解除距離内
 	auto isRunStart       = IsDistGreater(DIST_RUN_START);                            // 走り開始距離外
 	auto canAttack        = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ONE_HAND_ATTACK))); // 正面＆射程内＆CT完了
+	auto comboAttack		  = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_ONE_HAND_COMBO))); // 正面＆射程内＆CT完了
+	auto kickAttack       = And(isInFov, And(isAttackRange, IsCoolTimeReady(ST_KICK))); // 正面＆射程内＆CT完了
 
 	// HPが0以下になったら死亡へ割り込み遷移
 	AddTransition(ANY_STATE, ST_DIE, 100, isDead);
 
 	// 待機・歩き・走り・様子見中：攻撃可能条件を満たしたら攻撃へ遷移
-	AddTransition({ ST_IDLE, ST_WALK, ST_RUN, ST_WAIT_AND_SEE }, ST_ONE_HAND_ATTACK, 50, canAttack);
+	AddTransition({ ST_IDLE, ST_WALK, ST_RUN, ST_WAIT_AND_SEE, ST_CHASE }, ST_KICK, 100, kickAttack);
+	AddTransition({ ST_IDLE, ST_WALK, ST_RUN, ST_WAIT_AND_SEE, ST_CHASE }, ST_ONE_HAND_COMBO, 80, comboAttack);
 
 	// 攻撃・リアクション中：行動が完了したら待機へ戻る
 	AddTransition({ ST_ONE_HAND_ATTACK, ST_ONE_HAND_COMBO, ST_TWO_HAND_ATTACK
-		, ST_TWO_HAND_COMBO, ST_FLINCHING, ST_GUARD, ST_DAMAGE }, ST_IDLE, 80, isActionFinished);
+		, ST_TWO_HAND_COMBO, ST_KICK, ST_FLINCHING, ST_GUARD, ST_DAMAGE }, ST_IDLE, 80, isActionFinished);
 
 	/// 待機中
 	// 正面かつ遠距離なら走りへ
@@ -78,8 +82,8 @@ void BossAl::Init(void)
 	AddTransition(ST_WALK, ST_WAIT_AND_SEE, 45, And(isInFov, isWalkStop));
 
 	/// 走り中
-	// 正面かつある程度近づいたら歩きへ落とす
-	AddTransition(ST_RUN, ST_WALK, 40, And(isInFov, isRunStop));
+	// 走っているときに、攻撃に切り替える
+	AddTransition(ST_RUN, ST_KICK, 65, kickAttack);
 
 	/// 横移動中
 	// 遠距離に離れたら走りへ

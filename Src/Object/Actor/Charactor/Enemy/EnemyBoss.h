@@ -5,12 +5,15 @@
 #include "AI/EnemyBlackboard.h"
 #include "EnemyBase.h"
 
+class ColliderCapsule;
+
 class EnemyBoss : public EnemyBase
 {
 
 	friend class BossMoveState;
 	friend class BossChaseState;
 	friend class BossAttackState;
+	friend class BossKickState;
 	friend class BossActionState;
 	friend class BossWaitAndSeeState;
 	friend class BossIdleState;
@@ -18,6 +21,7 @@ class EnemyBoss : public EnemyBase
 public:
 
 	static constexpr float FOV_HALF_ANGLE = 20.0f;
+	static constexpr float DIST_ATTACK_RANGE = 250.0f;
 
 	// アニメーション種別
 	using ANIM_TYPE = EnemyData::ANIM_TYPE;
@@ -34,6 +38,7 @@ public:
 		ONE_HAND_CONMO,
 		TWO_HAND_ATTACK,
 		TWO_HAND_CONMO,
+		KICK,
 		FLINCHING,
 		GUARD,
 		DAMAGE,
@@ -41,20 +46,7 @@ public:
 	};
 
 	// 攻撃コンボ制御
-	struct ATTACK_COMBO
-	{
-		ANIM_TYPE animType = ANIM_TYPE::IDLE;
-		float stepCollisionStart = 0.0f;
-		float stepCollisionEnd = 0.0f;
-		float stepInterrupt = 0.0f;
-		float moveSpeed = 0.0f;
-		float coolTime = 0.0f;
-		bool isNextCombo = false;
-		float step = 0.0f;
-
-		bool IsValidCollsion(float s) const { return s > stepCollisionStart && s < stepCollisionEnd; }
-		bool IsValidInterrupt(float s) const { return s > stepInterrupt; }
-	};
+	using ATTACK_COMBO = EnemyData::ATTACK_COMBO;
 
 	// コンストラクタ
 	EnemyBoss(void);
@@ -75,7 +67,7 @@ public:
 	EnemyBlackboard& GetBlackboard(void) { return blackBoard_; }
 	const EnemyBlackboard& GetBlackboard(void) const { return blackBoard_; }
 
-	// 追尾対象(プレイヤー)の状態参照を設定
+	// 追尾対象の状態参照を設定
 	void SetTargetState(const int* targetState) { targetState_ = targetState; }
 
 protected:
@@ -110,7 +102,7 @@ private:
 	static constexpr size_t MAX_PLAYER_STATE_HISTORY = 10;
 
 	// プレイヤー武器ヒット時のダメージ割合
-	static constexpr float PLAYER_WEAPON_DAMAGE_RATE = 0.2f;
+	static constexpr float PLAYER_WEAPON_DAMAGE_RATE = 0.1f;
 
 	// 各攻撃ステートのデフォルトクールタイム
 	static constexpr float DEFAULT_COOL_TIME_ONE_HAND_ATTACK = 3.0f;
@@ -135,6 +127,15 @@ private:
 
 	// 直前フレームで接触済みのプレイヤー武器コライダー一覧(多段ヒット防止)
 	std::vector<const ColliderBase*> hitWeapons_;
+
+	// 蹴り用足追従トランスフォーム・フレーム番号・カプセルコライダー
+	Transform kickTransform_;
+	int kickFrameNo_ = -1;
+	std::shared_ptr<ColliderCapsule> kickCollider_;
+
+	// 蹴りコライダーの有効・無効切り替えと追従更新
+	void SetKickCollider(bool isActive);
+	void UpdateKickColliderTransform(void);
 
 	// 状態遷移とブラックボード・盾コライダー同期
 	void ChangeState(STATE nextState, bool isForce = false);

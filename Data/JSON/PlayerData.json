@@ -24,13 +24,13 @@
       "blendTime": 0.08,
       "speed": 80.0
     },
-    "flinching": {
-      "blendTime": 0.1,
-      "speed": 40.0
-    },
     "fastRun": {
       "blendTime": 0.2,
       "speed": 30.0
+    },
+    "flinching": {
+      "blendTime": 0.1,
+      "speed": 40.0
     },
     "idle": {
       "blendTime": 0.25,
@@ -152,9 +152,12 @@
     "consumptionStFastRun": 10.0,
     "healHpAmount": 40.0,
     "initialRecoveryBottleCount": 6,
-    "invincibleTime": 3.0,
+    "invincibleTime": 1.5,
     "maxHp": 100.0,
+    "maxPoise": 100.0,
     "maxStamina": 100.0,
+    "poiseDecrease": 35.0,
+    "poiseRecovery": 10.0,
     "recoveryStSpeed": 20.0,
     "staminaExhaustionTime": 1.5
   },

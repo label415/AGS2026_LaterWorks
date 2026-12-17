@@ -121,16 +121,28 @@
       "path": "Enemy/Boss/Boss_RightRot.mv1"
     },
     {
-      // エネミーアニメーション(攻撃)
+      // エネミーアニメーション(切り払い攻撃)
       "type": 3,
-      "key": "AnimationBossAttack",
-      "path": "Enemy/Boss/Boss_Attack.mv1"
+      "key": "AnimationBossClearing",
+      "path": "Enemy/Boss/Boss_Clearing.mv1"
     },
     {
-      // エネミーアニメーション(コンボ)
+      // エネミーアニメーション(斜め切り)
       "type": 3,
-      "key": "AnimationBossCombo",
-      "path": "Enemy/Boss/Boss_Combo.mv1"
+      "key": "AnimationBossDiagonalCut",
+      "path": "Enemy/Boss/Boss_DiagonalCut.mv1"
+    },
+    {
+      // エネミーアニメーション(回転切り)
+      "type": 3,
+      "key": "AnimationBossSpinningSlash",
+      "path": "Enemy/Boss/Boss_SpinningSlash.mv1"
+    },
+    {
+      // エネミーアニメーション(蹴り)
+      "type": 3,
+      "key": "AnimationBossKick",
+      "path": "Enemy/Boss/Boss_Kick.mv1"
     },
     {
       // エネミーアニメーション(両手攻撃)

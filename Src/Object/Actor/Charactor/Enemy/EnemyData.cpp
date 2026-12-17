@@ -53,8 +53,9 @@ void EnemyData::LoadFromJson(const Json& json)
 		{ ANIM_TYPE::RUN,             "run" },
 		{ ANIM_TYPE::LEFT_ROT,        "leftRot" },
 		{ ANIM_TYPE::RIGHT_ROT,       "rightRot" },
-		{ ANIM_TYPE::ONE_HAND_ATTACK, "oneHandAttack" },
-		{ ANIM_TYPE::ONE_HAND_CONMO,  "oneHandCombo" },
+		{ ANIM_TYPE::CLEARING,        "clearing" },
+		{ ANIM_TYPE::DIAGONAL_CUT,    "diagonalCut" },
+		{ ANIM_TYPE::SPINNING_SLASH,  "spinningSlash" },
 		{ ANIM_TYPE::TWO_HAND_ATTACK, "twoHandAttack" },
 		{ ANIM_TYPE::TWO_HAND_CONMO,  "twoHandCombo" },
 		{ ANIM_TYPE::FLINCHING,       "flinching" },
@@ -62,6 +63,7 @@ void EnemyData::LoadFromJson(const Json& json)
 		{ ANIM_TYPE::DAMAGE,          "damage" },
 		{ ANIM_TYPE::DIE,             "die" },
 		{ ANIM_TYPE::WAIT_AND_SEE,    "waitAndSee" },
+		{ ANIM_TYPE::KICK,            "kick" },
 	};
 	const Json* animPtr = (json.contains("animation") && json["animation"].is_object()) ? &json["animation"] : nullptr;
 	for (const auto& e : ANIM_TABLE)
@@ -80,13 +82,13 @@ void EnemyData::LoadFromJson(const Json& json)
 		for (const auto& combo : json["combo"])
 		{
 			if (!combo.is_object()) continue;
-			ComboParam param;
-			param.animType = combo.value("animType", 0);
-			param.colStart = combo.value("colStart", 0.0f);
-			param.colEnd = combo.value("colEnd", 0.0f);
-			param.stepInterrupt = combo.value("stepInterrupt", 0.0f);
-			param.moveSpeed = combo.value("moveSpeed", 0.0f);
-			param.coolTime = combo.value("coolTime", 0.0f);
+			ATTACK_COMBO param;
+			param.type = combo.value("type", 0);
+			param.nextType = combo.value("nextType", -1);
+			param.collisionStart = combo.value("collisionStart", 0.0f);
+			param.collisionEnd = combo.value("collisionEnd", 0.0f);
+			param.speed = combo.value("speed", 0.0f);
+			param.isInterrupt = combo.value("isInterrupt", false);
 			combos_.push_back(param);
 		}
 	}
@@ -129,6 +131,9 @@ void EnemyData::LoadFromJson(const Json& json)
 		const auto& st = json["status"];
 		status_.maxHp = st.value("maxHp", status_.maxHp);
 		status_.invincibleTime = st.value("invincibleTime", status_.invincibleTime);
+		status_.maxPoise = st.value("maxPoise", status_.maxPoise);
+		status_.poiseDecrease = st.value("poiseDecrease", status_.poiseDecrease);
+		status_.poiseRecovery = st.value("poiseRecovery", status_.poiseRecovery);
 	}
 
 	// weapon
@@ -140,6 +145,26 @@ void EnemyData::LoadFromJson(const Json& json)
 			{
 				weapon_.shieldFollowFrameId = item["shield"].value("followFrameId", weapon_.shieldFollowFrameId);
 			}
+		}
+	}
+
+	// kick
+	if (json.contains("kick") && json["kick"].is_object())
+	{
+		const auto& k = json["kick"];
+		kick_.colStart = k.value("colStart", kick_.colStart);
+		kick_.colEnd = k.value("colEnd", kick_.colEnd);
+		kick_.chargeTime = k.value("chargeTime", kick_.chargeTime);
+		kick_.chargeFrameStart = k.value("chargeFrameStart", kick_.chargeFrameStart);
+		kick_.chargeFrameEnd = k.value("chargeFrameEnd", kick_.chargeFrameEnd);
+		kick_.coolTime = k.value("coolTime", kick_.coolTime);
+		kick_.radius = k.value("radius", kick_.radius);
+		LoadVector(k, "localPosTop", kick_.localPosTop);
+		LoadVector(k, "localPosDown", kick_.localPosDown);
+		if (k.contains("frameName") && k["frameName"].is_string())
+		{
+			const std::string nameStr = k["frameName"].get<std::string>();
+			kick_.frameName = std::wstring(nameStr.begin(), nameStr.end());
 		}
 	}
 }

@@ -47,7 +47,7 @@ private:
 	static constexpr VECTOR STAGE_SCALE = { 1.0f, 1.0f, 1.0f };
 
 	// 除外フレーム名称
-	const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"", };
+	const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = {};
 
 	// 対象フレーム
 	const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Wall", L"Rock" };

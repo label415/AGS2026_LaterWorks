@@ -102,7 +102,10 @@ public:
 		int initialRecoveryBottleCount = 6;
 		float invincibleTime = 3.0f;
 		float maxHp = 100.0f;
+		float maxPoise = 100.0f;
 		float maxStamina = 100.0f;
+		float poiseDecrease = 35.0f;
+		float poiseRecovery = 10.0f;
 		float recoveryStSpeed = 20.0f;
 		float staminaExhaustionTime = 1.5f;
 	};

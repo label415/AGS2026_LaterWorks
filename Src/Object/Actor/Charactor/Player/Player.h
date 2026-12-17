@@ -116,7 +116,7 @@ public:
 	DAMAGE_TYPE GetDamageType(void) const { return damageType_; }
 
 	// 割合ダメージを与えて被ダメージ状態へ遷移させる(無敵中・死亡時はfalse)
-	bool ApplyDamage(float damageRate, DAMAGE_TYPE damageType);
+	bool ApplyDamage(float damageRate, DAMAGE_TYPE damageType, float poiseDamage = -1.0f);
 
 	// PlayerData.jsonへの直接参照を取得
 	Json& GetJsonData(void) const;
@@ -149,10 +149,10 @@ protected:
 
 private:
 
-	// 敵武器ヒット時のダメージ割合(最大HPの1.5割)
+	// 敵武器ヒット時のダメージ割合
 	static constexpr float ENEMY_WEAPON_DAMAGE_RATE = 0.15f;
 
-	// 魔法などの大技ヒット時のダメージ割合(最大HPの3割)
+	// 魔法などの大技ヒット時のダメージ割合
 	static constexpr float ENEMY_MAGIC_DAMAGE_RATE = 0.30f;
 
 	// 各状態クラスのインスタンスを保持するマップ

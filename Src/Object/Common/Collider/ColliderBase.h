@@ -30,6 +30,7 @@ public:
 		ENEMY_WEPON,
 		ENEMY_SHIELD,
 		ENEMY_MAGIC,
+		ENEMY_KICK,
 		GROUND
 	};
 

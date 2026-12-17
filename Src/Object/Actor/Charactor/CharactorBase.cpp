@@ -14,6 +14,10 @@ CharactorBase::CharactorBase(void)
 	, targetPos_(nullptr)
 	, hp_(DEFAULT_MAX_HP)
 	, maxHp_(DEFAULT_MAX_HP)
+	, poise_(DEFAULT_MAX_HP)
+	, maxPoise_(DEFAULT_MAX_HP)
+	, poiseDecrease_(0.0f)
+	, poiseRecovery_(0.0f)
 	, invincibleTimer_(0.0f)
 	, damageInvincibleTime_(0.0f)
 	, animationController_(nullptr)
@@ -38,6 +42,9 @@ void CharactorBase::Update(void)
 
 	// 無敵時間の更新
 	UpdateInvincible();
+
+	// 強靭値の自然回復更新
+	UpdatePoise();
 
 	// 各キャラクターごとの更新処理
 	UpdateProcess();
@@ -265,7 +272,7 @@ void CharactorBase::SetFrameUserLocalPos(VECTOR locakPos, int frameNo)
 	MV1SetFrameUserLocalMatrix(transform_.modelId, frameNo, mix);
 }
 
-bool CharactorBase::TakeDamage(float amount)
+bool CharactorBase::TakeDamage(float amount, float poiseDamage)
 {
 	// 無敵中・死亡時・無効なダメージ量は受け付けない
 	if (amount <= 0.0f || GetIsDead() || GetIsInvincible()) return false;
@@ -277,10 +284,39 @@ bool CharactorBase::TakeDamage(float amount)
 		hp_ = 0.0f;
 	}
 
+	// 強靭値を減算し、下限0.0fでクランプする
+	const float poiseDmg = (poiseDamage >= 0.0f) ? poiseDamage : poiseDecrease_;
+	if (poiseDmg > 0.0f)
+	{
+		poise_ -= poiseDmg;
+		if (poise_ < 0.0f)
+		{
+			poise_ = 0.0f;
+		}
+	}
+
 	// 被ダメージ無敵を開始
 	StartInvincible(damageInvincibleTime_);
 
 	return true;
+}
+
+bool CharactorBase::ConsumePoiseBreak(void)
+{
+	if (!IsPoiseBroken()) return false;
+	ResetPoise();
+	return true;
+}
+
+void CharactorBase::UpdatePoise(void)
+{
+	if (poiseRecovery_ <= 0.0f || poise_ >= maxPoise_) return;
+
+	poise_ += poiseRecovery_ * scnMng_.GetDeltaTime();
+	if (poise_ > maxPoise_)
+	{
+		poise_ = maxPoise_;
+	}
 }
 
 void CharactorBase::StartInvincible(float time)

@@ -10,7 +10,7 @@ class CollisionUtility
 public:
 
     // デフォルトの押し出し判定パラメータ
-    static constexpr float DEFAULT_PUSH_DISTANCE = 0.5f;
+    static constexpr float DEFAULT_PUSH_DISTANCE = 1.0f;
     static constexpr int DEFAULT_MAX_TRY_CNT = 5;
     static constexpr int DEFAULT_CAMERA_MAX_TRY_CNT = 10;
     static constexpr float DEFAULT_CAMERA_PUSH_DISTANCE = 2.0f;

@@ -13,8 +13,16 @@
     "Scale": 1.0
   },
   "animation": {
+    "clearing": {
+      "blendTime": 0.15,
+      "speed": 30.0
+    },
     "damage": {
       "blendTime": 0.1,
+      "speed": 30.0
+    },
+    "diagonalCut": {
+      "blendTime": 0.15,
       "speed": 30.0
     },
     "die": {
@@ -33,16 +41,12 @@
       "blendTime": 0.25,
       "speed": 10.0
     },
+    "kick": {
+      "blendTime": 0.15,
+      "speed": 20.0
+    },
     "leftRot": {
       "blendTime": 0.2,
-      "speed": 30.0
-    },
-    "oneHandAttack": {
-      "blendTime": 0.15,
-      "speed": 30.0
-    },
-    "oneHandCombo": {
-      "blendTime": 0.15,
       "speed": 30.0
     },
     "rightRot": {
@@ -52,6 +56,10 @@
     "run": {
       "blendTime": 0.2,
       "speed": 35.0
+    },
+    "spinningSlash": {
+      "blendTime": 0.15,
+      "speed": 30.0
     },
     "twoHandAttack": {
       "blendTime": 0.15,
@@ -77,7 +85,7 @@
         "y": 60.0,
         "z": 0.0
       },
-      "radius": 30.0,
+      "radius": 50.0,
       "topPos": {
         "x": 0.0,
         "y": 180.0,
@@ -98,38 +106,66 @@
     }
   },
   "combo": {
-    "oneHandAttack": {
-      "animType": 5,
-      "colEnd": 38.0,
-      "colStart": 15.0,
-      "coolTime": 3.0,
-      "moveSpeed": 4.0,
-      "stepInterrupt": 55.0
+    "clearing": {
+      "collisionEnd": 30.0,
+      "collisionStart": 15.0,
+      "isInterrupt": false,
+      "nextType": 6,
+      "speed": 4.0,
+      "type": 5
     },
-    "oneHandCombo": {
-      "animType": 6,
-      "colEnd": 45.0,
-      "colStart": 15.0,
-      "coolTime": 4.0,
-      "moveSpeed": 6.0,
-      "stepInterrupt": 60.0
+    "diagonalCut": {
+      "collisionEnd": 35.0,
+      "collisionStart": 15.0,
+      "isInterrupt": true,
+      "nextType": 14,
+      "speed": 6.0,
+      "type": 6
+    },
+    "spinningSlash": {
+      "collisionEnd": 40.0,
+      "collisionStart": 15.0,
+      "isInterrupt": false,
+      "nextType": -1,
+      "speed": 6.0,
+      "type": 14
     },
     "twoHandAttack": {
-      "animType": 7,
-      "colEnd": 40.0,
-      "colStart": 18.0,
-      "coolTime": 4.5,
-      "moveSpeed": 5.0,
-      "stepInterrupt": 58.0
+      "collisionEnd": 40.0,
+      "collisionStart": 18.0,
+      "isInterrupt": false,
+      "nextType": -1,
+      "speed": 5.0,
+      "type": 7
     },
     "twoHandCombo": {
-      "animType": 8,
-      "colEnd": 50.0,
-      "colStart": 15.0,
-      "coolTime": 5.5,
-      "moveSpeed": 6.0,
-      "stepInterrupt": 65.0
+      "collisionEnd": 50.0,
+      "collisionStart": 15.0,
+      "isInterrupt": false,
+      "nextType": -1,
+      "speed": 6.0,
+      "type": 8
     }
+  },
+  "kick": {
+    "chargeFrameEnd": 13.5,
+    "chargeFrameStart": 13.49,
+    "chargeTime": 0.5,
+    "colEnd": 45.0,
+    "colStart": 25.0,
+    "coolTime": 6.0,
+    "frameName": "mixamorig:RightFoot",
+    "localPosDown": {
+      "x": 0.0,
+      "y": -20.0,
+      "z": 0.0
+    },
+    "localPosTop": {
+      "x": 0.0,
+      "y": 30.0,
+      "z": 0.0
+    },
+    "radius": 35.0
   },
   "movement": {
     "attackStepLerpRate": 0.20000000298023224,
@@ -142,7 +178,10 @@
   },
   "status": {
     "invincibleTime": 1.0,
-    "maxHp": 100.0
+    "maxHp": 100.0,
+    "maxPoise": 100.0,
+    "poiseDecrease": 35.0,
+    "poiseRecovery": 5.0
   },
   "weapon": [
     {

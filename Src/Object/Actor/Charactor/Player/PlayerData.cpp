@@ -154,7 +154,10 @@ void PlayerData::LoadFromJson(const Json& json)
 		status_.initialRecoveryBottleCount = st.value("initialRecoveryBottleCount", status_.initialRecoveryBottleCount);
 		status_.invincibleTime = st.value("invincibleTime", status_.invincibleTime);
 		status_.maxHp = st.value("maxHp", status_.maxHp);
+		status_.maxPoise = st.value("maxPoise", status_.maxPoise);
 		status_.maxStamina = st.value("maxStamina", status_.maxStamina);
+		status_.poiseDecrease = st.value("poiseDecrease", status_.poiseDecrease);
+		status_.poiseRecovery = st.value("poiseRecovery", status_.poiseRecovery);
 		status_.recoveryStSpeed = st.value("recoveryStSpeed", status_.recoveryStSpeed);
 		status_.staminaExhaustionTime = st.value("staminaExhaustionTime", status_.staminaExhaustionTime);
 	}

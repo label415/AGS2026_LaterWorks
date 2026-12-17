@@ -12,8 +12,6 @@ void PlayerDamageState::StartState(Player& player)
 {
 	const auto& data = player.GetData();
 
-	// 被ダメージ無敵はCharactorBase::TakeDamageで開始済み
-
 	// ダメージエフェクト再生
 	const auto& es = data.GetEffectAndSound();
 	VECTOR effectPos = MV1GetFramePosition(player.transform_.modelId, es.hitEffectFrameNo);
@@ -23,7 +21,7 @@ void PlayerDamageState::StartState(Player& player)
 		EffectManager::DEFAULT_ROT,
 		es.effectBloodScale);
 
-	// ダメージアニメーション再生(大技はダウン、通常攻撃は怯み)
+	// ダメージアニメーション再生
 	const auto animType = (player.GetDamageType() == Player::DAMAGE_TYPE::DOWN)
 		? Player::ANIM_TYPE::DOWN
 		: Player::ANIM_TYPE::FLINCHING;

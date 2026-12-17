@@ -16,15 +16,17 @@ public:
 		RUN,
 		LEFT_ROT,
 		RIGHT_ROT,
-		ONE_HAND_ATTACK,
-		ONE_HAND_CONMO,
+		CLEARING,
+		DIAGONAL_CUT,
 		TWO_HAND_ATTACK,
 		TWO_HAND_CONMO,
 		FLINCHING,
 		GUARD,
 		DAMAGE,
 		DIE,
-		WAIT_AND_SEE
+		WAIT_AND_SEE,
+		SPINNING_SLASH,
+		KICK
 	};
 
 	// トランスフォームデータ
@@ -42,15 +44,21 @@ public:
 		float speed = 0.0f;
 	};
 
-	// コンボ個別パラメータ
-	struct ComboParam
+	// 攻撃コンボデータ
+	struct ATTACK_COMBO
 	{
-		int animType = 0;
-		float colStart = 0.0f;
-		float colEnd = 0.0f;
-		float stepInterrupt = 0.0f;
-		float moveSpeed = 0.0f;
-		float coolTime = 0.0f;
+		// アニメーション種別
+		int type = 0;
+		// 次のアニメーション
+		int nextType = -1;
+		// 当たり判定開始時間
+		float collisionStart = 0.0f;
+		// 当たり判定終了時間
+		float collisionEnd = 0.0f;
+		// 移動量
+		float speed = 0.0f;
+		// 割り込みフラグ
+		bool isInterrupt = false;
 	};
 
 	// コライダーデータ
@@ -77,12 +85,30 @@ public:
 	{
 		float maxHp = 100.0f;
 		float invincibleTime = 1.0f;
+		float maxPoise = 100.0f;
+		float poiseDecrease = 35.0f;
+		float poiseRecovery = 5.0f;
 	};
 
 	// 武器追従データ
 	struct WeaponData
 	{
 		int shieldFollowFrameId = 49;
+	};
+
+	// 蹴り攻撃パラメータ
+	struct KickData
+	{
+		float colStart = 25.0f;
+		float colEnd = 45.0f;
+		float chargeTime = 0.8f;
+		float chargeFrameStart = 12.0f;
+		float chargeFrameEnd = 15.0f;
+		float coolTime = 6.0f;
+		float radius = 35.0f;
+		VECTOR localPosTop = { 0.0f, 30.0f, 0.0f };
+		VECTOR localPosDown = { 0.0f, -20.0f, 0.0f };
+		std::wstring frameName = L"mixamorig:RightFoot";
 	};
 
 	// コンストラクタ
@@ -97,22 +123,23 @@ public:
 	// 格納データ取得
 	const TransformData& GetTransform(void) const { return transform_; }
 	const std::map<ANIM_TYPE, AnimParam>& GetAnimations(void) const { return animations_; }
-	const std::vector<ComboParam>& GetCombos(void) const { return combos_; }
+	const std::vector<ATTACK_COMBO>& GetCombos(void) const { return combos_; }
 	const ColliderData& GetCollider(void) const { return collider_; }
 	const MovementData& GetMovement(void) const { return movement_; }
 	const StatusData& GetStatus(void) const { return status_; }
 	const WeaponData& GetWeapon(void) const { return weapon_; }
+	const KickData& GetKick(void) const { return kick_; }
 
 private:
 
 	// トランスフォームデータ
 	TransformData transform_;
 
-	// アニメーションデータ(ANIM_TYPEキーのマップ)
+	// アニメーションデータ
 	std::map<ANIM_TYPE, AnimParam> animations_;
 
 	// コンボパラメータ一覧
-	std::vector<ComboParam> combos_;
+	std::vector<ATTACK_COMBO> combos_;
 
 	// コライダーデータ
 	ColliderData collider_;
@@ -125,4 +152,7 @@ private:
 
 	// 武器追従データ
 	WeaponData weapon_;
+
+	// 蹴り攻撃パラメータ
+	KickData kick_;
 };

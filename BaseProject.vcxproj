@@ -33,6 +33,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossActionState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossAttackState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\State\BossKickState.cpp" />
     <ClCompile Include="Src\Resource\ResourceBase.cpp" />
     <ClCompile Include="Src\Resource\ResourceEffect.cpp" />
     <ClCompile Include="Src\Resource\ResourceFont.cpp" />
@@ -150,6 +151,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossChaseState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossActionState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossAttackState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\State\BossKickState.h" />
     <ClInclude Include="Src\Resource\ResourceBase.h" />
     <ClInclude Include="Src\Resource\ResourceEffect.h" />
     <ClInclude Include="Src\Resource\ResourceFont.h" />

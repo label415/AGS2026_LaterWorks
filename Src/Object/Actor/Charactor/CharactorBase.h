@@ -37,9 +37,18 @@ public:
     float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
     bool GetIsDead(void) const { return hp_ <= 0.0f; }
 
+    // 強靭値取得・操作
+    float GetPoise(void) const { return poise_; }
+    float GetMaxPoise(void) const { return maxPoise_; }
+    float GetPoiseRate(void) const { return (maxPoise_ > 0.0f && poise_ > 0.0f) ? (poise_ / maxPoise_) : 0.0f; }
+    bool IsPoiseBroken(void) const { return maxPoise_ > 0.0f && poise_ <= 0.0f; }
+    void ResetPoise(void) { poise_ = maxPoise_; }
+    bool ConsumePoiseBreak(void);
+
     // ダメージを受ける(無敵中・死亡時は無効)
     // ダメージが適用された場合は被ダメージ無敵を開始し、trueを返す
-    bool TakeDamage(float amount);
+    // poiseDamageが0未満の場合はpoiseDecrease_を使用する
+    bool TakeDamage(float amount, float poiseDamage = -1.0f);
     void HealHp(float amount);
 
     // 無敵状態かどうかを取得
@@ -105,6 +114,12 @@ protected:
     float hp_;
     float maxHp_;
 
+    // 強靭値パラメータ
+    float poise_;
+    float maxPoise_;
+    float poiseDecrease_;
+    float poiseRecovery_;
+
     // 無敵の残り時間
     float invincibleTimer_;
 
@@ -122,6 +137,9 @@ protected:
 
     // 無敵時間の更新
     void UpdateInvincible(void);
+
+    // 強靭値の自然回復更新
+    void UpdatePoise(void);
 
     // 移動方向に応じた遅延回転
     void DelayRotate(void);

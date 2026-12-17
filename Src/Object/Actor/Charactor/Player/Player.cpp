@@ -103,6 +103,10 @@ void Player::InitLoad(void)
 	const auto& status = data_.GetStatus();
 	maxHp_ = status.maxHp;
 	hp_ = maxHp_;
+	maxPoise_ = status.maxPoise;
+	poise_ = maxPoise_;
+	poiseDecrease_ = status.poiseDecrease;
+	poiseRecovery_ = status.poiseRecovery;
 	damageInvincibleTime_ = status.invincibleTime;
 	stamina_ = status.maxStamina;
 	recoveryBottleCount_ = status.initialRecoveryBottleCount;
@@ -221,7 +225,12 @@ void Player::ApplyJson(void)
 {
 	// JSONから格納データを再読み込み
 	data_.LoadFromJson(GetJsonData());
-	damageInvincibleTime_ = data_.GetStatus().invincibleTime;
+	const auto& status = data_.GetStatus();
+	damageInvincibleTime_ = status.invincibleTime;
+	maxPoise_ = status.maxPoise;
+	poiseDecrease_ = status.poiseDecrease;
+	poiseRecovery_ = status.poiseRecovery;
+	if (poise_ > maxPoise_) poise_ = maxPoise_;
 
 	// Transform反映
 	const auto& trans = data_.GetTransform();
@@ -271,6 +280,7 @@ void Player::UpdateGui(void)
 		if (ImGui::DragFloat3("Current Pos", &transform_.pos.x, 1.0f)) transform_.Update();
 		ImGui::SliderFloat("Current HP", &hp_, 0.0f, maxHp);
 		ImGui::SliderFloat("Current Stamina", &stamina_, 0.0f, maxSt);
+		ImGui::Text("Poise: %.1f / %.1f", poise_, maxPoise_);
 		ImGui::Text("Invincible: %s (%.2f)",
 			GetIsInvincible() ? "ON" : "OFF", invincibleTimer_);
 		if (animationController_)
@@ -355,6 +365,7 @@ void Player::UpdateHitCollider(void)
 
 	const bool isInvincible = GetIsInvincible() || GetIsDead();
 	float damageRate = 0.0f;
+	float poiseDamage = -1.0f;
 	DAMAGE_TYPE nextDamageType = DAMAGE_TYPE::NONE;
 
 	for (const auto& vec : ownColliders_.at(capsuleType))
@@ -392,24 +403,35 @@ void Player::UpdateHitCollider(void)
 				damageRate = ENEMY_MAGIC_DAMAGE_RATE;
 				nextDamageType = DAMAGE_TYPE::DOWN;
 			}
+			else if (tag == ColliderBase::TAG::ENEMY_KICK)
+			{
+				damageRate = ENEMY_MAGIC_DAMAGE_RATE;
+				nextDamageType = DAMAGE_TYPE::DOWN;
+				poiseDamage = poiseDecrease_ * 2.0f;
+			}
 		}
 	}
 
 	if (damageRate > 0.0f)
 	{
-		ApplyDamage(damageRate, nextDamageType);
+		ApplyDamage(damageRate, nextDamageType, poiseDamage);
 	}
 }
 
-bool Player::ApplyDamage(float damageRate, DAMAGE_TYPE damageType)
+bool Player::ApplyDamage(float damageRate, DAMAGE_TYPE damageType, float poiseDamage)
 {
 	const float damage = maxHp_ * damageRate;
-	if (damage <= 0.0f || !TakeDamage(damage)) return false;
+	if (damage <= 0.0f || !TakeDamage(damage, poiseDamage)) return false;
 
 	if (GetIsDead())
 	{
 		ChangeState(static_cast<int>(STATE::DIE));
 		return true;
+	}
+
+	if (ConsumePoiseBreak())
+	{
+		damageType = DAMAGE_TYPE::DOWN;
 	}
 
 	damageType_ = damageType;
